@@ -50,8 +50,83 @@ def test_discover_aspects_larger_corpus_taman_kota(aspect_engine: AspectEngine) 
     res = aspect_engine.discover_aspects(rows, min_aspects=3, max_aspects=8)
     assert res.total_rows == 60
     assert res.valid_units >= 60
-    assert 2 <= len(res.candidate_aspects) <= 8
-    assert res.clustering_method in {"pca_hdbscan", "agglomerative_cosine"}
+    assert 3 <= len(res.candidate_aspects) <= 8
+    assert res.clustering_method in {"hybrid_ward_spherical", "single_cluster"}
+
+
+def test_discover_and_assign_full_restoran_high_coverage(aspect_engine: AspectEngine) -> None:
+    with (DEMO_DIR / "demo_restoran.csv").open("r", encoding="utf-8", newline="") as handle:
+        rows = [
+            FeedbackRowInput(source_row_number=idx, text=r["feedback"])
+            for idx, r in enumerate(csv.DictReader(handle), start=1)
+        ]
+
+    res = aspect_engine.discover_aspects(rows, min_aspects=3, max_aspects=8)
+    assert len(res.candidate_aspects) >= 4
+    largest_share = max(c.unit_count for c in res.candidate_aspects) / max(res.valid_units, 1)
+    assert largest_share <= 0.55
+
+    confirmed = [
+        ConfirmedAspectInput(
+            id=c.aspect_key,
+            name=c.name,
+            keywords=c.keywords,
+            sample_texts=c.sample_texts,
+        )
+        for c in res.candidate_aspects
+    ]
+    units_in = [
+        UnitInput(
+            unit_id=u.unit_id,
+            source_row_number=u.source_row_number,
+            unit_index=u.unit_index,
+            text=u.normalized_text,
+        )
+        for u in res.units
+    ]
+    assigns = aspect_engine.assign_aspects(units_in, confirmed)
+    unassigned_ratio = sum(1 for a in assigns if a.aspect_id == UNASSIGNED_ASPECT_ID) / len(assigns)
+    assert unassigned_ratio < 0.12
+
+
+def test_discover_campus_no_broken_wifi_tokens(aspect_engine: AspectEngine) -> None:
+    campus_csv = ROOT / "data/test_upload/03_kampus_akademik_65rows.csv"
+    if not campus_csv.exists():
+        pytest.skip("Unseen campus test CSV not present")
+    with campus_csv.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        col = next(c for c in (reader.fieldnames or []) if "feedback" in c.lower() or "ulasan" in c.lower())
+        rows = [
+            FeedbackRowInput(source_row_number=idx, text=r[col])
+            for idx, r in enumerate(reader, start=1)
+            if r.get(col, "").strip()
+        ]
+    res = aspect_engine.discover_aspects(rows, min_aspects=3, max_aspects=8)
+    assert len(res.candidate_aspects) >= 4
+    names = [c.name.lower() for c in res.candidate_aspects]
+    assert all("fi & wi" not in n and "wi & fi" not in n for n in names)
+
+    confirmed = [
+        ConfirmedAspectInput(
+            id=c.aspect_key,
+            name=c.name,
+            keywords=c.keywords,
+            sample_texts=c.sample_texts,
+        )
+        for c in res.candidate_aspects
+    ]
+    units_in = [
+        UnitInput(
+            unit_id=u.unit_id,
+            source_row_number=u.source_row_number,
+            unit_index=u.unit_index,
+            text=u.normalized_text,
+        )
+        for u in res.units
+    ]
+    assigns = aspect_engine.assign_aspects(units_in, confirmed)
+    unassigned_ratio = sum(1 for a in assigns if a.aspect_id == UNASSIGNED_ASPECT_ID) / len(assigns)
+    assert unassigned_ratio < 0.12
 
 
 def test_assign_aspects_after_human_review_rename_merge_and_manual_add(

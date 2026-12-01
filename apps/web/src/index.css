@@ -5,13 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overscroll-behavior: none;
   }
 
   html,
   body {
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #fbfbfd;
-    color: #111827;
+    background-color: #f5f4f0;
+    color: #14181f;
+    overscroll-behavior: none;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 

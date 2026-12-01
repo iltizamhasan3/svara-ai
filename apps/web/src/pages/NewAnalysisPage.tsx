@@ -4,7 +4,6 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
 import {
   ArrowRight,
-  CheckCircle2,
   Download,
   FileSpreadsheet,
   FolderOpen,
@@ -18,6 +17,7 @@ import {
   SecondaryButton,
   SelectInput,
   TextInput,
+  WorkflowStepper,
 } from "../components/ui";
 import {
   createSessionFromPreset,
@@ -127,38 +127,16 @@ export function NewAnalysisPage() {
 
   return (
     <PageTransition className="space-y-6">
+      <WorkflowStepper currentStep={session ? 2 : 1} />
+
       <div>
-        <h1 className="text-[22px] font-extrabold tracking-tight text-[#111827] sm:text-[26px]">
+        <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
           New Analysis
         </h1>
-        <p className="mt-0.5 text-[14px] text-[#5B6573]">
+        <p className="mt-0.5 text-[14px] text-[#535B68]">
           Upload dataset CSV/XLSX dari domain apa pun, cek preview kolom, lalu jalankan Aspect
           Discovery sebelum IndoBERT sentiment scoring.
         </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-semibold">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4EA] px-3 py-1 text-[#14633B]">
-          {session ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null} 1 Upload
-        </span>
-        <span className="text-[#CBD2DC]" aria-hidden="true">
-          →
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${
-            session ? "bg-[#E4ECFD] text-[#2347B8]" : "bg-[#EEF0F3] text-[#5B6573]"
-          }`}
-        >
-          2 Preview &amp; Columns
-        </span>
-        <span className="text-[#CBD2DC]" aria-hidden="true">
-          →
-        </span>
-        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">3 Aspect Review</span>
-        <span className="text-[#CBD2DC]" aria-hidden="true">
-          →
-        </span>
-        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">4 Dashboard</span>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}

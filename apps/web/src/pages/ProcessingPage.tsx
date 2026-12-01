@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, Circle, Loader2, XCircle } from "lucide-react";
-import { Card, PrimaryButton } from "../components/ui";
+import { Card, PrimaryButton, WorkflowStepper } from "../components/ui";
 import {
   getSessionDetail,
   startAnalyzeSentiment,
@@ -100,12 +100,14 @@ export function ProcessingPage() {
 
   return (
     <PageTransition className="mx-auto max-w-2xl space-y-6">
+      <WorkflowStepper currentStep={progress < 50 ? 2 : 3} />
+
       <div>
-        <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">
-          {session?.name || "Memproses Analisis"}
+        <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
+          {session?.name || "Processing Analysis"}
         </h1>
-        <p className="mt-0.5 text-[14px] text-[#5B6573]">
-          Analisis sedang berjalan secara lokal. Progres diperbarui otomatis secara real-time.
+        <p className="mt-0.5 text-[14px] text-[#535B68]">
+          Analisis sedang diproses oleh ML Engine. Progres diperbarui otomatis secara real-time.
         </p>
       </div>
 

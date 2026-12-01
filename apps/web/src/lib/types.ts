@@ -86,6 +86,7 @@ export interface ConfirmAspectPayload {
   id?: string;
   name: string;
   keywords: string[];
+  sample_texts?: string[];
   is_manual: boolean;
 }
 

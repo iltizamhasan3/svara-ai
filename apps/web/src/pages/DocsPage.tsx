@@ -54,12 +54,12 @@ const BENCHMARK_ROWS = [
     selected: false,
   },
   {
-    name: "baseline_ensemble_logit_temp_0.65 (Aktif)",
-    smsa: "0.9187 (92.0%)",
-    hoasa: "0.8053 (82.5%)",
-    prdect: "0.9434 (91.7%)",
-    igar: "0.5841 (59.3%)",
-    mean: "0.8891",
+    name: "baseline_ensemble_logit_temp_0.65 + Neutral Gate (Aktif)",
+    smsa: "0.9112 (91.3%)",
+    hoasa: "0.8172 (85.7%)",
+    prdect: "0.9559 (94.0%)",
+    igar: "0.5428 (57.3%)",
+    mean: "0.8948",
     selected: true,
   },
 ];
@@ -180,9 +180,14 @@ export function DocsPage() {
               1. Quick Start &amp; Deployment (Docker / Hybrid Cloud)
             </h2>
             <p className="text-[14px] leading-relaxed text-[#4B5563]">
-              SVARA AI terdiri dari 2 kontainer (`svara-app` 35.5 MB dan `svara-ml` 800 MB tanpa
-              PyTorch). Selain dijalankan via Docker Compose, frontend (`apps/web`) dapat di-deploy
-              terpisah ke <strong>Vercel</strong> dengan mengatur environment variable{" "}
+              SVARA AI terdiri dari 2 kontainer (
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">svara-app</code>{" "}
+              35.5 MB dan{" "}
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">svara-ml</code>{" "}
+              800 MB tanpa PyTorch). Selain dijalankan via Docker Compose, frontend (
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">apps/web</code>)
+              dapat di-deploy terpisah ke <strong>Vercel</strong> dengan mengatur environment
+              variable{" "}
               <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
                 VITE_API_BASE_URL
               </code>{" "}
@@ -198,15 +203,18 @@ export function DocsPage() {
               2. Format CSV &amp; 6 Dataset Uji Unseen
             </h2>
             <p className="text-[14px] leading-relaxed text-[#4B5563]">
-              Siapkan file `.csv` atau `.xlsx` yang memiliki minimal satu kolom teks ulasan. Kolom
-              tanggal bersifat opsional untuk menampilkan grafik tren. Untuk pengujian langsung,
-              unduh salah satu dari 6 dataset unseen di bawah (juga tersimpan di folder lokal{" "}
+              Siapkan file{" "}
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">.csv</code> atau{" "}
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">.xlsx</code> yang
+              memiliki minimal satu kolom teks ulasan. Kolom tanggal bersifat opsional untuk
+              menampilkan grafik tren. Untuk pengujian langsung, unduh salah satu dari 6 dataset
+              unseen di bawah (juga tersimpan di folder lokal{" "}
               <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
                 data/test_upload/
               </code>
               ) lalu geser ke halaman{" "}
               <Link to="/analyses/new" className="font-semibold text-[#2F5BEA] hover:underline">
-                Analisis Baru
+                New Analysis
               </Link>
               .
             </p>
@@ -289,11 +297,13 @@ export function DocsPage() {
               4. Evaluasi Sentimen Lintas Domain
             </h2>
             <p className="text-[14px] leading-relaxed text-[#4B5563]">
-              Seluruh angka di bawah berasal dari laporan terukur{" "}
+              Seluruh angka dasar berasal dari{" "}
               <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
                 data/benchmarks/sentiment_benchmark.json
               </code>{" "}
-              dengan kalibrasi temperatur pada split terpisah `smsa_calib.csv` (945 baris).
+              dengan kalibrasi temperatur pada split terpisah{" "}
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">smsa_calib.csv</code>{" "}
+              (945 baris), serta evaluasi live ensemble aktif dengan High-Precision Neutral Gate.
             </p>
             <Card className="overflow-x-auto p-0">
               <table className="w-full border-collapse text-left text-[13px]">

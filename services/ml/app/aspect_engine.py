@@ -1,4 +1,5 @@
-"""Domain-agnostic aspect discovery (adaptive clustering + c-TF-IDF) and semantic assignment."""
+"""Domain-agnostic aspect discovery (hybrid semantic-lexical Ward + spherical refinement + c-TF-IDF)
+and multi-prototype semantic-lexical assignment."""
 
 from __future__ import annotations
 
@@ -7,9 +8,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.cluster import AgglomerativeClustering, HDBSCAN
-from sklearn.decomposition import PCA
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.decomposition import TruncatedSVD
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.metrics import silhouette_score
 
 from app.embedding_engine import EmbeddingEncoder
@@ -27,8 +28,6 @@ from app.segmentation import segment_text
 UNASSIGNED_ASPECT_ID = "unassigned"
 UNASSIGNED_ASPECT_NAME = "Umum / Lainnya"
 
-# Indonesian functional words and generic sentiment modifiers filtered out of aspect keywords
-# so c-TF-IDF highlights concrete domain entities/aspects (e.g., toilet, parkir, otp, pelayanan).
 INDONESIAN_STOPWORDS: frozenset[str] = frozenset(
     {
         "ada", "adalah", "agar", "aja", "akan", "aku", "amat", "anda", "antar", "antara",
@@ -62,6 +61,63 @@ INDONESIAN_STOPWORDS: frozenset[str] = frozenset(
     }
 )
 
+LABEL_STOPWORDS: frozenset[str] = INDONESIAN_STOPWORDS | frozenset(
+    {
+        "menit", "jam", "hari", "pukul", "detik", "minggu", "bulan", "kemarin", "besok", "malam", "siang",
+        "mudah", "susah", "sulit", "ribet", "gampang", "bermanfaat", "membantu", "berguna", "keren", "mantul",
+        "mohon", "tolong", "terimakasih", "makasih", "terima", "kasih", "bintang", "rating", "skor",
+        "sangat", "banget", "sekali", "agak", "cukup", "lumayan", "parah", "kacau", "bagus", "jelek",
+        "buruk", "baik", "ramah", "cepat", "lambat", "lama", "panas", "dingin", "segar", "empuk", "asin",
+        "manis", "pedas", "gurih", "renyah", "lembut", "alot", "lengket", "kotor", "basah", "bau", "apek",
+        "sempit", "luas", "penuh", "ramai", "sepi", "berisik", "tenang", "hangat", "estetik", "rapi",
+        "strategis", "mahal", "murah", "hemat", "terjangkau", "gratis", "jelas", "lancar", "gagal", "error",
+        "muter", "lemot", "lelet", "down", "mati", "rusak", "hilang", "habis", "kosong", "kurang", "lebih",
+        "pas", "cocok", "sesuai", "standar", "biasa", "lengkap", "variatif", "menarik", "aman", "nyaman",
+        "sejuk", "bersahabat", "sopan", "cuek", "sabar", "cekatan", "salah", "dibandingkan", "tiap", "muncul",
+        "bantu", "overall", "selebihnya", "biasanya", "tingkat", "dibeda", "memudahkan", "mengantar",
+        "menampilkan", "dibersihkan", "up", "no", "tujuh", "sepuluh", "empat", "dua", "tiga", "lima", "enam",
+        "delapan", "sembilan", "pertama", "kedua", "puluh", "pengunjung", "tamu", "pelanggan", "user",
+        "pengguna", "pihak", "bagian", "dekat", "sekitar", "keluar", "masuk", "datang", "pulang", "pergi",
+        "berkunjung", "dibayar", "dibuat", "ditemukan", "dikirim", "dibalas", "diangkat", "disiapkan",
+        "dipanggil", "terbuka", "tertutup", "berfungsi", "berjalan", "berlangsung", "buka", "tutup",
+        "akhir", "pekan", "awal",
+    }
+)
+
+_COMPOUND_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bwi[\s-]+fi\b", re.IGNORECASE), "wifi"),
+    (re.compile(r"\be[\s-]+ktp\b", re.IGNORECASE), "ektp"),
+    (re.compile(r"\be[\s-]+ticketing\b", re.IGNORECASE), "eticketing"),
+    (re.compile(r"\bcheck[\s-]+in\b", re.IGNORECASE), "checkin"),
+    (re.compile(r"\bcheck[\s-]+out\b", re.IGNORECASE), "checkout"),
+    (re.compile(r"\bpick[\s-]+up\b", re.IGNORECASE), "pickup"),
+    (re.compile(r"\bnon[\s-]+tunai\b", re.IGNORECASE), "nontunai"),
+]
+
+_PROTECTED_NYA_WORDS: frozenset[str] = frozenset(
+    {
+        "hanya", "tanya", "punya", "dunia", "nyaman", "nyata", "lainnya", "semuanya",
+        "biasanya", "sebenarnya", "sebelumnya", "setelahnya", "akhirnya", "selebihnya",
+    }
+)
+
+
+def _normalize_for_keywords(text: str) -> str:
+    """Normalize common compounds and safely strip Indonesian possessive '-nya' for keyword quality."""
+    out = text.lower()
+    for pattern, repl in _COMPOUND_PATTERNS:
+        out = pattern.sub(repl, out)
+
+    def _strip_nya(match: re.Match[str]) -> str:
+        word = match.group(0)
+        if len(word) >= 6 and word.endswith("nya") and word not in _PROTECTED_NYA_WORDS:
+            stem = word[:-3]
+            if len(stem) >= 4:
+                return stem
+        return word
+
+    return re.sub(r"\b[a-z]+\b", _strip_nya, out)
+
 
 @dataclass(frozen=True)
 class AspectAssignment:
@@ -83,7 +139,13 @@ def _format_aspect_name(keywords: list[str], fallback_index: int) -> str:
             continue
         if any(t.casefold() in seen_words for t in tokens):
             continue
-        chosen.append(" ".join(t.capitalize() for t in tokens))
+        formatted = []
+        for t in tokens:
+            if t.lower() in {"ac", "tv", "cs", "hp", "qr", "qris", "otp", "krs", "wifi", "nik", "jmo", "siakad", "krl", "ektp"}:
+                formatted.append("Wi-Fi" if t.lower() == "wifi" else t.upper())
+            else:
+                formatted.append(t.capitalize())
+        chosen.append(" ".join(formatted))
         seen_words.update(t.casefold() for t in tokens)
         if len(chosen) == 2:
             break
@@ -95,13 +157,17 @@ def _extract_ctfidf_keywords(
     top_n: int = 5,
 ) -> dict[int, list[str]]:
     cluster_ids = sorted(cluster_docs.keys())
-    joined_docs = [" ".join(cluster_docs[cid]) for cid in cluster_ids]
+    norm_cluster_docs = {
+        cid: [_normalize_for_keywords(doc) for doc in cluster_docs[cid]]
+        for cid in cluster_ids
+    }
+    joined_docs = [" ".join(norm_cluster_docs[cid]) for cid in cluster_ids]
     if not any(doc.strip() for doc in joined_docs):
         return {cid: [] for cid in cluster_ids}
 
     vectorizer = CountVectorizer(
         ngram_range=(1, 2),
-        stop_words=list(INDONESIAN_STOPWORDS),
+        stop_words=list(LABEL_STOPWORDS),
         token_pattern=r"(?u)\b[a-zA-Z]{2,}\b",
         min_df=1,
     )
@@ -114,7 +180,18 @@ def _extract_ctfidf_keywords(
     if tf_matrix.shape[1] == 0:
         return {cid: [] for cid in cluster_ids}
 
-    # Class-based TF-IDF: normalize TF per cluster, weight by log(1 + avg_words / total_term_freq)
+    # Document frequency within each cluster to prevent one-off typos/singletons becoming aspect titles
+    doc_freq_in_cluster: dict[int, dict[str, int]] = {}
+    for cid in cluster_ids:
+        df_c: dict[str, int] = defaultdict(int)
+        for doc in norm_cluster_docs[cid]:
+            words = re.findall(r"\b[a-zA-Z]{2,}\b", doc)
+            unigrams = set(words)
+            bigrams = {f"{words[i]} {words[i + 1]}" for i in range(len(words) - 1)}
+            for term in unigrams | bigrams:
+                df_c[term] += 1
+        doc_freq_in_cluster[cid] = df_c
+
     row_sums = np.clip(tf_matrix.sum(axis=1, keepdims=True), a_min=1.0, a_max=None)
     tf = tf_matrix / row_sums
     total_term_freq = np.clip(tf_matrix.sum(axis=0), a_min=1.0, a_max=None)
@@ -124,25 +201,43 @@ def _extract_ctfidf_keywords(
 
     keywords_by_cluster: dict[int, list[str]] = {}
     for row_idx, cid in enumerate(cluster_ids):
+        n_docs = len(norm_cluster_docs[cid])
+        min_doc_hits = 2 if n_docs >= 4 else 1
         scores = ctfidf[row_idx]
         top_indices = np.argsort(scores)[::-1]
         picked: list[str] = []
+
         for feat_idx in top_indices:
             if scores[feat_idx] <= 0:
                 break
             term = str(vocab[feat_idx])
-            # Avoid redundant unigram if already contained in a higher-ranked bigram
-            if any(term in existing.split() for existing in picked):
+            if doc_freq_in_cluster[cid].get(term, 0) < min_doc_hits:
+                continue
+            if any(term in existing.split() or existing in term.split() for existing in picked):
                 continue
             picked.append(term)
             if len(picked) >= top_n:
                 break
+
+        if len(picked) < 2:
+            for feat_idx in top_indices:
+                if scores[feat_idx] <= 0:
+                    break
+                term = str(vocab[feat_idx])
+                if term in picked or any(
+                    term in existing.split() or existing in term.split() for existing in picked
+                ):
+                    continue
+                picked.append(term)
+                if len(picked) >= top_n:
+                    break
+
         keywords_by_cluster[cid] = picked
     return keywords_by_cluster
 
 
 class AspectEngine:
-    """Domain-agnostic aspect discovery and post-review semantic assignment."""
+    """Domain-agnostic aspect discovery and post-review multi-prototype assignment."""
 
     def __init__(self, embedding_engine: EmbeddingEncoder) -> None:
         self.embedding_engine = embedding_engine
@@ -150,6 +245,7 @@ class AspectEngine:
     def _cluster_embeddings(
         self,
         vectors: np.ndarray,
+        texts: list[str],
         min_aspects: int,
         max_aspects: int,
     ) -> tuple[np.ndarray, str]:
@@ -157,48 +253,70 @@ class AspectEngine:
         if n <= 2:
             return np.zeros(n, dtype=int), "single_cluster"
 
-        eff_max = min(max_aspects, n - 1)
-        eff_min = min(min_aspects, eff_max)
+        eff_max = min(max_aspects, max(2, n // 5))
+        eff_min = min(max(min_aspects, 4 if n >= 35 else min_aspects), eff_max)
+        if eff_max < 2:
+            return np.zeros(n, dtype=int), "single_cluster"
 
-        # Path 1: PCA + sklearn HDBSCAN for larger corpora (>= 40 units)
-        if n >= 40:
-            n_comp = min(15, n - 1, vectors.shape[1])
-            reduced = PCA(n_components=n_comp, random_state=42).fit_transform(vectors)
-            min_cluster_size = max(5, n // 18)
-            hdb = HDBSCAN(min_cluster_size=min_cluster_size, min_samples=3)
-            labels = hdb.fit_predict(reduced)
-            unique_clusters = sorted(c for c in set(labels.tolist()) if c != -1)
-            outlier_ratio = float(np.mean(labels == -1))
-            if 2 <= len(unique_clusters) <= max_aspects and outlier_ratio <= 0.45:
-                # Reassign soft outliers to nearest centroid if close enough
-                centroids = {}
-                for cid in unique_clusters:
-                    cvec = np.mean(vectors[labels == cid], axis=0)
-                    centroids[cid] = cvec / max(float(np.linalg.norm(cvec)), 1e-9)
-                for idx in np.where(labels == -1)[0]:
-                    best_cid = max(unique_clusters, key=lambda c: float(np.dot(vectors[idx], centroids[c])))
-                    if float(np.dot(vectors[idx], centroids[best_cid])) >= 0.30:
-                        labels[idx] = best_cid
-                return labels, "pca_hdbscan"
+        # Hybrid semantic (MiniLM) + lexical (TF-IDF + SVD) normalized representation
+        norm_texts = [_normalize_for_keywords(t) for t in texts]
+        hybrid = vectors
+        try:
+            tfidf = TfidfVectorizer(
+                ngram_range=(1, 2),
+                stop_words=list(INDONESIAN_STOPWORDS),
+                token_pattern=r"(?u)\b[a-zA-Z]{2,}\b",
+                min_df=2 if n >= 20 else 1,
+                max_df=0.75,
+                sublinear_tf=True,
+            )
+            x_lex = tfidf.fit_transform(norm_texts)
+            if x_lex.shape[1] >= 4:
+                n_svd = min(24, x_lex.shape[1] - 1, n - 1)
+                if n_svd >= 2:
+                    lex_dense = TruncatedSVD(n_components=n_svd, random_state=42).fit_transform(x_lex)
+                    lex_norms = np.clip(np.linalg.norm(lex_dense, axis=1, keepdims=True), 1e-9, None)
+                    lex_dense = lex_dense / lex_norms
+                    combined = np.hstack([vectors * 0.80, lex_dense * 0.60])
+                    comb_norms = np.clip(np.linalg.norm(combined, axis=1, keepdims=True), 1e-9, None)
+                    hybrid = (combined / comb_norms).astype(np.float32)
+        except ValueError:
+            hybrid = vectors
 
-        # Path 2: Adaptive Agglomerative Clustering with Cosine Silhouette selection
         best_labels: np.ndarray | None = None
-        best_score = -2.0
-        for k in range(max(2, eff_min), max(2, eff_max) + 1):
+        best_obj = -999.0
+        min_allowed = max(3, int(round(0.05 * n)))
+
+        for k in range(max(2, eff_min), eff_max + 1):
             if k >= n:
                 break
-            model = AgglomerativeClustering(n_clusters=k, metric="cosine", linkage="average")
-            cand_labels = model.fit_predict(vectors)
-            if len(set(cand_labels.tolist())) < 2:
+            labels = AgglomerativeClustering(n_clusters=k, linkage="ward").fit_predict(hybrid)
+            # Spherical centroid refinement (3 iterations)
+            for _ in range(3):
+                centroids = np.vstack([hybrid[labels == c].mean(axis=0) for c in range(k)])
+                c_norms = np.clip(np.linalg.norm(centroids, axis=1, keepdims=True), 1e-9, None)
+                centroids = centroids / c_norms
+                refined = np.argmax(hybrid @ centroids.T, axis=1)
+                if len(set(refined.tolist())) == k:
+                    labels = refined
+
+            if len(set(labels.tolist())) < 2:
                 continue
-            score = float(silhouette_score(vectors, cand_labels, metric="cosine"))
-            if score > best_score:
-                best_score = score
-                best_labels = cand_labels
+
+            counts = np.bincount(labels, minlength=k)
+            sil = float(silhouette_score(hybrid, labels, metric="cosine"))
+            tiny_pen = 0.08 * int(np.sum(counts < min_allowed))
+            dom_ratio = float(counts.max()) / n
+            dom_pen = max(0.0, dom_ratio - 0.42) * 0.45
+            k_bonus = 0.012 * min(k, 6)
+            obj = sil - tiny_pen - dom_pen + k_bonus
+            if obj > best_obj:
+                best_obj = obj
+                best_labels = labels
 
         if best_labels is None:
             return np.zeros(n, dtype=int), "single_cluster"
-        return best_labels, "agglomerative_cosine"
+        return best_labels, "hybrid_ward_spherical"
 
     def discover_aspects(
         self,
@@ -236,8 +354,14 @@ class AspectEngine:
                 clustering_method="empty",
             )
 
-        vectors = self.embedding_engine.encode([u.normalized_text for u in units])
-        labels, method = self._cluster_embeddings(vectors, min_aspects=min_aspects, max_aspects=max_aspects)
+        norm_texts = [u.normalized_text for u in units]
+        vectors = self.embedding_engine.encode(norm_texts)
+        labels, method = self._cluster_embeddings(
+            vectors,
+            norm_texts,
+            min_aspects=min_aspects,
+            max_aspects=max_aspects,
+        )
 
         cluster_unit_indices: dict[int, list[int]] = defaultdict(list)
         for idx, cid in enumerate(labels.tolist()):
@@ -263,7 +387,7 @@ class AspectEngine:
             centroid = np.mean(c_vecs, axis=0)
             centroid = centroid / max(float(np.linalg.norm(centroid)), 1e-9)
             sims = c_vecs @ centroid
-            top_local = np.argsort(sims)[::-1][:3]
+            top_local = np.argsort(sims)[::-1][:4]
             sample_texts = [units[idxs[int(pos)]].text for pos in top_local]
             keywords = keywords_map.get(cid, [])
             name = _format_aspect_name(keywords, fallback_index=order_idx)
@@ -291,7 +415,7 @@ class AspectEngine:
         units: list[UnitInput],
         confirmed_aspects: list[ConfirmedAspectInput],
         *,
-        similarity_threshold: float = 0.25,
+        similarity_threshold: float = 0.22,
     ) -> list[AspectAssignment]:
         if not units:
             return []
@@ -306,17 +430,67 @@ class AspectEngine:
                 for u in units
             ]
 
-        aspect_profiles = [
-            f"{aspect.name}. {', '.join(aspect.keywords)}" if aspect.keywords else aspect.name
-            for aspect in confirmed_aspects
-        ]
-        unit_vecs = self.embedding_engine.encode([u.text for u in units])
-        aspect_vecs = self.embedding_engine.encode(aspect_profiles)
-        sim_matrix = unit_vecs @ aspect_vecs.T
+        n_units = len(units)
+        n_aspects = len(confirmed_aspects)
+        unit_texts = [u.text for u in units]
+        unit_norm_texts = [_normalize_for_keywords(t) for t in unit_texts]
+        unit_word_sets = [set(re.findall(r"\b[a-zA-Z]{2,}\b", t)) for t in unit_norm_texts]
+        unit_vecs = self.embedding_engine.encode(unit_texts)
+
+        scores = np.zeros((n_units, n_aspects), dtype=np.float32)
+
+        for col_idx, aspect in enumerate(confirmed_aspects):
+            prof_text = (
+                f"{aspect.name}. {', '.join(aspect.keywords)}"
+                if aspect.keywords
+                else aspect.name
+            )
+            prof_vec = self.embedding_engine.encode([prof_text])[0]
+            prof_sim = unit_vecs @ prof_vec
+
+            title_parts = [p.strip() for p in re.split(r"[&,/]+", aspect.name) if p.strip()]
+            kw_terms = list(dict.fromkeys(title_parts + list(aspect.keywords)))
+            if kw_terms:
+                kw_vecs = self.embedding_engine.encode(kw_terms)
+                kw_sim = np.max(unit_vecs @ kw_vecs.T, axis=1)
+            else:
+                kw_sim = prof_sim
+
+            valid_samples = [s.strip() for s in aspect.sample_texts if s and s.strip()]
+            if valid_samples:
+                samp_vecs = self.embedding_engine.encode(valid_samples)
+                samp_cent = np.mean(samp_vecs, axis=0)
+                samp_cent = samp_cent / max(float(np.linalg.norm(samp_cent)), 1e-9)
+                samp_sim = unit_vecs @ samp_cent
+                sem_score = 0.40 * prof_sim + 0.25 * kw_sim + 0.35 * samp_sim
+            else:
+                sem_score = 0.55 * prof_sim + 0.45 * kw_sim
+
+            lex_tokens: set[str] = set()
+            for term in kw_terms:
+                norm_term = _normalize_for_keywords(term)
+                for tok in re.findall(r"\b[a-zA-Z]{2,}\b", norm_term):
+                    if tok not in INDONESIAN_STOPWORDS:
+                        lex_tokens.add(tok)
+
+            lex_boost = np.zeros(n_units, dtype=np.float32)
+            if lex_tokens:
+                for row_idx in range(n_units):
+                    words = unit_word_sets[row_idx]
+                    txt = unit_norm_texts[row_idx]
+                    hits = sum(
+                        1
+                        for tok in lex_tokens
+                        if tok in words or (len(tok) >= 4 and tok in txt)
+                    )
+                    if hits > 0:
+                        lex_boost[row_idx] = min(0.24, 0.14 * hits)
+
+            scores[:, col_idx] = np.clip(sem_score + lex_boost, 0.0, 1.0)
 
         assignments: list[AspectAssignment] = []
         for idx, unit in enumerate(units):
-            row_sims = sim_matrix[idx]
+            row_sims = scores[idx]
             best_idx = int(np.argmax(row_sims))
             best_sim = float(row_sims[best_idx])
             if best_sim < similarity_threshold:

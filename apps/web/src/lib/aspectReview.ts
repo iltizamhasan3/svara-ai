@@ -134,6 +134,7 @@ export function buildConfirmPayload(drafts: AspectDraft[]): ConfirmAspectPayload
       id: d.isManual ? undefined : d.id,
       name: d.name.trim(),
       keywords: d.keywords,
+      sample_texts: d.sampleTexts,
       is_manual: d.isManual,
     }));
 }

@@ -50,7 +50,11 @@ export function PrivacyPage() {
 
       <Card className="space-y-4">
         <h2 className="text-[18px] font-bold text-[#111827]">
-          2. Cookies &amp; Browser Storage (`localStorage`)
+          2. Cookies &amp; Browser Storage (
+          <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 font-mono text-[15px]">
+            localStorage
+          </code>
+          )
         </h2>
         <p className="text-[14px] leading-relaxed text-[#4B5563]">
           SVARA AI tidak menggunakan cookie iklan pihak ketiga maupun pelacak lintas situs.

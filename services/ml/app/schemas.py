@@ -47,6 +47,7 @@ class ConfirmedAspectInput(BaseModel):
     id: str = Field(..., min_length=1)
     name: str = Field(..., min_length=1)
     keywords: list[str] = Field(default_factory=list)
+    sample_texts: list[str] = Field(default_factory=list)
 
 
 class UnitInput(BaseModel):
@@ -59,7 +60,7 @@ class UnitInput(BaseModel):
 class AnalyzeSentimentRequest(BaseModel):
     units: list[UnitInput] = Field(..., min_length=1)
     aspects: list[ConfirmedAspectInput] = Field(default_factory=list)
-    similarity_threshold: float = Field(default=0.25, ge=0.0, le=1.0)
+    similarity_threshold: float = Field(default=0.22, ge=0.0, le=1.0)
 
 
 class UnitPredictionPayload(BaseModel):

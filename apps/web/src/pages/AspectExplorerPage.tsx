@@ -11,6 +11,7 @@ import {
   SelectInput,
   SentimentBadge,
   TextInput,
+  WorkflowStepper,
 } from "../components/ui";
 import { getDashboard } from "../lib/api";
 import { formatDateShort, formatNumber } from "../lib/format";
@@ -55,21 +56,21 @@ export function AspectExplorerPage() {
     };
   }, [id]);
 
-  if (loading) return <LoadingSpinner label="Memuat eksplorasi aspek…" />;
+  if (loading) return <LoadingSpinner label="Loading aspect explorer…" />;
   if (error) {
     return (
       <div className="space-y-4">
         <ErrorBanner message={error} />
         <Link
           to="/workspace"
-          className="inline-flex h-[44px] items-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
+          className="inline-flex h-[44px] items-center rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] hover:bg-[#FAF9F6]"
         >
-          Kembali ke Workspace
+          Back to Workspace
         </Link>
       </div>
     );
   }
-  if (!data || !id) return <LoadingSpinner label="Memuat eksplorasi aspek…" />;
+  if (!data || !id) return <LoadingSpinner label="Loading aspect explorer…" />;
 
   const currentAspect =
     data.aspect_breakdown.find((a) => a.aspect_id === selectedAspect) ??
@@ -102,24 +103,28 @@ export function AspectExplorerPage() {
 
   return (
     <PageTransition className="space-y-6">
+      <WorkflowStepper currentStep={4} />
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">{data.session.name}</h1>
-          <p className="mt-0.5 text-[13px] text-[#5B6573] tabular-nums">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
+            {data.session.name}
+          </h1>
+          <p className="mt-0.5 text-[13px] text-[#535B68] tabular-nums">
             {formatNumber(data.session.valid_rows)} feedback ·{" "}
             {formatDateShort(data.session.created_at)}
           </p>
         </div>
 
-        <div className="inline-flex rounded-[8px] border border-[#E3E7ED] bg-white p-1">
+        <div className="inline-flex rounded-[10px] border border-[#E2E0D8] bg-white p-1">
           <Link
             to={`/analyses/${id}`}
-            className="inline-flex min-h-[44px] items-center rounded-[6px] px-4 text-[14px] font-bold text-[#5B6573] hover:text-[#1B2430]"
+            className="inline-flex min-h-[40px] items-center rounded-[7px] px-4 text-[13px] font-semibold text-[#535B68] hover:text-[#14181F]"
           >
             Dashboard
           </Link>
-          <span className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[#EEF3FE] px-4 text-[14px] font-bold text-[#2F5BEA]">
-            Eksplorasi Aspek
+          <span className="inline-flex min-h-[40px] items-center rounded-[7px] bg-[#14181F] px-4 text-[13px] font-semibold text-white">
+            Aspect Explorer
           </span>
         </div>
       </div>
@@ -127,29 +132,46 @@ export function AspectExplorerPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <aside className="lg:col-span-3">
           <Card className="p-3">
-            <div className="mb-2 px-2 text-[12px] font-bold uppercase tracking-wide text-[#5B6573]">
-              Aspek ({data.aspect_breakdown.length})
+            <div className="mb-2 px-2 text-[12px] font-bold uppercase tracking-wide text-[#535B68]">
+              Aspects ({data.aspect_breakdown.length})
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {data.aspect_breakdown.map((asp) => {
                 const isActive = currentAspect?.aspect_id === asp.aspect_id;
                 return (
-                    <button
-                      key={asp.aspect_id}
-                      type="button"
-                      aria-current={isActive ? "true" : undefined}
-                      onClick={() => handleSelectAspect(asp.aspect_id)}
-                      className={`flex min-h-[44px] w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
-                        isActive
-                          ? "bg-[#EEF3FE] font-bold text-[#2F5BEA]"
-                          : "text-[#4B5563] hover:bg-[#F7F8FA]"
-                      }`}
-                    >
-                      <span className="truncate pr-2">{asp.name}</span>
-                      <span className="shrink-0 text-[12px] text-[#5B6573] tabular-nums">
+                  <button
+                    key={asp.aspect_id}
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => handleSelectAspect(asp.aspect_id)}
+                    className={`block min-h-[48px] w-full rounded-[9px] px-3 py-2 text-left text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
+                      isActive
+                        ? "bg-[#14181F] font-semibold text-white"
+                        : "text-[#454D59] hover:bg-[#F5F4F0]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate">{asp.name}</span>
+                      <span
+                        className={`shrink-0 font-mono text-[11px] tabular-nums ${
+                          isActive ? "text-[#D1D5DB]" : "text-[#535B68]"
+                        }`}
+                      >
                         {asp.total}
                       </span>
-                    </button>
+                    </div>
+                    <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-black/15">
+                      {asp.positive_pct > 0 ? (
+                        <div style={{ width: `${asp.positive_pct}%` }} className="bg-[#1F7A4D]" />
+                      ) : null}
+                      {asp.neutral_pct > 0 ? (
+                        <div style={{ width: `${asp.neutral_pct}%` }} className="bg-[#9CA3AF]" />
+                      ) : null}
+                      {asp.negative_pct > 0 ? (
+                        <div style={{ width: `${asp.negative_pct}%` }} className="bg-[#B3361F]" />
+                      ) : null}
+                    </div>
+                  </button>
                 );
               })}
             </div>
@@ -161,21 +183,21 @@ export function AspectExplorerPage() {
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[18px] font-bold text-[#1B2430]">{currentAspect.name}</h2>
-                  <p className="text-[13px] text-[#5B6573] tabular-nums">
-                    {currentAspect.total} klausa ·{" "}
+                  <h2 className="text-[18px] font-bold text-[#14181F]">{currentAspect.name}</h2>
+                  <p className="text-[13px] text-[#535B68] tabular-nums">
+                    {currentAspect.total} clauses ·{" "}
                     <span className="font-bold text-[#1F7A4D]">
-                      {currentAspect.positive_pct}% Positif
+                      {currentAspect.positive_pct}% Positive
                     </span>{" "}
-                    · {currentAspect.neutral_pct}% Netral ·{" "}
+                    · {currentAspect.neutral_pct}% Neutral ·{" "}
                     <span className="font-bold text-[#B3361F]">
-                      {currentAspect.negative_pct}% Negatif
+                      {currentAspect.negative_pct}% Negative
                     </span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
                 {currentAspect.positive_pct > 0 ? (
                   <div style={{ width: `${currentAspect.positive_pct}%` }} className="bg-[#1F7A4D]" />
                 ) : null}
@@ -189,8 +211,8 @@ export function AspectExplorerPage() {
 
               {currentAspect.keywords.length > 0 ? (
                 <div>
-                  <div className="mb-2 text-[12px] text-[#5B6573]">
-                    Kata kunci teratas · klik untuk memfilter tabel
+                  <div className="mb-2 text-[12px] text-[#535B68]">
+                    Top keywords · klik untuk memfilter tabel
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {currentAspect.keywords.map((kw) => {
@@ -226,32 +248,32 @@ export function AspectExplorerPage() {
                 />
                 <TextInput
                   type="text"
-                  aria-label="Cari kata kunci"
+                  aria-label="Search keywords"
                   value={search}
                   onChange={(e) => {
                     setActiveKeyword("");
                     setSearch(e.target.value);
                   }}
-                  placeholder="Cari kata kunci…"
+                  placeholder="Search keywords…"
                   className="w-full pl-9 sm:w-[240px]"
                 />
               </div>
 
               <SelectInput
-                aria-label="Filter sentimen"
+                aria-label="Sentiment filter"
                 value={sentimentFilter}
                 onChange={(e) => handleSelectSentiment(e.target.value)}
               >
-                <option value="">Semua sentimen</option>
-                <option value="positive">Positif</option>
-                <option value="neutral">Netral</option>
-                <option value="negative">Negatif</option>
+                <option value="">All sentiments</option>
+                <option value="positive">Positive</option>
+                <option value="neutral">Neutral</option>
+                <option value="negative">Negative</option>
               </SelectInput>
             </div>
 
             {filteredUnits.length === 0 ? (
               <EmptyState
-                title="Tidak ada feedback yang cocok"
+                title="No matching clauses"
                 description="Coba hapus filter kata kunci atau pilih sentimen lain."
                 action={
                   <SecondaryButton
@@ -269,29 +291,29 @@ export function AspectExplorerPage() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[#E3E7ED] text-[12px] font-bold uppercase text-[#5B6573]">
-                      <th className="py-3 pr-3">Baris</th>
-                      <th className="px-3 py-3">Feedback Asli</th>
-                      <th className="px-3 py-3">Sentimen</th>
-                      <th className="px-3 py-3">Keyakinan</th>
-                      <th className="py-3 pl-3 text-right">Aksi</th>
+                    <tr className="border-b border-[#E2E0D8] text-[12px] font-bold uppercase text-[#535B68]">
+                      <th className="py-3 pr-3">Row</th>
+                      <th className="px-3 py-3">Clause Text</th>
+                      <th className="px-3 py-3">Sentiment</th>
+                      <th className="px-3 py-3">Confidence</th>
+                      <th className="py-3 pl-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E3E7ED] text-[14px]">
+                  <tbody className="divide-y divide-[#E2E0D8] text-[14px]">
                     {filteredUnits.map((u) => (
                       <tr
                         key={u.id}
                         style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
-                        className="hover:bg-[#F7F8FA]"
+                        className="hover:bg-[#FAF9F6]"
                       >
                         <td className="py-3 pr-3 text-[13px] text-[#636D7C] tabular-nums">
                           #{u.source_row_number}
                         </td>
-                        <td className="max-w-[440px] px-3 py-3 text-[#1B2430]">{u.text}</td>
+                        <td className="max-w-[440px] px-3 py-3 text-[#14181F]">{u.text}</td>
                         <td className="px-3 py-3">
                           <SentimentBadge sentiment={u.sentiment} />
                         </td>
-                        <td className="px-3 py-3 text-[13px] text-[#5B6573] tabular-nums">
+                        <td className="px-3 py-3 text-[13px] text-[#535B68] tabular-nums">
                           {Math.round(u.confidence * 100)}%
                         </td>
                         <td className="py-3 pl-3 text-right">
@@ -315,54 +337,54 @@ export function AspectExplorerPage() {
 
       <Modal
         open={detailUnit !== null}
-        title="Detail feedback"
+        title="Clause Detail"
         onClose={() => setDetailUnit(null)}
         maxWidthClass="max-w-[540px]"
       >
         {detailUnit ? (
           <div className="space-y-4 text-[14px]">
-            <div className="rounded-[10px] border border-[#E3E7ED] bg-[#F7F8FA] p-4 text-[#1B2430]">
+            <div className="rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] p-4 text-[#14181F]">
               &ldquo;{detailUnit.text}&rdquo;
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-[13px] tabular-nums">
               <div>
-                <span className="text-[#636D7C]">Baris sumber:</span>{" "}
+                <span className="text-[#535B68]">Source row:</span>{" "}
                 <strong>#{detailUnit.source_row_number}</strong>
               </div>
               <div>
-                <span className="text-[#636D7C]">Aspek:</span>{" "}
+                <span className="text-[#535B68]">Aspect:</span>{" "}
                 <strong>{detailUnit.aspect_name}</strong> ({Math.round(detailUnit.aspect_similarity * 100)}%)
               </div>
               <div>
-                <span className="text-[#636D7C]">Prediksi:</span>{" "}
+                <span className="text-[#535B68]">Prediction:</span>{" "}
                 <SentimentBadge sentiment={detailUnit.sentiment} />
               </div>
               {detailUnit.feedback_date ? (
                 <div>
-                  <span className="text-[#636D7C]">Tanggal:</span>{" "}
+                  <span className="text-[#535B68]">Date:</span>{" "}
                   <strong>{detailUnit.feedback_date}</strong>
                 </div>
               ) : null}
             </div>
 
-            <div className="space-y-2 border-t border-[#E3E7ED] pt-3">
-              <div className="text-[12px] font-bold uppercase text-[#5B6573]">
-                Distribusi Probabilitas Ensemble IndoBERT
+            <div className="space-y-2 border-t border-[#E2E0D8] pt-3">
+              <div className="text-[12px] font-bold uppercase text-[#535B68]">
+                IndoBERT Ensemble Probability Distribution
               </div>
               {[
-                { label: "Positif", val: detailUnit.prob_positive, color: "bg-[#1F7A4D]" },
-                { label: "Netral", val: detailUnit.prob_neutral, color: "bg-[#636D7C]" },
-                { label: "Negatif", val: detailUnit.prob_negative, color: "bg-[#B3361F]" },
+                { label: "Positive", val: detailUnit.prob_positive, color: "bg-[#1F7A4D]" },
+                { label: "Neutral", val: detailUnit.prob_neutral, color: "bg-[#636D7C]" },
+                { label: "Negative", val: detailUnit.prob_negative, color: "bg-[#B3361F]" },
               ].map((bar) => (
                 <div key={bar.label} className="space-y-1">
                   <div className="flex justify-between text-[13px]">
-                    <span className="text-[#4B5563]">{bar.label}</span>
-                    <span className="font-bold text-[#1B2430] tabular-nums">
+                    <span className="text-[#454D59]">{bar.label}</span>
+                    <span className="font-bold text-[#14181F] tabular-nums">
                       {(bar.val * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
                     <div
                       style={{ width: `${Math.round(bar.val * 100)}%` }}
                       className={`h-full ${bar.color}`}
@@ -373,7 +395,7 @@ export function AspectExplorerPage() {
             </div>
 
             <div className="text-right">
-              <SecondaryButton onClick={() => setDetailUnit(null)}>Tutup</SecondaryButton>
+              <SecondaryButton onClick={() => setDetailUnit(null)}>Close</SecondaryButton>
             </div>
           </div>
         ) : null}

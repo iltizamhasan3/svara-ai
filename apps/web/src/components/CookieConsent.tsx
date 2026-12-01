@@ -175,8 +175,11 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
               <div>
                 <div className="font-bold text-[#111827]">Essential Storage</div>
                 <p className="mt-0.5 text-[12px] text-[#5B6573]">
-                  Menyimpan status persetujuan cookie (`svara_cookie_consent`) agar banner tidak
-                  muncul berulang.
+                  Menyimpan status persetujuan cookie (
+                  <code className="rounded bg-[#EEF0F3] px-1 py-0.5 font-mono text-[11px]">
+                    svara_cookie_consent
+                  </code>
+                  ) agar banner tidak muncul berulang.
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-[#E3F4EA] px-2.5 py-1 text-[12px] font-semibold text-[#14633B]">

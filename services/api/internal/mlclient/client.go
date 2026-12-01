@@ -56,9 +56,10 @@ type DiscoverAspectsResponse struct {
 }
 
 type ConfirmedAspectInput struct {
-	ID       string   `json:"id"`
-	Name     string   `json:"name"`
-	Keywords []string `json:"keywords"`
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Keywords    []string `json:"keywords"`
+	SampleTexts []string `json:"sample_texts,omitempty"`
 }
 
 type UnitInput struct {

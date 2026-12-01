@@ -36,10 +36,11 @@ type SessionDetail struct {
 }
 
 type ConfirmAspectPayload struct {
-	ID       string   `json:"id"`
-	Name     string   `json:"name"`
-	Keywords []string `json:"keywords"`
-	IsManual bool     `json:"is_manual"`
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Keywords    []string `json:"keywords"`
+	SampleTexts []string `json:"sample_texts,omitempty"`
+	IsManual    bool     `json:"is_manual"`
 }
 
 type DashboardFilter struct {
@@ -536,12 +537,16 @@ func (s *AnalysisService) SaveConfirmedAspects(ctx context.Context, sessionID st
 		if len(kws) == 0 {
 			kws = prev.Keywords
 		}
+		samples := cleanStringSlice(item.SampleTexts)
+		if len(samples) == 0 {
+			samples = prev.SampleTexts
+		}
 		confirmed = append(confirmed, db.Aspect{
 			ID:          id,
 			SessionID:   sessionID,
 			Name:        name,
 			Keywords:    kws,
-			SampleTexts: prev.SampleTexts,
+			SampleTexts: samples,
 			UnitCount:   prev.UnitCount,
 			Status:      "confirmed",
 			IsManual:    item.IsManual || prev.ID == "",
@@ -603,9 +608,10 @@ func (s *AnalysisService) StartAnalyzeSentiment(ctx context.Context, sessionID s
 				continue
 			}
 			mlAspects = append(mlAspects, mlclient.ConfirmedAspectInput{
-				ID:       a.ID,
-				Name:     a.Name,
-				Keywords: a.Keywords,
+				ID:          a.ID,
+				Name:        a.Name,
+				Keywords:    a.Keywords,
+				SampleTexts: a.SampleTexts,
 			})
 		}
 
@@ -613,7 +619,7 @@ func (s *AnalysisService) StartAnalyzeSentiment(ctx context.Context, sessionID s
 		resp, err := s.ml.AnalyzeSentiment(bg, mlclient.AnalyzeSentimentRequest{
 			Units:               mlUnits,
 			Aspects:             mlAspects,
-			SimilarityThreshold: 0.25,
+			SimilarityThreshold: 0.22,
 		})
 		if err != nil {
 			s.emitProgress(bg, sessionID, "failed", 75, "Gagal menjalankan analisis sentimen", err.Error(), nil)

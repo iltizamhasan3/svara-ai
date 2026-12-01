@@ -71,7 +71,7 @@ def verify_spa(client: httpx.Client) -> None:
     resp = client.get("/")
     assert resp.status_code == 200, f"GET / returned {resp.status_code}"
     html = resp.text
-    assert "SVARA AI | Analitik Sentimen Berbasis Aspek" in html, "SPA title missing"
+    assert "SVARA AI | Aspect-Based Sentiment Analysis" in html, "SPA title missing"
     match = re.search(r'src="(/assets/[^"]+\.js)"', html)
     assert match, "No built JS bundle found in index.html"
     asset_resp = client.get(match.group(1))

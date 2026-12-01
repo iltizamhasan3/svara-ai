@@ -138,7 +138,7 @@ export function HomePage() {
       <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-6">
         <Tabs.List
           aria-label="Workspace views"
-          className="inline-flex rounded-[12px] border border-[#E5E7EB] bg-[#F4F5F8] p-1"
+          className="inline-flex rounded-[12px] border border-[#E2E0D8] bg-white p-1"
         >
           {[
             { id: "sessions", label: `Sessions (${sessions.length})` },
@@ -150,7 +150,7 @@ export function HomePage() {
                 key={tab.id}
                 value={tab.id}
                 className={`relative min-h-[40px] rounded-[9px] px-4 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
-                  isSelected ? "text-[#111827]" : "text-[#5B6573] hover:text-[#111827]"
+                  isSelected ? "text-white" : "text-[#535B68] hover:text-[#14181F]"
                 }`}
               >
                 {isSelected ? (
@@ -158,7 +158,7 @@ export function HomePage() {
                     layoutId="workspace-tab-pill"
                     transition={APPLE_SPRING}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-[9px] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.08)]"
+                    className="absolute inset-0 rounded-[9px] bg-[#14181F]"
                   />
                 ) : null}
                 <span className="relative z-10 tabular-nums">{tab.label}</span>
@@ -168,10 +168,31 @@ export function HomePage() {
         </Tabs.List>
 
         <Tabs.Content value="sessions" className="space-y-6 focus:outline-none">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <KpiCard label="Total Sessions" value={formatNumber(data?.total_sessions ?? 0)} />
-            <KpiCard label="Feedback Processed" value={formatNumber(data?.total_feedback ?? 0)} />
-            <KpiCard label="In Progress" value={formatNumber(data?.active_count ?? 0)} />
+          <div className="grid grid-cols-1 divide-y divide-[#E2E0D8] rounded-[14px] border border-[#E2E0D8] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="px-5 py-4">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+                Total Sessions
+              </div>
+              <div className="mt-1 text-[26px] font-extrabold text-[#14181F] tabular-nums">
+                {formatNumber(data?.total_sessions ?? 0)}
+              </div>
+            </div>
+            <div className="px-5 py-4">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+                Feedback Processed
+              </div>
+              <div className="mt-1 text-[26px] font-extrabold text-[#14181F] tabular-nums">
+                {formatNumber(data?.total_feedback ?? 0)}
+              </div>
+            </div>
+            <div className="px-5 py-4">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+                In Progress
+              </div>
+              <div className="mt-1 text-[26px] font-extrabold text-[#2F5BEA] tabular-nums">
+                {formatNumber(data?.active_count ?? 0)}
+              </div>
+            </div>
           </div>
 
           {activeSession ? (

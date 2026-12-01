@@ -6,7 +6,7 @@ import type {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { formatSentimentLabel, formatStatusLabel } from "../lib/format";
 import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -22,13 +22,75 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[14px] border border-[#E5E7EB] bg-white p-5 transition-colors",
+        "rounded-[14px] border border-[#E2E0D8] bg-white p-5 transition-colors",
         className
       )}
     >
       {children}
     </div>
   );
+}
+
+const WORKFLOW_STEPS = [
+  { step: 1, label: "Upload" },
+  { step: 2, label: "Aspect Discovery" },
+  { step: 3, label: "Aspect Review" },
+  { step: 4, label: "Dashboard" },
+];
+
+export function WorkflowStepper({ currentStep }: { currentStep: 1 | 2 | 3 | 4 }) {
+  return (
+    <nav aria-label="Analysis workflow progress" className="overflow-x-auto pb-1">
+      <ol className="flex min-w-max items-center gap-2">
+        {WORKFLOW_STEPS.map((item, idx) => {
+          const isCompleted = item.step < currentStep;
+          const isCurrent = item.step === currentStep;
+          return (
+            <li key={item.step} className="flex items-center gap-2">
+              <div
+                aria-current={isCurrent ? "step" : undefined}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                  isCompleted
+                    ? "border-[#CBE5D6] bg-[#E3F4EA] text-[#14633B]"
+                    : isCurrent
+                      ? "border-[#14181F] bg-[#14181F] text-white"
+                      : "border-[#E2E0D8] bg-white text-[#535B68]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-bold tabular-nums",
+                    isCompleted
+                      ? "bg-[#1F7A4D] text-white"
+                      : isCurrent
+                        ? "bg-[#2F5BEA] text-white"
+                        : "bg-[#EFECE6] text-[#535B68]"
+                  )}
+                >
+                  {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : item.step}
+                </span>
+                <span>{item.label}</span>
+              </div>
+              {idx < WORKFLOW_STEPS.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-[1.5px] w-5 sm:w-8",
+                    item.step < currentStep ? "bg-[#1F7A4D]" : "bg-[#D5D2C8]"
+                  )}
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+export function SkeletonBlock({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={cn("animate-pulse rounded-[10px] bg-[#E8E6DE]", className)} />;
 }
 
 export function KpiCard({

@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, FileSpreadsheet, Sparkles, UploadCloud } from "lucide-react";
-import { Card, PrimaryButton, SecondaryButton } from "../components/ui";
+import {
+  Card,
+  ErrorBanner,
+  PrimaryButton,
+  SecondaryButton,
+  SelectInput,
+  TextInput,
+} from "../components/ui";
 import {
   createSessionFromPreset,
   getDemoPresets,
@@ -131,11 +138,7 @@ export function NewAnalysisPage() {
         <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">4 Hasil</span>
       </div>
 
-      {error ? (
-        <div className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]">
-          {error}
-        </div>
-      ) : null}
+      {error ? <ErrorBanner message={error} /> : null}
 
       <Card className="space-y-5">
         <div>
@@ -145,19 +148,22 @@ export function NewAnalysisPage() {
           >
             Nama analisis (wajib)
           </label>
-          <input
+          <TextInput
             id="analysis-name"
-            type="text"
+            name="analysis-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Evaluasi Layanan Taman Kota"
-            className="h-[44px] w-full max-w-lg rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            placeholder="Contoh: Evaluasi Layanan Taman Kota…"
+            className="w-full max-w-lg"
           />
         </div>
 
         {!session ? (
           <>
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Unggah file CSV atau XLSX dengan klik atau tekan Enter"
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
@@ -165,16 +171,22 @@ export function NewAnalysisPage() {
               onDragLeave={() => setDragging(false)}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-[12px] border-2 border-dashed px-6 py-12 text-center transition-colors ${
+              onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-[12px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
                 dragging
                   ? "border-[#2F5BEA] bg-[#EEF3FE]"
                   : "border-[#CBD2DC] bg-[#F7F8FA] hover:border-[#2F5BEA]"
               }`}
             >
-              <UploadCloud className="h-10 w-10 text-[#2F5BEA]" />
+              <UploadCloud className="h-10 w-10 text-[#2F5BEA]" aria-hidden="true" />
               <div className="mt-3 text-[15px] font-bold text-[#1B2430]">
                 {uploading
-                  ? "Membaca & memvalidasi file..."
+                  ? "Membaca & memvalidasi file…"
                   : "Seret file CSV atau XLSX ke sini, atau klik untuk memilih"}
               </div>
               <p className="mt-1 text-[13px] text-[#5B6573]">
@@ -284,18 +296,19 @@ export function NewAnalysisPage() {
                 >
                   Kolom teks feedback (wajib)
                 </label>
-                <select
+                <SelectInput
                   id="text-column"
+                  name="text-column"
                   value={textCol}
                   onChange={(e) => setTextCol(e.target.value)}
-                  className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+                  className="w-full"
                 >
                   {session.headers.map((h) => (
                     <option key={h} value={h}>
                       {h}
                     </option>
                   ))}
-                </select>
+                </SelectInput>
               </div>
               <div>
                 <label
@@ -304,11 +317,12 @@ export function NewAnalysisPage() {
                 >
                   Kolom tanggal (opsional)
                 </label>
-                <select
+                <SelectInput
                   id="date-column"
+                  name="date-column"
                   value={dateCol}
                   onChange={(e) => setDateCol(e.target.value)}
-                  className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+                  className="w-full"
                 >
                   <option value="">Tidak ada kolom tanggal</option>
                   {session.headers.map((h) => (
@@ -316,7 +330,7 @@ export function NewAnalysisPage() {
                       {h}
                     </option>
                   ))}
-                </select>
+                </SelectInput>
                 <p className="mt-1 text-[12px] text-[#8A94A3]">
                   Tanpa kolom tanggal, grafik tren tidak ditampilkan.
                 </p>
@@ -326,8 +340,8 @@ export function NewAnalysisPage() {
             <div className="flex items-center justify-end gap-3 border-t border-[#E3E7ED] pt-4">
               <SecondaryButton onClick={() => navigate("/")}>Batal</SecondaryButton>
               <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
-                <span>{starting ? "Memulai..." : "Deteksi Aspek"}</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{starting ? "Memulai…" : "Deteksi Aspek"}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </PrimaryButton>
             </div>
           </div>

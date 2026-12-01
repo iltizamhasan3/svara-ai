@@ -1,16 +1,19 @@
 import { useDeferredValue, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import {
   Card,
   DangerButton,
   EmptyState,
+  ErrorBanner,
   KpiCard,
   LoadingSpinner,
   Modal,
   PrimaryButton,
   SecondaryButton,
+  SelectInput,
   StatusPill,
+  TextInput,
 } from "../components/ui";
 import { deleteSession, listSessions, updateSessionMeta } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
@@ -46,7 +49,7 @@ export function HomePage() {
     void refresh();
   }, []);
 
-  if (loading) return <LoadingSpinner label="Memuat beranda..." />;
+  if (loading) return <LoadingSpinner label="Memuat beranda…" />;
 
   const sessions = data?.sessions ?? [];
   const activeSession = sessions.find(
@@ -96,16 +99,12 @@ export function HomePage() {
           </p>
         </div>
         <PrimaryButton onClick={() => navigate("/analyses/new")}>
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Analisis Baru</span>
         </PrimaryButton>
       </div>
 
-      {error ? (
-        <div className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]">
-          {error}
-        </div>
-      ) : null}
+      {error ? <ErrorBanner message={error} /> : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <KpiCard label="Total sesi analisis" value={formatNumber(data?.total_sessions ?? 0)} />
@@ -123,21 +122,22 @@ export function HomePage() {
                 </span>
                 <StatusPill status={activeSession.status} />
               </div>
-              <div className="mt-1 text-[13px] text-[#5B6573]">
+              <div className="mt-1 text-[13px] text-[#5B6573] tabular-nums">
                 Tahap: {activeSession.current_stage || "Memproses"} · {activeSession.progress}%
               </div>
               <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#E4ECFD]">
                 <div
-                  className="h-full rounded-full bg-[#2F5BEA] transition-all"
+                  className="h-full rounded-full bg-[#2F5BEA] transition-[width]"
                   style={{ width: `${Math.max(5, activeSession.progress)}%` }}
                 />
               </div>
             </div>
-            <SecondaryButton
-              onClick={() => navigate(getSessionActionRoute(activeSession.id, activeSession.status))}
+            <Link
+              to={getSessionActionRoute(activeSession.id, activeSession.status)}
+              className="inline-flex h-[44px] items-center justify-center rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
             >
               {activeSession.status === "review_aspects" ? "Review Aspek" : "Lihat Proses"}
-            </SecondaryButton>
+            </Link>
           </div>
         </Card>
       ) : null}
@@ -147,20 +147,24 @@ export function HomePage() {
           <h2 className="text-[18px] font-bold text-[#1B2430]">Riwayat Analisis</h2>
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]" />
-              <input
-                type="text"
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]"
+              />
+              <TextInput
+                name="search-analysis"
+                aria-label="Cari analisis"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari analisis"
-                className="h-[44px] w-[220px] rounded-[8px] border border-[#CBD2DC] bg-white pl-9 pr-3 text-[14px] text-[#1B2430] placeholder:text-[#8A94A3] focus:border-[#2F5BEA] focus:outline-none"
+                placeholder="Cari analisis…"
+                className="w-[220px] pl-9"
               />
             </div>
-            <select
+            <SelectInput
+              name="status-filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter status"
-              className="h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] focus:border-[#2F5BEA] focus:outline-none"
             >
               <option value="all">Semua status</option>
               <option value="completed">Selesai</option>
@@ -168,7 +172,7 @@ export function HomePage() {
               <option value="discovering">Deteksi Aspek</option>
               <option value="analyzing">Diproses</option>
               <option value="failed">Gagal</option>
-            </select>
+            </SelectInput>
           </div>
         </div>
 
@@ -204,37 +208,40 @@ export function HomePage() {
                     <td className="px-4 py-3.5 text-[#4B5563]">
                       {formatDateShort(s.created_at)}
                     </td>
-                    <td className="px-4 py-3.5 text-[#4B5563]">{formatNumber(s.valid_rows)}</td>
+                    <td className="px-4 py-3.5 text-[#4B5563] tabular-nums">
+                      {formatNumber(s.valid_rows)}
+                    </td>
                     <td className="px-4 py-3.5">
                       <StatusPill status={s.status} />
                     </td>
                     <td className="py-3.5 pl-4 text-right">
                       <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => navigate(getSessionActionRoute(s.id, s.status))}
-                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold text-[#1B2430] hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                        <Link
+                          to={getSessionActionRoute(s.id, s.status)}
+                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold text-[#1B2430] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
                           Buka
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => {
                             setRenameTarget(s);
                             setRenameValue(s.name);
                           }}
+                          aria-label={`Ganti nama analisis ${s.name}`}
                           title="Ganti nama analisis"
-                          className="rounded-[8px] p-1.5 text-[#5B6573] hover:bg-[#EEF0F3] hover:text-[#1B2430]"
+                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(s)}
+                          aria-label={`Hapus analisis ${s.name}`}
                           title="Hapus analisis"
-                          className="rounded-[8px] p-1.5 text-[#5B6573] hover:bg-[#FBE7E3] hover:text-[#B3361F]"
+                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -252,11 +259,12 @@ export function HomePage() {
         onClose={() => setRenameTarget(null)}
       >
         <div className="space-y-4">
-          <input
-            type="text"
+          <TextInput
+            name="rename-analysis"
+            aria-label="Nama analisis baru"
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
-            className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            className="w-full"
           />
           <div className="flex justify-end gap-2">
             <SecondaryButton onClick={() => setRenameTarget(null)}>Batal</SecondaryButton>

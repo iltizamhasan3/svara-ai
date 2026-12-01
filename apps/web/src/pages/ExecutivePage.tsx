@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
-import { Card, EmptyState, KpiCard, LoadingSpinner, PrimaryButton } from "../components/ui";
+import { Card, EmptyState, KpiCard, LoadingSpinner } from "../components/ui";
 import { getExecutiveSummary } from "../lib/api";
 import { formatNumber } from "../lib/format";
 import type { ExecutiveSummary } from "../lib/types";
@@ -17,13 +17,13 @@ export function ExecutivePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingSpinner label="Memuat Dashboard Executive..." />;
+  if (loading) return <LoadingSpinner label="Memuat Dashboard Executive…" />;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-[24px] font-bold text-[#1B2430]">Dashboard Executive</h1>
-        <p className="mt-0.5 text-[14px] text-[#5B6573]">
+        <p className="mt-0.5 text-[14px] text-[#5B6573] tabular-nums">
           Ringkasan agregat lintas seluruh sesi analisis lokal ({data?.total_sessions ?? 0} sesi).
         </p>
       </div>
@@ -64,9 +64,12 @@ export function ExecutivePage() {
             title="Belum ada sesi analisis selesai"
             description="Selesaikan minimal satu sesi analisis untuk melihat perbandingan lintas sesi di Dashboard Executive."
             action={
-              <PrimaryButton onClick={() => navigate("/analyses/new")}>
+              <Link
+                to="/analyses/new"
+                className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#2347B8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+              >
                 + Mulai Analisis Baru
-              </PrimaryButton>
+              </Link>
             }
           />
         ) : (

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, GitMerge, Pencil, Plus } from "lucide-react";
 import {
   Card,
+  ErrorBanner,
   LoadingSpinner,
   Modal,
   PrimaryButton,
   SecondaryButton,
+  TextInput,
 } from "../components/ui";
 import {
   getSessionDetail,
@@ -70,7 +72,7 @@ export function AspectReviewPage() {
     };
   }, [id]);
 
-  if (loading) return <LoadingSpinner label="Memuat kandidat aspek..." />;
+  if (loading) return <LoadingSpinner label="Memuat kandidat aspek…" />;
 
   const includedCount = drafts.filter((d) => d.included).length;
 
@@ -155,24 +157,20 @@ export function AspectReviewPage() {
               setMergeOpen(true);
             }}
           >
-            <GitMerge className="h-4 w-4" />
-            <span>Gabungkan ({mergeSelected.length})</span>
+            <GitMerge className="h-4 w-4" aria-hidden="true" />
+            <span className="tabular-nums">Gabungkan ({mergeSelected.length})</span>
           </SecondaryButton>
           <SecondaryButton onClick={() => setAddOpen(true)}>
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tambah Aspek Manual</span>
           </SecondaryButton>
         </div>
       </div>
 
-      {error ? (
-        <div className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]">
-          {error}
-        </div>
-      ) : null}
+      {error ? <ErrorBanner message={error} /> : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E3E7ED] bg-white px-4 py-3 text-[13px] text-[#4B5563]">
-        <span>
+        <span className="tabular-nums">
           Terpilih untuk analisis: <strong className="text-[#1B2430]">{includedCount}</strong> dari{" "}
           {drafts.length} aspek
         </span>
@@ -200,14 +198,15 @@ export function AspectReviewPage() {
                   <button
                     type="button"
                     aria-label={`Sertakan aspek ${aspect.name}`}
+                    aria-pressed={aspect.included}
                     onClick={() => setDrafts((prev) => toggleAspectIncluded(prev, aspect.id))}
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
                       aspect.included
                         ? "border-[#2F5BEA] bg-[#2F5BEA] text-white"
                         : "border-[#CBD2DC] bg-white"
                     }`}
                   >
-                    {aspect.included ? <Check className="h-3.5 w-3.5" /> : null}
+                    {aspect.included ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                   </button>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -218,7 +217,7 @@ export function AspectReviewPage() {
                         </span>
                       ) : null}
                     </div>
-                    <div className="mt-0.5 text-[12px] text-[#5B6573]">
+                    <div className="mt-0.5 text-[12px] text-[#5B6573] tabular-nums">
                       {aspect.unitCount > 0
                         ? `${aspect.unitCount} klausa terdeteksi`
                         : "Akan dipetakan via semantic similarity"}
@@ -229,8 +228,9 @@ export function AspectReviewPage() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    aria-pressed={isMergePicked}
                     onClick={() => toggleMergeSelect(aspect.id)}
-                    className={`rounded-[6px] border px-2 py-1 text-[12px] font-bold transition-colors ${
+                    className={`rounded-[6px] border px-2 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
                       isMergePicked
                         ? "border-[#2F5BEA] bg-[#EEF3FE] text-[#2F5BEA]"
                         : "border-[#E3E7ED] text-[#5B6573] hover:border-[#CBD2DC]"
@@ -245,10 +245,11 @@ export function AspectReviewPage() {
                       setEditName(aspect.name);
                       setEditKeywords(aspect.keywords.join(", "));
                     }}
+                    aria-label={`Ubah nama dan kata kunci aspek ${aspect.name}`}
                     title="Ubah nama & kata kunci"
-                    className="rounded-[6px] p-1.5 text-[#5B6573] hover:bg-[#EEF0F3] hover:text-[#1B2430]"
+                    className="rounded-[6px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -282,20 +283,23 @@ export function AspectReviewPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E7ED] pt-5">
-        <SecondaryButton onClick={() => navigate("/")}>
-          <ArrowLeft className="h-4 w-4" />
+        <Link
+          to="/"
+          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Kembali ke Beranda</span>
-        </SecondaryButton>
+        </Link>
         <PrimaryButton
           disabled={submitting || includedCount === 0}
           onClick={handleConfirmAndAnalyze}
         >
-          <span>
+          <span className="tabular-nums">
             {submitting
-              ? "Menjalankan Analisis Sentimen..."
+              ? "Menjalankan Analisis Sentimen…"
               : `Konfirmasi & Jalankan IndoBERT (${includedCount} Aspek)`}
           </span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </PrimaryButton>
       </div>
 
@@ -307,24 +311,28 @@ export function AspectReviewPage() {
       >
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">Nama Aspek</label>
-            <input
+            <label htmlFor="edit-aspect-name" className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+              Nama Aspek
+            </label>
+            <TextInput
+              id="edit-aspect-name"
               type="text"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              className="w-full"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+            <label htmlFor="edit-aspect-keywords" className="mb-1 block text-[13px] font-bold text-[#1B2430]">
               Kata Kunci (pisahkan dengan koma)
             </label>
-            <input
+            <TextInput
+              id="edit-aspect-keywords"
               type="text"
               value={editKeywords}
               onChange={(e) => setEditKeywords(e.target.value)}
-              placeholder="toilet, bersih, bau, sampah"
-              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              placeholder="toilet, bersih, bau, sampah…"
+              className="w-full"
             />
             <p className="mt-1 text-[12px] text-[#8A94A3]">
               Kata kunci membantu model embedding memetakan ulasan ke aspek ini secara semantik.
@@ -343,25 +351,29 @@ export function AspectReviewPage() {
       <Modal open={addOpen} title="Tambah Aspek Manual" onClose={() => setAddOpen(false)}>
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">Nama Aspek</label>
-            <input
+            <label htmlFor="manual-aspect-name" className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+              Nama Aspek
+            </label>
+            <TextInput
+              id="manual-aspect-name"
               type="text"
               value={manualName}
               onChange={(e) => setManualName(e.target.value)}
-              placeholder="Contoh: Parkir & Akses"
-              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              placeholder="Contoh: Parkir & Akses…"
+              className="w-full"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+            <label htmlFor="manual-aspect-keywords" className="mb-1 block text-[13px] font-bold text-[#1B2430]">
               Kata Kunci Deskriptif (pisahkan dengan koma)
             </label>
-            <input
+            <TextInput
+              id="manual-aspect-keywords"
               type="text"
               value={manualKeywords}
               onChange={(e) => setManualKeywords(e.target.value)}
-              placeholder="parkir, tarif, mobil, motor, macet"
-              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              placeholder="parkir, tarif, mobil, motor, macet…"
+              className="w-full"
             />
           </div>
           <div className="flex justify-end gap-2">
@@ -377,18 +389,19 @@ export function AspectReviewPage() {
       <Modal open={mergeOpen} title="Gabungkan Aspek Terpilih" onClose={() => setMergeOpen(false)}>
         <div className="space-y-4">
           <p className="text-[14px] text-[#4B5563]">
-            Menggabungkan <strong>{mergeSelected.length}</strong> aspek menjadi satu aspek baru
+            Menggabungkan <strong className="tabular-nums">{mergeSelected.length}</strong> aspek menjadi satu aspek baru
             dengan menggabungkan kata kunci dan contoh ulasannya.
           </p>
           <div>
-            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+            <label htmlFor="merge-aspect-name" className="mb-1 block text-[13px] font-bold text-[#1B2430]">
               Nama Aspek Gabungan
             </label>
-            <input
+            <TextInput
+              id="merge-aspect-name"
               type="text"
               value={mergeName}
               onChange={(e) => setMergeName(e.target.value)}
-              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              className="w-full"
             />
           </div>
           <div className="flex justify-end gap-2">

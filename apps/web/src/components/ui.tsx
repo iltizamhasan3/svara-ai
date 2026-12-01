@@ -1,4 +1,10 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
 import { X } from "lucide-react";
 import { formatSentimentLabel, formatStatusLabel } from "../lib/format";
 import type { SentimentLabel, SessionStatus } from "../lib/types";
@@ -42,11 +48,11 @@ export function KpiCard({
   return (
     <div className="rounded-[12px] border border-[#E3E7ED] bg-white px-5 py-4">
       <div className="text-[13px] text-[#5B6573]">{label}</div>
-      <div className={`mt-1 text-[28px] font-bold leading-tight ${toneClass}`}>
+      <div className={`mt-1 text-[28px] font-bold leading-tight tabular-nums ${toneClass}`}>
         {value}
       </div>
       {sublabel ? (
-        <div className="mt-1 text-[12px] text-[#8A94A3]">{sublabel}</div>
+        <div className="mt-1 text-[12px] text-[#8A94A3] tabular-nums">{sublabel}</div>
       ) : null}
     </div>
   );
@@ -94,6 +100,47 @@ export function DangerButton({
     >
       {children}
     </button>
+  );
+}
+
+export function TextInput({
+  className = "",
+  autoComplete = "off",
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      autoComplete={autoComplete}
+      {...props}
+      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] placeholder:text-[#8A94A3] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
+    />
+  );
+}
+
+export function SelectInput({
+  className = "",
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
+    >
+      {children}
+    </select>
+  );
+}
+
+export function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      aria-live="polite"
+      className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]"
+    >
+      {message}
+    </div>
   );
 }
 
@@ -159,14 +206,14 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-[12px] border border-[#E3E7ED] bg-white p-6 shadow-lg`}
+        className={`max-h-[90vh] w-full overflow-y-auto overscroll-contain ${maxWidthClass} rounded-[12px] border border-[#E3E7ED] bg-white p-6 shadow-lg`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -175,9 +222,9 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-[8px] p-1 text-[#5B6573] hover:bg-[#EEF0F3] hover:text-[#1B2430]"
+            className="rounded-[8px] p-1 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         {children}
@@ -186,10 +233,17 @@ export function Modal({
   );
 }
 
-export function LoadingSpinner({ label = "Memuat data..." }: { label?: string }) {
+export function LoadingSpinner({ label = "Memuat data…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-16 text-[14px] text-[#5B6573]">
-      <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#C9D7FA] border-t-[#2F5BEA]" />
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-center justify-center gap-3 py-16 text-[14px] text-[#5B6573]"
+    >
+      <div
+        aria-hidden="true"
+        className="h-5 w-5 animate-spin rounded-full border-2 border-[#C9D7FA] border-t-[#2F5BEA]"
+      />
       <span>{label}</span>
     </div>
   );

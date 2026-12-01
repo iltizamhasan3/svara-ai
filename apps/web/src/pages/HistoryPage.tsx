@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Download, Search, Trash2 } from "lucide-react";
 import {
   Card,
@@ -9,7 +9,9 @@ import {
   Modal,
   PrimaryButton,
   SecondaryButton,
+  SelectInput,
   StatusPill,
+  TextInput,
 } from "../components/ui";
 import { deleteSession, getExportUrl, listSessions } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
@@ -37,7 +39,7 @@ export function HistoryPage() {
     void load();
   }, []);
 
-  if (loading) return <LoadingSpinner label="Memuat riwayat analisis..." />;
+  if (loading) return <LoadingSpinner label="Memuat riwayat analisis…" />;
 
   const q = deferredSearch.trim().toLowerCase();
   const filtered = sessions.filter((s) => {
@@ -63,19 +65,24 @@ export function HistoryPage() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]" />
-            <input
-              type="text"
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]"
+            />
+            <TextInput
+              name="history-search"
+              aria-label="Cari nama analisis atau file"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama analisis atau file"
-              className="h-[44px] w-[260px] rounded-[8px] border border-[#CBD2DC] pl-9 pr-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              placeholder="Cari nama analisis atau file…"
+              className="w-[260px] pl-9"
             />
           </div>
-          <select
+          <SelectInput
+            name="history-status"
+            aria-label="Filter status riwayat"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
           >
             <option value="all">Semua status</option>
             <option value="completed">Selesai</option>
@@ -83,7 +90,7 @@ export function HistoryPage() {
             <option value="discovering">Deteksi Aspek</option>
             <option value="analyzing">Diproses</option>
             <option value="failed">Gagal</option>
-          </select>
+          </SelectInput>
         </div>
 
         {filtered.length === 0 ? (
@@ -112,35 +119,37 @@ export function HistoryPage() {
                     <td className="px-4 py-3.5 text-[#4B5563]">
                       {formatDateShort(s.created_at)}
                     </td>
-                    <td className="px-4 py-3.5 text-[#4B5563]">{formatNumber(s.valid_rows)}</td>
+                    <td className="px-4 py-3.5 text-[#4B5563] tabular-nums">
+                      {formatNumber(s.valid_rows)}
+                    </td>
                     <td className="px-4 py-3.5">
                       <StatusPill status={s.status} />
                     </td>
                     <td className="py-3.5 pl-4 text-right">
                       <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => navigate(getSessionActionRoute(s.id, s.status))}
-                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                        <Link
+                          to={getSessionActionRoute(s.id, s.status)}
+                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
                           Buka
-                        </button>
+                        </Link>
                         {s.status === "completed" ? (
                           <a
                             href={getExportUrl(s.id, "csv")}
-                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#CBD2DC] px-2.5 py-1.5 text-[13px] text-[#4B5563] hover:bg-[#F7F8FA]"
+                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#CBD2DC] px-2.5 py-1.5 text-[13px] text-[#4B5563] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                             title="Unduh CSV"
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>CSV</span>
                           </a>
                         ) : null}
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(s)}
-                          className="rounded-[8px] p-1.5 text-[#5B6573] hover:bg-[#FBE7E3] hover:text-[#B3361F]"
+                          aria-label={`Hapus analisis ${s.name}`}
+                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Download, Info } from "lucide-react";
 import {
   AspectSentimentChart,
@@ -12,6 +12,7 @@ import {
   LoadingSpinner,
   Modal,
   SecondaryButton,
+  SelectInput,
 } from "../components/ui";
 import { getDashboard, getExportUrl } from "../lib/api";
 import { formatDateShort, formatNumber } from "../lib/format";
@@ -20,11 +21,20 @@ import type { DashboardResponse } from "../lib/types";
 export function DashboardPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
+  const sentimentFilter = searchParams.get("sentiment") || "";
   const [data, setData] = useState<DashboardResponse | null>(null);
-  const [sentimentFilter, setSentimentFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [infoOpen, setInfoOpen] = useState(false);
+
+  function setSentimentFilter(val: string) {
+    if (val) {
+      setSearchParams({ sentiment: val }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  }
 
   useEffect(() => {
     if (!id) return;
@@ -42,7 +52,7 @@ export function DashboardPage() {
     };
   }, [id, sentimentFilter]);
 
-  if (loading && !data) return <LoadingSpinner label="Memuat dashboard analisis..." />;
+  if (loading && !data) return <LoadingSpinner label="Memuat dashboard analisis…" />;
   if (!data || !id) {
     return (
       <div className="py-12 text-center text-[14px] text-[#5B6573]">
@@ -59,7 +69,7 @@ export function DashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[24px] font-bold text-[#1B2430]">{session.name}</h1>
-          <p className="mt-0.5 text-[13px] text-[#5B6573]">
+          <p className="mt-0.5 text-[13px] text-[#5B6573] tabular-nums">
             {formatNumber(session.valid_rows)} feedback · {formatNumber(data.total_units)} klausa ·{" "}
             {formatDateShort(session.created_at)}
           </p>
@@ -67,21 +77,21 @@ export function DashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <SecondaryButton onClick={() => setInfoOpen(true)}>
-            <Info className="h-4 w-4" />
+            <Info className="h-4 w-4" aria-hidden="true" />
             <span>Tentang analisis ini</span>
           </SecondaryButton>
           <a
             href={getExportUrl(id, "csv")}
-            className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] hover:bg-[#F7F8FA]"
+            className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4" aria-hidden="true" />
             <span>CSV</span>
           </a>
           <a
             href={getExportUrl(id, "xlsx")}
-            className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white hover:bg-[#2347B8]"
+            className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#2347B8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4" aria-hidden="true" />
             <span>Ekspor XLSX</span>
           </a>
         </div>
@@ -95,24 +105,27 @@ export function DashboardPage() {
           </span>
           <Link
             to={`/analyses/${id}/aspects`}
-            className="rounded-[6px] px-4 py-1.5 text-[14px] font-bold text-[#5B6573] hover:text-[#1B2430]"
+            className="rounded-[6px] px-4 py-1.5 text-[14px] font-bold text-[#5B6573] transition-colors hover:text-[#1B2430]"
           >
             Eksplorasi Aspek
           </Link>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[13px] font-bold text-[#5B6573]">Filter Sentimen:</span>
-          <select
+          <label htmlFor="dashboard-sentiment-filter" className="text-[13px] font-bold text-[#5B6573]">
+            Filter Sentimen:
+          </label>
+          <SelectInput
+            id="dashboard-sentiment-filter"
             value={sentimentFilter}
             onChange={(e) => setSentimentFilter(e.target.value)}
-            className="h-[40px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            className="!h-[40px]"
           >
             <option value="">Semua</option>
             <option value="positive">Positif</option>
             <option value="neutral">Netral</option>
             <option value="negative">Negatif</option>
-          </select>
+          </SelectInput>
         </div>
       </div>
 
@@ -183,7 +196,7 @@ export function DashboardPage() {
                     <span className="rounded-full bg-[#FBE7E3] px-2.5 py-0.5 text-[11px] font-bold text-[#9A2B16]">
                       {issue.aspect_name}
                     </span>
-                    <span className="text-[12px] font-bold text-[#5B6573]">
+                    <span className="text-[12px] font-bold text-[#5B6573] tabular-nums">
                       {Math.round(issue.confidence * 100)}% yakin
                     </span>
                   </div>
@@ -219,7 +232,7 @@ export function DashboardPage() {
           <div>
             <strong>Kolom feedback:</strong> {session.text_column}
           </div>
-          <div>
+          <div className="tabular-nums">
             <strong>Baris dibaca / valid / dilewati:</strong> {session.total_rows} /{" "}
             {session.valid_rows} / {session.skipped_rows}
           </div>

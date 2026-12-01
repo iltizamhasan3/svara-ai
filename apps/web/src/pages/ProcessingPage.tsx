@@ -24,7 +24,7 @@ export function ProcessingPage() {
 
   const [session, setSession] = useState<Session | null>(null);
   const [progress, setProgress] = useState(0);
-  const [stageText, setStageText] = useState("Menghubungkan ke server...");
+  const [stageText, setStageText] = useState("Menghubungkan ke server…");
   const [status, setStatus] = useState<Session["status"]>("discovering");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -104,17 +104,17 @@ export function ProcessingPage() {
       </div>
 
       <Card className="space-y-6">
-        <div className="flex items-end justify-between">
+        <div className="flex items-end justify-between" role="status" aria-live="polite">
           <div>
             <div className="text-[13px] font-bold text-[#5B6573]">Progres saat ini</div>
             <div className="mt-1 text-[14px] text-[#1B2430]">{stageText}</div>
           </div>
-          <div className="text-[28px] font-bold text-[#2F5BEA]">{progress}%</div>
+          <div className="text-[28px] font-bold text-[#2F5BEA] tabular-nums">{progress}%</div>
         </div>
 
         <div className="h-3 w-full overflow-hidden rounded-full bg-[#E4ECFD]">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${
+            className={`h-full rounded-full transition-[width] duration-300 ${
               status === "failed" ? "bg-[#B3361F]" : "bg-[#2F5BEA]"
             }`}
             style={{ width: `${Math.max(4, progress)}%` }}

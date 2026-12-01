@@ -189,7 +189,6 @@ SLANG_MAP: dict[str, str] = {
     "lgi": "lagi",
     "jd": "jadi",
     "jdi": "jadi",
-    "tp": "tapi",
     "smg": "semoga",
     "smga": "semoga",
     "moga": "semoga",

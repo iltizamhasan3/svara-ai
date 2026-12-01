@@ -80,7 +80,8 @@ LABEL_STOPWORDS: frozenset[str] = INDONESIAN_STOPWORDS | frozenset(
         "pengguna", "pihak", "bagian", "dekat", "sekitar", "keluar", "masuk", "datang", "pulang", "pergi",
         "berkunjung", "dibayar", "dibuat", "ditemukan", "dikirim", "dibalas", "diangkat", "disiapkan",
         "dipanggil", "terbuka", "tertutup", "berfungsi", "berjalan", "berlangsung", "buka", "tutup",
-        "akhir", "pekan", "awal",
+        "akhir", "pekan", "awal", "bersih", "tepat", "utama", "merusak", "ditaruh", "kena", "ulang",
+        "mendadak",
     }
 )
 
@@ -141,7 +142,7 @@ def _format_aspect_name(keywords: list[str], fallback_index: int) -> str:
             continue
         formatted = []
         for t in tokens:
-            if t.lower() in {"ac", "tv", "cs", "hp", "qr", "qris", "otp", "krs", "wifi", "nik", "jmo", "siakad", "krl", "ektp"}:
+            if t.lower() in {"ac", "tv", "cs", "hp", "qr", "qris", "otp", "krs", "wifi", "nik", "jmo", "siakad", "krl", "ektp", "pin", "atm", "sms", "ui", "ux", "jkn"}:
                 formatted.append("Wi-Fi" if t.lower() == "wifi" else t.upper())
             else:
                 formatted.append(t.capitalize())

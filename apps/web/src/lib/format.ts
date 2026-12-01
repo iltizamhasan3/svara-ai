@@ -20,28 +20,28 @@ export function formatDateShort(iso: string): string {
 export function formatStatusLabel(status: SessionStatus): string {
   switch (status) {
     case "uploaded":
-      return "Siap Deteksi";
+      return "Ready";
     case "discovering":
-      return "Deteksi Aspek";
+      return "Discovering";
     case "review_aspects":
-      return "Review Aspek";
+      return "Review Aspects";
     case "analyzing":
-      return "Diproses";
+      return "Analyzing";
     case "completed":
-      return "Selesai";
+      return "Completed";
     case "failed":
-      return "Gagal";
+      return "Failed";
   }
 }
 
 export function formatSentimentLabel(sentiment: SentimentLabel): string {
   switch (sentiment) {
     case "positive":
-      return "Positif";
+      return "Positive";
     case "neutral":
-      return "Netral";
+      return "Neutral";
     case "negative":
-      return "Negatif";
+      return "Negative";
   }
 }
 

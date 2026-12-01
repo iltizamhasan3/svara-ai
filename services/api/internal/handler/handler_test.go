@@ -368,3 +368,15 @@ func TestListAndDownloadTestDatasets(t *testing.T) {
 	}
 	_ = resp.Body.Close()
 }
+
+func TestCORSAllowedOrigins(t *testing.T) {
+	if !isOriginAllowed("https://svara.vercel.app", "") {
+		t.Fatal("empty ALLOWED_ORIGINS should allow origin")
+	}
+	if !isOriginAllowed("https://svara.vercel.app", "https://svara.vercel.app, http://localhost:5173") {
+		t.Fatal("listed origin should be allowed")
+	}
+	if isOriginAllowed("https://evil.example.com", "https://svara.vercel.app,http://localhost:5173") {
+		t.Fatal("unlisted origin should be rejected")
+	}
+}

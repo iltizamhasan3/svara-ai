@@ -13,11 +13,11 @@ describe("format helpers", () => {
   });
 
   test("maps status and sentiment labels accurately", () => {
-    expect(formatStatusLabel("review_aspects")).toBe("Review Aspek");
-    expect(formatStatusLabel("completed")).toBe("Selesai");
-    expect(formatSentimentLabel("positive")).toBe("Positif");
-    expect(formatSentimentLabel("neutral")).toBe("Netral");
-    expect(formatSentimentLabel("negative")).toBe("Negatif");
+    expect(formatStatusLabel("review_aspects")).toBe("Review Aspects");
+    expect(formatStatusLabel("completed")).toBe("Completed");
+    expect(formatSentimentLabel("positive")).toBe("Positive");
+    expect(formatSentimentLabel("neutral")).toBe("Neutral");
+    expect(formatSentimentLabel("negative")).toBe("Negative");
   });
 
   test("resolves session route according to pipeline stage", () => {

@@ -4,7 +4,7 @@
 
 **Sistem Visualisasi dan Analitik Respons Aspirasi berbasis Artificial Intelligence**
 
-*Domain-agnostic Indonesian Aspect-Based Sentiment Analysis (ABSA) with a Human-in-the-Loop workflow: fast, private, and local-first.*
+*Domain-agnostic Indonesian Aspect-Based Sentiment Analysis (ABSA) with a Human-in-the-Loop workflow, calibrated IndoBERT ONNX ensemble, and Docker-ready deployment.*
 
 [![Go](https://img.shields.io/badge/Backend-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![Bun](https://img.shields.io/badge/Frontend-Bun%20%2B%20React%20%2B%20Vite-FBF0DF?style=flat-square&logo=bun&logoColor=black)](https://bun.sh/)
@@ -31,7 +31,7 @@
 
 Instead of locking every dataset into fixed predefined categories, SVARA AI runs a 5-stage **Human-in-the-Loop Aspect Discovery -> Calibrated IndoBERT Ensemble** pipeline:
 1. Parses messy spreadsheets (UTF-8 BOM, Latin-1 fallback, auto-detected `,`/`;`/`\t`/`|` delimiters, auto-detected text and date columns) and segments compound Indonesian reviews into sentiment-bearing clauses.
-2. Automatically discovers candidate aspects and c-TF-IDF keywords from the uploaded corpus using `paraphrase-multilingual-MiniLM-L12-v2` embeddings and adaptive clustering (`PCA + HDBSCAN` with `AgglomerativeClustering` cosine fallback).
+2. Automatically discovers candidate aspects and c-TF-IDF keywords from the uploaded corpus using `paraphrase-multilingual-MiniLM-L12-v2` embeddings and Hybrid Semantic-Lexical Ward Clustering (`MiniLM ONNX + TF-IDF/SVD + spherical refinement`).
 3. Pauses at a **Human-in-the-Loop Aspect Review** checkpoint so the analyst can approve, exclude, rename, edit keywords, merge similar topics, or add manual domain aspects.
 4. Maps every clause to the confirmed aspects via semantic cosine similarity and predicts 3-class sentiment (`positive`, `neutral`, `negative` + calibrated probabilities) locally on CPU using a temperature-scaled **IndoBERT + IndoBERTweet ONNX Runtime ensemble**.
 5. Presents interactive aspect breakdowns, top negative issues, searchable feedback exploration, a cross-session Executive Dashboard, and 100%-parity CSV/XLSX exports, all stored locally in SQLite with no external cloud APIs.
@@ -101,10 +101,11 @@ All sentiment candidates were benchmarked with `scripts/benchmark_and_export_onn
 | `indobertweet` (`Aardiiiiy`) | `0.7422` (acc `74.33%`) | `0.6232` (acc `64.29%`) | `0.9270` (acc `87.00%`) | `0.5570` (acc `57.33%`) | `0.7641` |
 | `finetuned_indobert` *(rejected by A/B gate)* | `0.8999` (acc `90.00%`) | `0.5402` (acc `80.16%`) | `0.9184` (acc `89.00%`) | `0.5109` (acc `53.67%`) | `0.7862` |
 | `baseline_ensemble_prob` (`0.60 / 0.40`) | `0.9123` (acc `91.33%`) | `0.8069` (acc `81.75%`) | `0.9397` (acc `91.00%`) | `0.5946` (acc `60.33%`) | `0.8863` |
-| **`baseline_ensemble_logit_temp_0.65` (Selected ONNX v3)** | **`0.9187` (acc `92.00%`)** | **`0.8053` (acc `82.54%`)** | **`0.9434` (acc `91.67%`)** | **`0.5841` (acc `59.33%`)** | **`0.8891`** |
+| `baseline_ensemble_logit_temp_0.65` (ONNX v3) | `0.9187` (acc `92.00%`) | `0.8053` (acc `82.54%`) | `0.9434` (acc `91.67%`) | `0.5841` (acc `59.33%`) | `0.8891` |
+| **`baseline_ensemble_logit_temp_0.65` + Neutral Gate (Active)** | **`0.9112` (acc `91.33%`)** | **`0.8172` (acc `85.71%`)** | **`0.9559` (acc `94.00%`)** | **`0.5428` (acc `57.33%`)** | **`0.8948`** |
 
-Key evaluation findings (full raw metrics in [data/benchmarks/sentiment_benchmark.json](data/benchmarks/sentiment_benchmark.json)):
-- **Selected ONNX v3 Ensemble (`baseline_ensemble_logit_temp_0.65`):** Achieves **0.8891** Human Mean Macro-F1, with `SmSA` neutral F1 `0.8852` and negative F1 `0.9302` (recall `1.00`), `HoASA` negative F1 `0.8804`, and `PRDECT-ID` Macro-F1 `0.9434`. Temperature scaling (`T_indobert = 1.2699`, `T_indobertweet = 2.6371`) corrects IndoBERTweet overconfidence before logit blending.
+Key evaluation findings (base calibration metrics in [data/benchmarks/sentiment_benchmark.json](data/benchmarks/sentiment_benchmark.json)):
+- **Active ONNX v3 Ensemble + High-Precision Neutral Gate (`baseline_ensemble_logit_temp_0.65`):** Achieves **0.8948** Human Mean Macro-F1 (`SmSA` Macro-F1 `0.9112` with `100%` neutral precision and `100%` negative recall, `HoASA` Macro-F1 `0.8172` / acc `85.71%`, and `PRDECT-ID` Macro-F1 `0.9559` / acc `94.00%`). Temperature scaling (`T_indobert = 1.2699`, `T_indobertweet = 2.6371`) corrects IndoBERTweet overconfidence before logit blending, and the Neutral Gate (`neutral_min_prob = 0.68`, `polarity_min_prob = 0.28`) prevents borderline complaints from collapsing into `neutral`.
 - **PyTorch vs ONNX Parity:** Exported ONNX models match PyTorch outputs with **100% label agreement** (`max_prob_diff <= 6e-6`) for both sentiment members and cosine similarity **`1.000000`** for MiniLM embeddings.
 - **Why `finetuned_indobert` was rejected:** Selective fine-tuning on HoASA's non-eval split (`750 negative / 0 positive`) introduced severe negative bias on hotel reviews (`HoASA` positive F1 dropped to `0.1935`), so the automated A/B selection gate kept the calibrated baseline ensemble.
 - **Sealed IGAR Policy:** `data/raw/igar/Rating_labeled.csv` is strictly sealed (`sealed_testing_and_demo_only`, never used for training or calibration). Because IGAR labels are star-rating proxies (e.g., 3-star complaints or mixed reviews labeled neutral), single-label proxy F1 is naturally lower than human-annotated SmSA/HoASA/PRDECT-ID.

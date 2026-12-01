@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -58,11 +59,26 @@ func NewRouter(svc *service.AnalysisService, maxUploadMB int64) http.Handler {
 	return r
 }
 
+func isOriginAllowed(origin string, allowedRaw string) bool {
+	trimmed := strings.TrimSpace(allowedRaw)
+	if trimmed == "" || trimmed == "*" {
+		return true
+	}
+	for _, part := range strings.Split(trimmed, ",") {
+		candidate := strings.TrimSpace(part)
+		if candidate == "*" || (candidate != "" && strings.EqualFold(candidate, origin)) {
+			return true
+		}
+	}
+	return false
+}
+
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
-		if origin != "" {
+		if origin != "" && isOriginAllowed(origin, os.Getenv("ALLOWED_ORIGINS")) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		}

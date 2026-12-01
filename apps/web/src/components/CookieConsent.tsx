@@ -19,6 +19,7 @@ export interface CookieConsentState {
 }
 
 const STORAGE_KEY = "svara_cookie_consent";
+export const WORKSPACE_PREFS_KEY = "svara_workspace_prefs";
 
 interface CookieConsentContextValue {
   consent: CookieConsentState | null;
@@ -70,6 +71,9 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
     };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      if (!rememberUiFilters) {
+        window.localStorage.removeItem(WORKSPACE_PREFS_KEY);
+      }
     } catch {
       // Ignore storage quota errors in restricted browser contexts.
     }
@@ -81,6 +85,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
   const resetPreferences = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(WORKSPACE_PREFS_KEY);
     } catch {
       // Ignore storage errors.
     }

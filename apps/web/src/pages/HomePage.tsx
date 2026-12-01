@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
 import { Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { WORKSPACE_PREFS_KEY, useCookieConsent } from "../components/CookieConsent";
 import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
 import {
   Card,
@@ -32,6 +33,7 @@ import type { ExecutiveSummary, Session, SessionsListResponse } from "../lib/typ
 export function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { consent } = useCookieConsent();
   const activeTab = searchParams.get("tab") === "executive" ? "executive" : "sessions";
 
   const [data, setData] = useState<SessionsListResponse | null>(null);
@@ -41,6 +43,30 @@ export function HomePage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const deferredSearch = useDeferredValue(search);
+
+  useEffect(() => {
+    if (!consent?.rememberUiFilters) return;
+    try {
+      const raw = window.localStorage.getItem(WORKSPACE_PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { statusFilter?: string };
+      if (typeof parsed.statusFilter === "string" && parsed.statusFilter) {
+        setStatusFilter(parsed.statusFilter);
+      }
+    } catch {
+      // Ignore malformed preferences
+    }
+  }, [consent?.rememberUiFilters]);
+
+  function handleStatusFilterChange(next: string) {
+    setStatusFilter(next);
+    if (!consent?.rememberUiFilters) return;
+    try {
+      window.localStorage.setItem(WORKSPACE_PREFS_KEY, JSON.stringify({ statusFilter: next }));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
 
   const [renameTarget, setRenameTarget] = useState<Session | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -246,7 +272,7 @@ export function HomePage() {
                 <SelectInput
                   name="status-filter"
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => handleStatusFilterChange(e.target.value)}
                   aria-label="Filter status"
                 >
                   <option value="all">All statuses</option>

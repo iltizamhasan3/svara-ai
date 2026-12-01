@@ -11,15 +11,15 @@ import type { AspectBreakdown, ExecutiveSessionRow, TrendPoint } from "../lib/ty
 
 export function SentimentLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#5B6573]">
+    <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#535B68]">
       <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#1F7A4D]" /> Positif
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#1F7A4D]" /> Positive
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#636D7C]" /> Netral
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#636D7C]" /> Neutral
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#B3361F]" /> Negatif
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#B3361F]" /> Negative
       </span>
     </div>
   );
@@ -53,31 +53,31 @@ export function AspectSentimentChart({
             <span className="font-bold text-[#1B2430] group-hover:text-[#2F5BEA]">
               {item.name}
             </span>
-            <span className="text-[13px] text-[#5B6573] tabular-nums">
-              {item.total} klausa ·{" "}
-              <span className="font-bold text-[#B3361F]">{item.negative_pct}% negatif</span>
+            <span className="text-[13px] text-[#535B68] tabular-nums">
+              {item.total} clauses ·{" "}
+              <span className="font-bold text-[#B3361F]">{item.negative_pct}% negative</span>
             </span>
           </div>
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
             {item.positive_pct > 0 ? (
               <div
                 style={{ width: `${item.positive_pct}%` }}
                 className="bg-[#1F7A4D]"
-                title={`Positif: ${item.positive} (${item.positive_pct}%)`}
+                title={`Positive: ${item.positive} (${item.positive_pct}%)`}
               />
             ) : null}
             {item.neutral_pct > 0 ? (
               <div
                 style={{ width: `${item.neutral_pct}%` }}
                 className="bg-[#636D7C]"
-                title={`Netral: ${item.neutral} (${item.neutral_pct}%)`}
+                title={`Neutral: ${item.neutral} (${item.neutral_pct}%)`}
               />
             ) : null}
             {item.negative_pct > 0 ? (
               <div
                 style={{ width: `${item.negative_pct}%` }}
                 className="bg-[#B3361F]"
-                title={`Negatif: ${item.negative} (${item.negative_pct}%)`}
+                title={`Negative: ${item.negative} (${item.negative_pct}%)`}
               />
             ) : null}
           </div>
@@ -103,9 +103,9 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
               fontSize: 13,
             }}
           />
-          <Bar dataKey="positive" name="Positif" stackId="a" fill="#1F7A4D" />
-          <Bar dataKey="neutral" name="Netral" stackId="a" fill="#636D7C" />
-          <Bar dataKey="negative" name="Negatif" stackId="a" fill="#B3361F" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="positive" name="Positive" stackId="a" fill="#1F7A4D" />
+          <Bar dataKey="neutral" name="Neutral" stackId="a" fill="#636D7C" />
+          <Bar dataKey="negative" name="Negative" stackId="a" fill="#B3361F" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

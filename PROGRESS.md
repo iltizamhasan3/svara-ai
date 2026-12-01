@@ -11,8 +11,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 | **Tahap 0** | [#1](https://github.com/iltizamhasan3/svara-ai/issues/1) | `Done` | Persiapan environment lokal (Go 1.27.4, Python 3.12.16), penataan struktur repo & dokumentasi |
 | **Tahap 1** | [#2](https://github.com/iltizamhasan3/svara-ai/issues/2) | `Done` | Dataset uji lintas domain (IGAR, HoASA, PRDECT-ID, 4 Demo Presets) & export model ONNX |
 | **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Done` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU + Ensemble IndoBERT & IndoBERTweet |
-| **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Next` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
-| **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Pending` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
+| **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Done` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
+| **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Next` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
 | **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Pending` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
 | **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Pending` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
 
@@ -74,5 +74,11 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - **`baseline_ensemble_logit_temp_0.65` (Pemenang ONNX v3):** `human_mean_macro_f1 = 0.8891` (**`SmSA 0.9187`**, **`PRDECT-ID 0.9434`**, `HoASA 0.8053`) dengan kalibrasi temperatur `T_indobert = 1.2699` & `T_indobertweet = 2.6371` (terbukti mengoreksi *overconfidence* IndoBERTweet).
       - `finetuned_indobert` (`0.7862`): ditolak otomatis oleh A/B gate karena ketidakseimbangan HoASA train non-eval (`750 negative / 0 positive`) memicu bias negatif domain.
     - Seluruh **30/30 (100%)** unit & integration test `services/ml/tests/` lulus pada **2 eksekusi berurutan**.
-- **Langkah Berikutnya (Tahap 3 — Issue #4):**
-  - Membangun Go Backend API (`services/api`) dengan parser CSV/XLSX tahan banting, SQLite embedded (`modernc.org/sqlite`), orkestrator job async + SSE, agregasi dashboard & executive, ekspor CSV/XLSX, serta unit & race test (`go test ./... -v -race`).
+  - **Tahap 3 (`#4`) Selesai & Tervalidasi:**
+    - Membangun Go Backend API (`services/api/`, Go 1.24+, Chi router, pure-Go SQLite `modernc.org/sqlite`, `excelize`, `//go:embed` SPA fallback):
+      - `internal/parser`: parser CSV/XLSX tahan banting (UTF-8 BOM, fallback Latin-1, auto-detect delimiter `,`/`;`/`\t`/`|`, `LazyQuotes` & `FieldsPerRecord=-1` untuk CSV berantakan, auto-detect kolom feedback & tanggal).
+      - `internal/db`: skema SQLite persisten (`sessions`, `feedback_rows`, `analysis_units`, `aspects`, `unit_predictions`) dengan WAL mode dan cascade delete.
+      - `internal/service` & `internal/handler`: REST API `/api/v1/*`, orkestrator job async + live progress **SSE** (`/events`), agregasi Dashboard & Top Negative Issues, Executive Summary lintas sesi, serta ekspor CSV (UTF-8 BOM) & XLSX (2 sheet).
+    - Seluruh unit & integration test Go (`internal/parser`, `internal/db`, `internal/handler` termasuk alur penuh upload → SSE → review aspek → analisis → dashboard → executive → export CSV/XLSX → delete) lulus **100% dengan `-race -count=1`** pada dua eksekusi uncached, serta `go build ./cmd/server` berhasil bersih.
+- **Langkah Berikutnya (Tahap 4 — Issue #5):**
+  - Membangun Web Frontend modern (`apps/web`) dengan **Bun + React + TypeScript + Vite + Tailwind CSS + Recharts** mengikuti `docs/DESIGN.md` (Figma Hi-Fi Prototype) dan alur Human-in-the-Loop Aspect Review.

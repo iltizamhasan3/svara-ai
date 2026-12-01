@@ -180,3 +180,23 @@ export interface TestDatasetInfo {
   delimiter: string;
   size_bytes: number;
 }
+
+export interface AuthUser {
+  id: string;
+  provider: "google" | "github" | string;
+  email: string;
+  name: string;
+  avatar_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthMeResponse {
+  authenticated: boolean;
+  auth_required: boolean;
+  user: AuthUser | null;
+  providers: {
+    google: boolean;
+    github: boolean;
+  };
+}

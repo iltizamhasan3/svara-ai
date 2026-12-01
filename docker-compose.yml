@@ -40,6 +40,15 @@ services:
       DEMO_DIR: /data/demo
       TEST_UPLOAD_DIR: /data/test_upload
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     volumes:
       - ./data/storage:/data/storage
       - ./data/demo:/data/demo:ro

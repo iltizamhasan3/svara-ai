@@ -1,5 +1,6 @@
 import type {
   Aspect,
+  AuthMeResponse,
   ConfirmAspectPayload,
   DashboardResponse,
   DemoPreset,
@@ -18,7 +19,10 @@ const API_ORIGIN = (
 const API_BASE = `${API_ORIGIN}/api/v1`;
 
 async function requestJSON<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  const res = await fetch(`${API_BASE}${path}`, {
+    credentials: "include",
+    ...init,
+  });
   if (!res.ok) {
     let message = `Permintaan gagal (${res.status})`;
     try {
@@ -39,6 +43,19 @@ async function requestJSON<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getHealth(): Promise<HealthResponse> {
   return requestJSON<HealthResponse>("/health");
+}
+
+export function getAuthMe(): Promise<AuthMeResponse> {
+  return requestJSON<AuthMeResponse>("/auth/me");
+}
+
+export function logoutAuth(): Promise<void> {
+  return requestJSON<void>("/auth/logout", { method: "POST" });
+}
+
+export function getOAuthStartUrl(provider: "google" | "github", nextPath = "/workspace"): string {
+  const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/workspace";
+  return `${API_BASE}/auth/${provider}?next=${encodeURIComponent(safeNext)}`;
 }
 
 export async function getDemoPresets(): Promise<DemoPreset[]> {
@@ -165,7 +182,9 @@ export function subscribeSessionEvents(
   onEvent: (evt: ProgressEvent) => void,
   onError?: () => void
 ): () => void {
-  const es = new EventSource(`${API_BASE}/sessions/${encodeURIComponent(id)}/events`);
+  const es = new EventSource(`${API_BASE}/sessions/${encodeURIComponent(id)}/events`, {
+    withCredentials: true,
+  });
   es.onmessage = (msg) => {
     try {
       const parsed = JSON.parse(msg.data) as ProgressEvent;

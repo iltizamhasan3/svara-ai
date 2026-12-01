@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/iltizamhasan3/svara-ai/services/api/internal/auth"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/config"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/db"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/handler"
@@ -29,7 +30,16 @@ func main() {
 	broker := service.NewEventBroker()
 	svc := service.NewAnalysisService(store, ml, broker, cfg.DemoDir)
 	svc.SetTestUploadDir(cfg.TestUploadDir)
-	router := handler.NewRouter(svc, cfg.MaxUploadMB)
+	authMgr := auth.NewManager(
+		cfg.PublicBaseURL,
+		cfg.FrontendBaseURL,
+		cfg.CookieSecure,
+		cfg.GoogleClientID,
+		cfg.GoogleClientSecret,
+		cfg.GitHubClientID,
+		cfg.GitHubClientSecret,
+	)
+	router := handler.NewRouterWithAuth(svc, cfg.MaxUploadMB, store, authMgr, cfg.AuthRequired)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,

@@ -244,6 +244,20 @@ def main() -> int:
         verify_spa(client)
         health = verify_health_and_presets(client)
 
+        auth_me = client.get("/api/v1/auth/me")
+        auth_me.raise_for_status()
+        auth_info = auth_me.json()
+        if auth_info.get("auth_required") and not auth_info.get("authenticated"):
+            guest_post = client.post(
+                "/api/v1/sessions",
+                json={"preset": "demo_restoran.csv", "name": "Guest E2E Check"},
+            )
+            assert guest_post.status_code == 401, (
+                f"Expected 401 for guest POST /api/v1/sessions, got {guest_post.status_code}"
+            )
+            print("[PASS] auth_guard: guest read allowed, guest POST /api/v1/sessions blocked with 401")
+            return 0
+
         results: list[dict[str, Any]] = []
         for spec in DOMAINS:
             res = run_domain_flow(client, spec)

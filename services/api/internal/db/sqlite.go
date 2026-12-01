@@ -204,9 +204,37 @@ CREATE TABLE IF NOT EXISTS unit_predictions (
 );
 CREATE INDEX IF NOT EXISTS idx_unit_predictions_session ON unit_predictions(session_id);
 CREATE INDEX IF NOT EXISTS idx_unit_predictions_aspect ON unit_predictions(session_id, aspect_id);
+
+CREATE TABLE IF NOT EXISTS users (
+	id TEXT PRIMARY KEY,
+	provider TEXT NOT NULL,
+	provider_user_id TEXT NOT NULL,
+	email TEXT NOT NULL DEFAULT '',
+	name TEXT NOT NULL DEFAULT '',
+	avatar_url TEXT NOT NULL DEFAULT '',
+	created_at TEXT NOT NULL,
+	updated_at TEXT NOT NULL,
+	UNIQUE(provider, provider_user_id)
+);
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+	token_hash TEXT PRIMARY KEY,
+	user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	expires_at TEXT NOT NULL,
+	created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
 `
-	_, err := s.db.Exec(schema)
-	return err
+	if _, err := s.db.Exec(schema); err != nil {
+		return err
+	}
+	// Idempotent column migration for existing SQLite databases.
+	if _, err := s.db.Exec(`ALTER TABLE sessions ADD COLUMN user_id TEXT NOT NULL DEFAULT ''`); err != nil {
+		if !strings.Contains(strings.ToLower(err.Error()), "duplicate column") {
+			return err
+		}
+	}
+	return nil
 }
 
 func nowISO() string {

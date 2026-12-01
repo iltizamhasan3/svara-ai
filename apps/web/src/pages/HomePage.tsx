@@ -2,7 +2,8 @@ import { useDeferredValue, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
-import { Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Download, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useAuth } from "../components/AuthContext";
 import { WORKSPACE_PREFS_KEY, useCookieConsent } from "../components/CookieConsent";
 import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
 import {
@@ -34,6 +35,8 @@ export function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { consent } = useCookieConsent();
+  const { authenticated, authRequired, loading: authLoading } = useAuth();
+  const isGuestLocked = !authLoading && authRequired && !authenticated;
   const activeTab = searchParams.get("tab") === "executive" ? "executive" : "sessions";
 
   const [data, setData] = useState<SessionsListResponse | null>(null);
@@ -160,6 +163,24 @@ export function HomePage() {
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
+
+      {isGuestLocked ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E2E0D8] bg-white px-4 py-3 text-[13px] text-[#454D59]">
+          <div className="flex items-center gap-2.5">
+            <Lock className="h-4 w-4 shrink-0 text-[#2F5BEA]" aria-hidden="true" />
+            <span>
+              <strong>Guest Mode:</strong> Kamu dapat meninjau riwayat dan Dashboard. Login dengan
+              Google atau GitHub untuk membuat, mengubah, atau menghapus analisis.
+            </span>
+          </div>
+          <Link
+            to="/login?next=%2Fworkspace"
+            className="inline-flex h-[38px] shrink-0 items-center rounded-[9px] bg-[#14181F] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+          >
+            Sign In
+          </Link>
+        </div>
+      ) : null}
 
       <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-6">
         <Tabs.List
@@ -343,27 +364,31 @@ export function HomePage() {
                                 <span>CSV</span>
                               </a>
                             ) : null}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRenameTarget(s);
-                                setRenameValue(s.name);
-                              }}
-                              aria-label={`Rename ${s.name}`}
-                              title="Rename session"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
-                            >
-                              <Pencil className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(s)}
-                              aria-label={`Delete ${s.name}`}
-                              title="Delete session"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </button>
+                            {!isGuestLocked ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setRenameTarget(s);
+                                    setRenameValue(s.name);
+                                  }}
+                                  aria-label={`Rename ${s.name}`}
+                                  title="Rename session"
+                                  className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                                >
+                                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteTarget(s)}
+                                  aria-label={`Delete ${s.name}`}
+                                  title="Delete session"
+                                  className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
+                                >
+                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              </>
+                            ) : null}
                           </div>
                         </td>
                       </tr>

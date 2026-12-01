@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
 import {
@@ -7,9 +7,12 @@ import {
   Download,
   FileSpreadsheet,
   FolderOpen,
+  Lock,
   Play,
   UploadCloud,
 } from "lucide-react";
+import { useAuth } from "../components/AuthContext";
+import { GitHubMark, GoogleMark } from "./LoginPage";
 import {
   Card,
   ErrorBanner,
@@ -22,6 +25,7 @@ import {
 import {
   createSessionFromPreset,
   getDemoPresets,
+  getOAuthStartUrl,
   getTestDatasetDownloadUrl,
   getTestDatasets,
   startDiscoverAspects,
@@ -34,7 +38,9 @@ import type { DemoPreset, Session, TestDatasetInfo } from "../lib/types";
 
 export function NewAnalysisPage() {
   const navigate = useNavigate();
+  const { authenticated, authRequired, providers, loading: authLoading } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mustLogin = !authLoading && authRequired && !authenticated;
 
   const [presets, setPresets] = useState<DemoPreset[]>([]);
   const [testDatasets, setTestDatasets] = useState<TestDatasetInfo[]>([]);
@@ -143,22 +149,68 @@ export function NewAnalysisPage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <Card className="space-y-5 lg:col-span-8">
-          <div>
-            <label
-              htmlFor="analysis-name"
-              className="mb-1.5 block text-[14px] font-bold text-[#111827]"
-            >
-              Analysis Name
-            </label>
-            <TextInput
-              id="analysis-name"
-              name="analysis-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Evaluasi Layanan Puskesmas Q3…"
-              className="w-full"
-            />
-          </div>
+          {mustLogin ? (
+            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[12px] border border-[#E2E0D8] bg-[#FAF9F6] px-6 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F] text-white">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-[19px] font-extrabold text-[#14181F]">
+                Sign in required to create an analysis
+              </h2>
+              <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#535B68]">
+                Mode tamu hanya dapat melihat hasil analisis dan mengunduh dataset uji. Login satu
+                klik dengan Google atau GitHub untuk mengunggah dataset dan menjalankan pipeline
+                ABSA.
+              </p>
+
+              <div className="mt-6 flex w-full max-w-xs flex-col gap-2.5">
+                {providers.google ? (
+                  <a
+                    href={getOAuthStartUrl("google", "/analyses/new")}
+                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-white"
+                  >
+                    <GoogleMark />
+                    <span>Continue with Google</span>
+                  </a>
+                ) : null}
+                {providers.github ? (
+                  <a
+                    href={getOAuthStartUrl("github", "/analyses/new")}
+                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#14181F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+                  >
+                    <GitHubMark />
+                    <span>Continue with GitHub</span>
+                  </a>
+                ) : null}
+                {!providers.google && !providers.github ? (
+                  <Link
+                    to="/login?next=%2Fanalyses%2Fnew"
+                    className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white hover:bg-[#2347B8]"
+                  >
+                    <span>Open Sign In Page</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div>
+                <label
+                  htmlFor="analysis-name"
+                  className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                >
+                  Analysis Name
+                </label>
+                <TextInput
+                  id="analysis-name"
+                  name="analysis-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Contoh: Evaluasi Layanan Puskesmas Q3…"
+                  className="w-full"
+                />
+              </div>
 
           {!session ? (
             <motion.div
@@ -323,6 +375,8 @@ export function NewAnalysisPage() {
               </div>
             </div>
           )}
+            </>
+          )}
         </Card>
 
         <aside className="lg:col-span-4">
@@ -406,8 +460,9 @@ export function NewAnalysisPage() {
                   <button
                     key={p.filename}
                     type="button"
-                    disabled={uploading}
+                    disabled={uploading || mustLogin}
                     onClick={() => void handlePreset(p)}
+                    title={mustLogin ? "Sign in required to run demo preset" : `Run ${p.label}`}
                     className="flex w-full items-center justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] disabled:opacity-50"
                   >
                     <div className="min-w-0">

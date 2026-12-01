@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Plus, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Plus, X } from "lucide-react";
 import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
+import { useAuth } from "./AuthContext";
 import { BrandMark } from "./BrandMark";
 import { useCookieConsent } from "./CookieConsent";
 
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { openPreferences } = useCookieConsent();
+  const { user, authenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -86,6 +88,47 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {authenticated && user ? (
+              <div className="hidden items-center gap-2 md:flex">
+                <div className="flex items-center gap-2 rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] px-2.5 py-1.5">
+                  {user.avatar_url ? (
+                    <img
+                      src={user.avatar_url}
+                      alt={user.name || "User avatar"}
+                      width={22}
+                      height={22}
+                      className="h-[22px] w-[22px] rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#14181F] text-[11px] font-bold text-white">
+                      {(user.name || user.email || "U").slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
+                  <span className="max-w-[120px] truncate text-[13px] font-semibold text-[#14181F]">
+                    {user.name || user.email}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="inline-flex h-[40px] items-center gap-1.5 rounded-[10px] border border-[#D4D1C7] bg-white px-3 text-[13px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <Link
+                to={`/login?next=${encodeURIComponent(location.pathname)}`}
+                className="hidden h-[40px] items-center gap-1.5 rounded-[10px] border border-[#D4D1C7] bg-white px-3.5 text-[13px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:inline-flex"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign In</span>
+              </Link>
+            )}
+
             <Link
               to="/analyses/new"
               className="hidden h-[40px] items-center gap-1.5 rounded-[10px] bg-[#2F5BEA] px-3.5 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:inline-flex"
@@ -147,6 +190,24 @@ export function Layout({ children }: { children: ReactNode }) {
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>New Analysis</span>
                 </Link>
+                {authenticated && user ? (
+                  <button
+                    type="button"
+                    onClick={() => void logout()}
+                    className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F]"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign Out ({user.name || user.email})</span>
+                  </button>
+                ) : (
+                  <Link
+                    to={`/login?next=${encodeURIComponent(location.pathname)}`}
+                    className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F]"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>Sign In with Google / GitHub</span>
+                  </Link>
+                )}
               </div>
             </motion.nav>
           ) : null}

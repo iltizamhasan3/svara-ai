@@ -11,25 +11,46 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/iltizamhasan3/svara-ai/services/api/internal/auth"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/db"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/service"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/web"
 )
 
 type Server struct {
-	svc         *service.AnalysisService
-	maxUploadMB int64
+	svc          *service.AnalysisService
+	store        *db.Store
+	authMgr      *auth.Manager
+	authRequired bool
+	maxUploadMB  int64
 }
 
 func NewRouter(svc *service.AnalysisService, maxUploadMB int64) http.Handler {
+	return NewRouterWithAuth(svc, maxUploadMB, nil, nil, false)
+}
+
+func NewRouterWithAuth(
+	svc *service.AnalysisService,
+	maxUploadMB int64,
+	store *db.Store,
+	authMgr *auth.Manager,
+	authRequired bool,
+) http.Handler {
 	if maxUploadMB <= 0 {
 		maxUploadMB = 25
 	}
-	s := &Server{svc: svc, maxUploadMB: maxUploadMB}
+	s := &Server{
+		svc:          svc,
+		store:        store,
+		authMgr:      authMgr,
+		authRequired: authRequired,
+		maxUploadMB:  maxUploadMB,
+	}
 
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
 	r.Use(corsMiddleware)
+	r.Use(s.authContextMiddleware)
 
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Get("/health", s.handleHealth)
@@ -38,16 +59,23 @@ func NewRouter(svc *service.AnalysisService, maxUploadMB int64) http.Handler {
 		api.Get("/test-datasets/{filename}", s.handleDownloadTestDataset)
 		api.Get("/executive", s.handleExecutive)
 
+		api.Route("/auth", func(ar chi.Router) {
+			ar.Get("/me", s.handleAuthMe)
+			ar.Get("/{provider}", s.handleOAuthStart)
+			ar.Get("/callback/{provider}", s.handleOAuthCallback)
+			ar.Post("/logout", s.handleAuthLogout)
+		})
+
 		api.Route("/sessions", func(sr chi.Router) {
 			sr.Get("/", s.handleListSessions)
-			sr.Post("/", s.handleCreateSession)
+			sr.With(s.requireAuth).Post("/", s.handleCreateSession)
 			sr.Get("/{id}", s.handleGetSession)
-			sr.Patch("/{id}", s.handleUpdateSession)
-			sr.Delete("/{id}", s.handleDeleteSession)
+			sr.With(s.requireAuth).Patch("/{id}", s.handleUpdateSession)
+			sr.With(s.requireAuth).Delete("/{id}", s.handleDeleteSession)
 
-			sr.Post("/{id}/discover-aspects", s.handleDiscoverAspects)
-			sr.Put("/{id}/aspects", s.handleSaveAspects)
-			sr.Post("/{id}/analyze", s.handleAnalyzeSentiment)
+			sr.With(s.requireAuth).Post("/{id}/discover-aspects", s.handleDiscoverAspects)
+			sr.With(s.requireAuth).Put("/{id}/aspects", s.handleSaveAspects)
+			sr.With(s.requireAuth).Post("/{id}/analyze", s.handleAnalyzeSentiment)
 			sr.Get("/{id}/events", s.handleSSE)
 			sr.Get("/{id}/dashboard", s.handleDashboard)
 			sr.Get("/{id}/export", s.handleExport)
@@ -78,6 +106,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 		origin := r.Header.Get("Origin")
 		if origin != "" && isOriginAllowed(origin, os.Getenv("ALLOWED_ORIGINS")) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
 			w.Header().Set("Vary", "Origin")
 			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")

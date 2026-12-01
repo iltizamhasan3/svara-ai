@@ -9,8 +9,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 | Tahap | GitHub Issue | Status | Ringkasan |
 |---|---|---|---|
 | **Tahap 0** | [#1](https://github.com/iltizamhasan3/svara-ai/issues/1) | `Done` | Persiapan environment lokal (Go 1.27.4, Python 3.12.16), penataan struktur repo & dokumentasi |
-| **Tahap 1** | [#2](https://github.com/iltizamhasan3/svara-ai/issues/2) | `Next` | Dataset uji lintas domain (IGAR, HoASA, PRDECT-ID, Demo Presets) & export model ONNX |
-| **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Pending` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU |
+| **Tahap 1** | [#2](https://github.com/iltizamhasan3/svara-ai/issues/2) | `Done` | Dataset uji lintas domain (IGAR, HoASA, PRDECT-ID, 4 Demo Presets) & export model ONNX |
+| **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Next` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU |
 | **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Pending` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
 | **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Pending` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
 | **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Pending` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
@@ -48,5 +48,14 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
     - Toolchain lokal terpasang dan terverifikasi: `Go 1.27.4 (darwin/arm64)`, `Python 3.12.16`, `Bun 1.3.14`, `Docker 29.9.1`.
     - Konfigurasi proyek `services/ml/pyproject.toml` dan virtual environment Python 3.12 (`services/ml/.venv`) siap digunakan.
     - Unit test `services/ml/tests/test_preprocessing.py` & `test_segmentation.py` lulus **11/11 (100%)** pada dua eksekusi berurutan.
-- **Langkah Berikutnya (Tahap 1 — Issue #2):**
-  - Menyiapkan dataset pengujian lintas domain (IGAR, HoASA, PRDECT-ID, serta preset demo di `data/demo/`) dan mengevaluasi/mengekspor model embedding serta IndoBERT sentimen ke format ONNX.
+  - **Tahap 1 (`#2`) Selesai & Tervalidasi:**
+    - Menambahkan `scripts/fetch_multidomain_data.py` untuk dataset benchmark lintas domain (**IGAR** 300 baris 3-kelas *sealed*, **HoASA** hotel 126 baris polaritas murni, **PRDECT-ID** e-commerce 300 baris) serta 4 preset demo di `data/demo/` (`demo_igar_aplikasi.csv`, `demo_hoasa_hotel.csv`, `demo_restoran.csv`, `demo_taman_kota.csv`).
+    - Evaluasi 2 kandidat Transformer komunitas (`scripts/benchmark_and_export_onnx.py` → `data/benchmarks/sentiment_benchmark.json`):
+      - **Pemenang:** `mdhugol/indonesia-bert-sentiment-classification` (IndoBERT `indobert-base-p1`, `mean_macro_f1 = 0.7753`): IGAR `macro_f1 = 0.6001` (`neutral F1 = 0.4396`), HoASA `macro_f1 = 0.7965` (`acc = 0.8175`), PRDECT-ID `macro_f1 = 0.9292` (`acc = 0.9000`).
+      - Pembanding: `w11wo/indonesian-roberta-base-sentiment-classifier` (`mean_macro_f1 = 0.7676`, IGAR `neutral F1 = 0.3457`).
+    - Ekspor ke ONNX lokal (`models/manifest.json`, gitignored):
+      - Embedding `paraphrase-multilingual-MiniLM-L12-v2` (`448.5 MB`, 384-dim, paritas cosine `1.000000`, `max_abs_diff = 0.0`).
+      - Sentimen IndoBERT (`474.99 MB`, paritas label `100%`, `max_prob_diff = 2e-6`, latency CPU `1278.3 ms / 32 teks`).
+    - Seluruh unit test (`services/ml/tests/`, termasuk inferensi ONNX standalone tanpa PyTorch/Transformers) lulus **17/17 (100%)** pada dua eksekusi berurutan.
+- **Langkah Berikutnya (Tahap 2 — Issue #3):**
+  - Membangun Python ML Microservice (`services/ml`) berbasis FastAPI + ONNX Runtime CPU (`aspect_engine.py`, `sentiment_engine.py`, endpoint `/health`, `/ml/discover-aspects`, `/ml/analyze-sentiment`) beserta unit test lengkap.

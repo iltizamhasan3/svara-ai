@@ -1,0 +1,63 @@
+{
+  "seed": 42,
+  "igar_policy": "sealed_testing_and_demo_only",
+  "datasets": {
+    "igar": {
+      "benchmark_file": "data/raw/benchmarks/igar_test_300.csv",
+      "benchmark_rows": 300,
+      "benchmark_labels": {
+        "positive": 100,
+        "neutral": 100,
+        "negative": 100
+      },
+      "demo_file": "data/demo/demo_igar_aplikasi.csv",
+      "demo_rows": 120
+    },
+    "hoasa": {
+      "aspect_columns": [
+        "ac",
+        "air_panas",
+        "bau",
+        "general",
+        "kebersihan",
+        "linen",
+        "service",
+        "sunrise_meal",
+        "tv",
+        "wifi"
+      ],
+      "benchmark_file": "data/raw/benchmarks/hoasa_valid_test.csv",
+      "benchmark_rows": 126,
+      "benchmark_labels": {
+        "negative": 100,
+        "positive": 26
+      },
+      "demo_file": "data/demo/demo_hoasa_hotel.csv",
+      "demo_rows": 120
+    },
+    "prdect_id": {
+      "benchmark_file": "data/raw/benchmarks/prdect_id_test_300.csv",
+      "benchmark_rows": 300,
+      "benchmark_labels": {
+        "positive": 150,
+        "negative": 150
+      }
+    },
+    "curated_demos": {
+      "restoran": {
+        "demo_file": "data/demo/demo_restoran.csv",
+        "demo_rows": 60
+      },
+      "taman_kota": {
+        "demo_file": "data/demo/demo_taman_kota.csv",
+        "demo_rows": 60
+      }
+    }
+  },
+  "demo_checksums": {
+    "demo_hoasa_hotel.csv": "4a244963f7cf30a24cb8b1a172ddc57c129e2f423b86816b2bdd1c224645f361",
+    "demo_igar_aplikasi.csv": "32805389ae7ea55c8745d2f067d3c3b4cbe373e8ac4d24e9b74ab88fec62ba27",
+    "demo_restoran.csv": "abc5c7a403a66852a7bfd83d328e4d1143cace0131aa3aca851925d96f0c6fca",
+    "demo_taman_kota.csv": "fd31eff035f06b66366f5440f14fbabcf9d5bcc3ae09c4956552cf9e17b03d30"
+  }
+}

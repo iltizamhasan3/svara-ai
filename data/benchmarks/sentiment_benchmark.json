@@ -1,0 +1,125 @@
+{
+  "max_length": 128,
+  "min_mean_macro_f1_threshold": 0.65,
+  "selection_policy": "highest_mean_macro_f1_with_igar_neutral_f1_gte_0.40",
+  "winner_model_id": "mdhugol/indonesia-bert-sentiment-classification",
+  "winner_mean_macro_f1": 0.7753,
+  "candidates": [
+    {
+      "model_id": "mdhugol/indonesia-bert-sentiment-classification",
+      "label_map": {
+        "0": "positive",
+        "1": "neutral",
+        "2": "negative"
+      },
+      "mean_macro_f1": 0.7753,
+      "domains": {
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.6067,
+          "macro_f1": 0.6001,
+          "per_class_f1": {
+            "positive": 0.6857,
+            "neutral": 0.4396,
+            "negative": 0.6749
+          },
+          "predicted_neutral_rate": 0.2733,
+          "elapsed_sec": 1.57
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8175,
+          "macro_f1": 0.7965,
+          "per_class_f1": {
+            "positive": 0.7188,
+            "negative": 0.8743
+          },
+          "predicted_neutral_rate": 0.0397,
+          "elapsed_sec": 1.13
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9,
+          "macro_f1": 0.9292,
+          "per_class_f1": {
+            "positive": 0.9392,
+            "negative": 0.9193
+          },
+          "predicted_neutral_rate": 0.0633,
+          "elapsed_sec": 2.64
+        }
+      }
+    },
+    {
+      "model_id": "w11wo/indonesian-roberta-base-sentiment-classifier",
+      "label_map": {
+        "0": "positive",
+        "1": "neutral",
+        "2": "negative"
+      },
+      "mean_macro_f1": 0.7676,
+      "domains": {
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5967,
+          "macro_f1": 0.577,
+          "per_class_f1": {
+            "positive": 0.7135,
+            "neutral": 0.3457,
+            "negative": 0.6719
+          },
+          "predicted_neutral_rate": 0.2067,
+          "elapsed_sec": 1.45
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8254,
+          "macro_f1": 0.7901,
+          "per_class_f1": {
+            "positive": 0.6984,
+            "negative": 0.8817
+          },
+          "predicted_neutral_rate": 0.0238,
+          "elapsed_sec": 0.83
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9233,
+          "macro_f1": 0.9358,
+          "per_class_f1": {
+            "positive": 0.9396,
+            "negative": 0.932
+          },
+          "predicted_neutral_rate": 0.0267,
+          "elapsed_sec": 2.49
+        }
+      }
+    }
+  ]
+}

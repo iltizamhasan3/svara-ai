@@ -1,4 +1,4 @@
-"""Standalone ONNX Runtime sentiment engine supporting single or soft-voting ensemble models."""
+"""Standalone ONNX Runtime sentiment engine supporting single, prob-voting, and temperature-scaled logit blending."""
 
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ class _OnnxMember:
     name: str
     model_id: str
     weight: float
+    temperature: float
     max_length: int
     canonical_order: list[int]
     tokenizer: Tokenizer
@@ -44,7 +45,7 @@ def _softmax(logits: np.ndarray) -> np.ndarray:
 
 
 class OnnxSentimentEngine:
-    """CPU sentiment classifier supporting single IndoBERT or IndoBERT + IndoBERTweet ensemble."""
+    """CPU sentiment classifier supporting single IndoBERT or calibrated IndoBERT + IndoBERTweet ensemble."""
 
     def __init__(self, models_dir: Path) -> None:
         self.models_dir = Path(models_dir)
@@ -55,9 +56,11 @@ class OnnxSentimentEngine:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         sent_meta = manifest["sentiment"]
         self._mode: str = str(sent_meta.get("mode", "single"))
+        self._blending: str = str(sent_meta.get("blending", "prob"))
+        raw_bias = sent_meta.get("class_bias", [0.0, 0.0, 0.0])
+        self._class_bias = np.array([float(x) for x in raw_bias], dtype=np.float64)
         self._members: list[_OnnxMember] = []
 
-        # Backward compatibility if an older v1 manifest has top-level onnx_file
         raw_members = sent_meta.get("members") or [
             {
                 "name": "primary",
@@ -87,11 +90,13 @@ class OnnxSentimentEngine:
                 pad_token=str(m.get("pad_token", "[PAD]")),
             )
             sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            temperature = max(float(m.get("temperature", 1.0)), 1e-3)
             self._members.append(
                 _OnnxMember(
                     name=str(m["name"]),
                     model_id=str(m["model_id"]),
                     weight=float(m.get("weight", 1.0)),
+                    temperature=temperature,
                     max_length=max_length,
                     canonical_order=canonical_order,
                     tokenizer=tok,
@@ -107,19 +112,30 @@ class OnnxSentimentEngine:
         return self._mode
 
     @property
+    def blending(self) -> str:
+        return self._blending
+
+    @property
     def model_ids(self) -> list[str]:
         return [m.model_id for m in self._members]
 
     def model_info(self) -> dict[str, Any]:
         return {
             "mode": self._mode,
+            "blending": self._blending,
+            "class_bias": [round(float(x), 4) for x in self._class_bias.tolist()],
             "members": [
-                {"name": m.name, "model_id": m.model_id, "weight": m.weight}
+                {
+                    "name": m.name,
+                    "model_id": m.model_id,
+                    "weight": m.weight,
+                    "temperature": m.temperature,
+                }
                 for m in self._members
             ],
         }
 
-    def _predict_member_probs(self, member: _OnnxMember, texts: list[str], batch_size: int) -> np.ndarray:
+    def _predict_member_logits(self, member: _OnnxMember, texts: list[str], batch_size: int) -> np.ndarray:
         chunks: list[np.ndarray] = []
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
@@ -127,9 +143,12 @@ class OnnxSentimentEngine:
             ids = np.array([e.ids for e in encs], dtype=np.int64)
             mask = np.array([e.attention_mask for e in encs], dtype=np.int64)
             logits = member.session.run(None, {"input_ids": ids, "attention_mask": mask})[0]
-            probs = _softmax(logits)[:, member.canonical_order]
-            chunks.append(probs)
+            chunks.append(logits[:, member.canonical_order].astype(np.float64))
         return np.vstack(chunks)
+
+    def _predict_member_probs(self, member: _OnnxMember, texts: list[str], batch_size: int) -> np.ndarray:
+        logits = self._predict_member_logits(member, texts, batch_size=batch_size)
+        return _softmax(logits / member.temperature)
 
     def predict(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]:
         if not texts:
@@ -137,11 +156,19 @@ class OnnxSentimentEngine:
 
         cleaned = [normalize_for_model(t) or normalize_text(t) or "." for t in texts]
         total_weight = sum(m.weight for m in self._members)
-        blended = np.zeros((len(cleaned), len(CANONICAL_LABELS)), dtype=np.float64)
 
-        for member in self._members:
-            member_probs = self._predict_member_probs(member, cleaned, batch_size=batch_size)
-            blended += (member.weight / total_weight) * member_probs
+        if self._blending == "logit_temp":
+            blended_logits = np.zeros((len(cleaned), len(CANONICAL_LABELS)), dtype=np.float64)
+            for member in self._members:
+                member_logits = self._predict_member_logits(member, cleaned, batch_size=batch_size)
+                blended_logits += (member.weight / total_weight) * (member_logits / member.temperature)
+            blended_logits = blended_logits + self._class_bias[None, :]
+            blended = _softmax(blended_logits)
+        else:
+            blended = np.zeros((len(cleaned), len(CANONICAL_LABELS)), dtype=np.float64)
+            for member in self._members:
+                member_probs = self._predict_member_probs(member, cleaned, batch_size=batch_size)
+                blended += (member.weight / total_weight) * member_probs
 
         results: list[dict[str, Any]] = []
         for row_probs in blended:

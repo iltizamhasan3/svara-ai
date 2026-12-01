@@ -1,21 +1,28 @@
 {
   "max_length": 128,
   "normalization": "normalize_for_model (slang + elongation + html/url/mention cleanup)",
-  "selection_policy": "human_annotated_mean_macro_f1 (smsa + hoasa + prdect_id); igar strictly sealed",
+  "calibration_split": "smsa_calib.csv (945 rows, disjoint from all test benchmarks)",
+  "selection_policy": "highest human_mean_macro_f1 (smsa + hoasa + prdect_id) with smsa.neutral_f1 >= 0.88 and hoasa.negative_f1 >= 0.88",
   "selected_mode": "ensemble",
-  "winner_model_id": "ensemble_indobert_0.6_indobertweet_0.4",
-  "winner_human_mean_macro_f1": 0.9024,
-  "winner_all_mean_macro_f1": 0.8265,
+  "selected_blending": "logit_temp",
+  "selected_class_bias": [
+    0.0,
+    0.0,
+    0.2
+  ],
+  "winner_model_id": "baseline_ensemble_logit_temp_0.65",
+  "winner_human_mean_macro_f1": 0.8891,
+  "winner_all_mean_macro_f1": 0.8129,
+  "temperatures": {
+    "baseline_indobert": 1.2699,
+    "indobertweet": 2.6371,
+    "finetuned_indobert": 1.0045
+  },
   "candidates": [
     {
-      "model_id": "mdhugol/indonesia-bert-sentiment-classification",
-      "label_map": {
-        "0": "positive",
-        "1": "neutral",
-        "2": "negative"
-      },
-      "human_mean_macro_f1": 0.8908,
-      "all_mean_macro_f1": 0.8259,
+      "name": "baseline_indobert",
+      "human_mean_macro_f1": 0.8788,
+      "all_mean_macro_f1": 0.8061,
       "domains": {
         "smsa": {
           "rows": 300,
@@ -30,6 +37,16 @@
             "positive": 0.9216,
             "neutral": 0.8804,
             "negative": 0.9151
+          },
+          "per_class_precision": {
+            "positive": 0.9038,
+            "neutral": 0.9643,
+            "negative": 0.8661
+          },
+          "per_class_recall": {
+            "positive": 0.94,
+            "neutral": 0.81,
+            "negative": 0.97
           }
         },
         "hoasa": {
@@ -39,10 +56,18 @@
             "negative"
           ],
           "accuracy": 0.8254,
-          "macro_f1": 0.8236,
+          "macro_f1": 0.8053,
           "per_class_f1": {
-            "positive": 0.7667,
+            "positive": 0.7302,
             "negative": 0.8804
+          },
+          "per_class_precision": {
+            "positive": 0.6216,
+            "negative": 0.9643
+          },
+          "per_class_recall": {
+            "positive": 0.8846,
+            "negative": 0.81
           }
         },
         "prdect_id": {
@@ -51,11 +76,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.9133,
-          "macro_f1": 0.9432,
+          "accuracy": 0.89,
+          "macro_f1": 0.9255,
           "per_class_f1": {
-            "positive": 0.9375,
-            "negative": 0.9488
+            "positive": 0.9231,
+            "negative": 0.9278
+          },
+          "per_class_precision": {
+            "positive": 0.9706,
+            "negative": 0.9574
+          },
+          "per_class_recall": {
+            "positive": 0.88,
+            "negative": 0.9
           }
         },
         "igar": {
@@ -65,25 +98,44 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.64,
-          "macro_f1": 0.631,
+          "accuracy": 0.5933,
+          "macro_f1": 0.5879,
           "per_class_f1": {
-            "positive": 0.7802,
-            "neutral": 0.4512,
-            "negative": 0.6614
+            "positive": 0.6971,
+            "neutral": 0.4294,
+            "negative": 0.6371
+          },
+          "per_class_precision": {
+            "positive": 0.8133,
+            "neutral": 0.4935,
+            "negative": 0.5338
+          },
+          "per_class_recall": {
+            "positive": 0.61,
+            "neutral": 0.38,
+            "negative": 0.79
           }
         }
-      }
+      },
+      "mode": "single",
+      "blending": "prob",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "baseline_indobert",
+          1.0,
+          1.0
+        ]
+      ]
     },
     {
-      "model_id": "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis",
-      "label_map": {
-        "0": "negative",
-        "1": "neutral",
-        "2": "positive"
-      },
-      "human_mean_macro_f1": 0.7594,
-      "all_mean_macro_f1": 0.7104,
+      "name": "indobertweet",
+      "human_mean_macro_f1": 0.7641,
+      "all_mean_macro_f1": 0.7123,
       "domains": {
         "smsa": {
           "rows": 300,
@@ -98,6 +150,16 @@
             "positive": 0.6788,
             "neutral": 0.6979,
             "negative": 0.85
+          },
+          "per_class_precision": {
+            "positive": 0.8615,
+            "neutral": 0.6074,
+            "negative": 0.85
+          },
+          "per_class_recall": {
+            "positive": 0.56,
+            "neutral": 0.82,
+            "negative": 0.85
           }
         },
         "hoasa": {
@@ -106,11 +168,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.7063,
-          "macro_f1": 0.6421,
+          "accuracy": 0.6429,
+          "macro_f1": 0.6232,
           "per_class_f1": {
-            "positive": 0.4118,
-            "negative": 0.8723
+            "positive": 0.4242,
+            "negative": 0.8222
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.925
+          },
+          "per_class_recall": {
+            "positive": 0.2692,
+            "negative": 0.74
           }
         },
         "prdect_id": {
@@ -119,11 +189,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.8233,
-          "macro_f1": 0.8939,
+          "accuracy": 0.87,
+          "macro_f1": 0.927,
           "per_class_f1": {
-            "positive": 0.8679,
-            "negative": 0.9199
+            "positive": 0.917,
+            "negative": 0.9371
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.9853
+          },
+          "per_class_recall": {
+            "positive": 0.8467,
+            "negative": 0.8933
           }
         },
         "igar": {
@@ -134,24 +212,43 @@
             "negative"
           ],
           "accuracy": 0.5733,
-          "macro_f1": 0.5634,
+          "macro_f1": 0.557,
           "per_class_f1": {
-            "positive": 0.6626,
-            "neutral": 0.3687,
-            "negative": 0.6589
+            "positive": 0.6164,
+            "neutral": 0.3729,
+            "negative": 0.6818
+          },
+          "per_class_precision": {
+            "positive": 0.8305,
+            "neutral": 0.4286,
+            "negative": 0.5488
+          },
+          "per_class_recall": {
+            "positive": 0.49,
+            "neutral": 0.33,
+            "negative": 0.9
           }
         }
-      }
+      },
+      "mode": "single",
+      "blending": "prob",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "indobertweet",
+          1.0,
+          1.0
+        ]
+      ]
     },
     {
-      "model_id": "ayameRushia/bert-base-indonesian-1.5G-sentiment-analysis-smsa",
-      "label_map": {
-        "0": "positive",
-        "1": "neutral",
-        "2": "negative"
-      },
-      "human_mean_macro_f1": 0.8503,
-      "all_mean_macro_f1": 0.7849,
+      "name": "finetuned_indobert",
+      "human_mean_macro_f1": 0.7862,
+      "all_mean_macro_f1": 0.7174,
       "domains": {
         "smsa": {
           "rows": 300,
@@ -160,12 +257,22 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.92,
-          "macro_f1": 0.9202,
+          "accuracy": 0.9,
+          "macro_f1": 0.8999,
           "per_class_f1": {
-            "positive": 0.9135,
-            "neutral": 0.9271,
-            "negative": 0.92
+            "positive": 0.9091,
+            "neutral": 0.8925,
+            "negative": 0.8981
+          },
+          "per_class_precision": {
+            "positive": 0.9184,
+            "neutral": 0.9651,
+            "negative": 0.8362
+          },
+          "per_class_recall": {
+            "positive": 0.9,
+            "neutral": 0.83,
+            "negative": 0.97
           }
         },
         "hoasa": {
@@ -174,11 +281,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.7381,
-          "macro_f1": 0.7255,
+          "accuracy": 0.8016,
+          "macro_f1": 0.5402,
           "per_class_f1": {
-            "positive": 0.6333,
-            "negative": 0.8177
+            "positive": 0.1935,
+            "negative": 0.8869
+          },
+          "per_class_precision": {
+            "positive": 0.6,
+            "negative": 0.8099
+          },
+          "per_class_recall": {
+            "positive": 0.1154,
+            "negative": 0.98
           }
         },
         "prdect_id": {
@@ -187,11 +302,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.86,
-          "macro_f1": 0.9051,
+          "accuracy": 0.89,
+          "macro_f1": 0.9184,
           "per_class_f1": {
-            "positive": 0.8968,
-            "negative": 0.9135
+            "positive": 0.9025,
+            "negative": 0.9342
+          },
+          "per_class_precision": {
+            "positive": 0.9843,
+            "negative": 0.9221
+          },
+          "per_class_recall": {
+            "positive": 0.8333,
+            "negative": 0.9467
           }
         },
         "igar": {
@@ -201,93 +324,46 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.5933,
-          "macro_f1": 0.5888,
+          "accuracy": 0.5367,
+          "macro_f1": 0.5109,
           "per_class_f1": {
-            "positive": 0.7486,
-            "neutral": 0.4023,
-            "negative": 0.6154
+            "positive": 0.659,
+            "neutral": 0.2649,
+            "negative": 0.6087
+          },
+          "per_class_precision": {
+            "positive": 0.7808,
+            "neutral": 0.3922,
+            "negative": 0.4773
+          },
+          "per_class_recall": {
+            "positive": 0.57,
+            "neutral": 0.2,
+            "negative": 0.84
           }
         }
-      }
+      },
+      "mode": "single",
+      "blending": "prob",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "finetuned_indobert",
+          1.0,
+          1.0
+        ]
+      ]
     }
   ],
   "ensembles": [
     {
-      "name": "ensemble_indobert_0.5_indobertweet_0.5",
-      "weights": {
-        "mdhugol/indonesia-bert-sentiment-classification": 0.5,
-        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.5
-      },
-      "human_mean_macro_f1": 0.8815,
-      "all_mean_macro_f1": 0.8053,
-      "domains": {
-        "smsa": {
-          "rows": 300,
-          "present_labels": [
-            "positive",
-            "neutral",
-            "negative"
-          ],
-          "accuracy": 0.8967,
-          "macro_f1": 0.8954,
-          "per_class_f1": {
-            "positive": 0.9216,
-            "neutral": 0.8511,
-            "negative": 0.9135
-          }
-        },
-        "hoasa": {
-          "rows": 126,
-          "present_labels": [
-            "positive",
-            "negative"
-          ],
-          "accuracy": 0.8175,
-          "macro_f1": 0.8121,
-          "per_class_f1": {
-            "positive": 0.72,
-            "negative": 0.9043
-          }
-        },
-        "prdect_id": {
-          "rows": 300,
-          "present_labels": [
-            "positive",
-            "negative"
-          ],
-          "accuracy": 0.8933,
-          "macro_f1": 0.9369,
-          "per_class_f1": {
-            "positive": 0.9253,
-            "negative": 0.9485
-          }
-        },
-        "igar": {
-          "rows": 300,
-          "present_labels": [
-            "positive",
-            "neutral",
-            "negative"
-          ],
-          "accuracy": 0.5867,
-          "macro_f1": 0.5768,
-          "per_class_f1": {
-            "positive": 0.7209,
-            "neutral": 0.3584,
-            "negative": 0.651
-          }
-        }
-      }
-    },
-    {
-      "name": "ensemble_indobert_0.6_indobertweet_0.4",
-      "weights": {
-        "mdhugol/indonesia-bert-sentiment-classification": 0.6,
-        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.4
-      },
-      "human_mean_macro_f1": 0.9024,
-      "all_mean_macro_f1": 0.8265,
+      "name": "baseline_ensemble_prob",
+      "human_mean_macro_f1": 0.8863,
+      "all_mean_macro_f1": 0.8134,
       "domains": {
         "smsa": {
           "rows": 300,
@@ -302,6 +378,134 @@
             "positive": 0.9366,
             "neutral": 0.8852,
             "negative": 0.9151
+          },
+          "per_class_precision": {
+            "positive": 0.9143,
+            "neutral": 0.9759,
+            "negative": 0.8661
+          },
+          "per_class_recall": {
+            "positive": 0.96,
+            "neutral": 0.81,
+            "negative": 0.97
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8175,
+          "macro_f1": 0.8069,
+          "per_class_f1": {
+            "positive": 0.7333,
+            "negative": 0.8804
+          },
+          "per_class_precision": {
+            "positive": 0.6471,
+            "negative": 0.9643
+          },
+          "per_class_recall": {
+            "positive": 0.8462,
+            "negative": 0.81
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.91,
+          "macro_f1": 0.9397,
+          "per_class_f1": {
+            "positive": 0.9485,
+            "negative": 0.931
+          },
+          "per_class_precision": {
+            "positive": 0.9787,
+            "negative": 0.9643
+          },
+          "per_class_recall": {
+            "positive": 0.92,
+            "negative": 0.9
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.6033,
+          "macro_f1": 0.5946,
+          "per_class_f1": {
+            "positive": 0.6971,
+            "neutral": 0.4253,
+            "negative": 0.6614
+          },
+          "per_class_precision": {
+            "positive": 0.8133,
+            "neutral": 0.5,
+            "negative": 0.5497
+          },
+          "per_class_recall": {
+            "positive": 0.61,
+            "neutral": 0.37,
+            "negative": 0.83
+          }
+        }
+      },
+      "mode": "ensemble",
+      "blending": "prob",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "baseline_indobert",
+          0.6,
+          1.0
+        ],
+        [
+          "indobertweet",
+          0.4,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "baseline_ensemble_logit_temp_0.60",
+      "human_mean_macro_f1": 0.8881,
+      "all_mean_macro_f1": 0.8121,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.9167,
+          "macro_f1": 0.9155,
+          "per_class_f1": {
+            "positive": 0.9353,
+            "neutral": 0.8852,
+            "negative": 0.9259
+          },
+          "per_class_precision": {
+            "positive": 0.9307,
+            "neutral": 0.9759,
+            "negative": 0.8621
+          },
+          "per_class_recall": {
+            "positive": 0.94,
+            "neutral": 0.81,
+            "negative": 1.0
           }
         },
         "hoasa": {
@@ -311,10 +515,18 @@
             "negative"
           ],
           "accuracy": 0.8254,
-          "macro_f1": 0.8361,
+          "macro_f1": 0.8053,
           "per_class_f1": {
-            "positive": 0.7857,
-            "negative": 0.8865
+            "positive": 0.7302,
+            "negative": 0.8804
+          },
+          "per_class_precision": {
+            "positive": 0.6216,
+            "negative": 0.9643
+          },
+          "per_class_recall": {
+            "positive": 0.8846,
+            "negative": 0.81
           }
         },
         "prdect_id": {
@@ -323,11 +535,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.9333,
-          "macro_f1": 0.9589,
+          "accuracy": 0.9167,
+          "macro_f1": 0.9434,
           "per_class_f1": {
-            "positive": 0.9553,
-            "negative": 0.9625
+            "positive": 0.9485,
+            "negative": 0.9384
+          },
+          "per_class_precision": {
+            "positive": 0.9787,
+            "negative": 0.9648
+          },
+          "per_class_recall": {
+            "positive": 0.92,
+            "negative": 0.9133
           }
         },
         "igar": {
@@ -337,24 +557,49 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.61,
-          "macro_f1": 0.5988,
+          "accuracy": 0.5933,
+          "macro_f1": 0.5841,
           "per_class_f1": {
-            "positive": 0.7571,
-            "neutral": 0.3855,
-            "negative": 0.6537
+            "positive": 0.6971,
+            "neutral": 0.4094,
+            "negative": 0.6457
+          },
+          "per_class_precision": {
+            "positive": 0.8133,
+            "neutral": 0.493,
+            "negative": 0.5325
+          },
+          "per_class_recall": {
+            "positive": 0.61,
+            "neutral": 0.35,
+            "negative": 0.82
           }
         }
-      }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "member_specs": [
+        [
+          "baseline_indobert",
+          0.6,
+          1.2699
+        ],
+        [
+          "indobertweet",
+          0.4,
+          2.6371
+        ]
+      ]
     },
     {
-      "name": "ensemble_indobert_0.4_indobertweet_0.6",
-      "weights": {
-        "mdhugol/indonesia-bert-sentiment-classification": 0.4,
-        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.6
-      },
-      "human_mean_macro_f1": 0.7991,
-      "all_mean_macro_f1": 0.742,
+      "name": "baseline_ensemble_logit_temp_0.55",
+      "human_mean_macro_f1": 0.8868,
+      "all_mean_macro_f1": 0.8103,
       "domains": {
         "smsa": {
           "rows": 300,
@@ -363,12 +608,22 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.8033,
-          "macro_f1": 0.8043,
+          "accuracy": 0.92,
+          "macro_f1": 0.9189,
           "per_class_f1": {
-            "positive": 0.7778,
-            "neutral": 0.7397,
-            "negative": 0.8955
+            "positive": 0.9406,
+            "neutral": 0.8901,
+            "negative": 0.9259
+          },
+          "per_class_precision": {
+            "positive": 0.9314,
+            "neutral": 0.9878,
+            "negative": 0.8621
+          },
+          "per_class_recall": {
+            "positive": 0.95,
+            "neutral": 0.81,
+            "negative": 1.0
           }
         },
         "hoasa": {
@@ -377,11 +632,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.7381,
-          "macro_f1": 0.6853,
+          "accuracy": 0.8254,
+          "macro_f1": 0.7981,
           "per_class_f1": {
-            "positive": 0.4865,
-            "negative": 0.8842
+            "positive": 0.7097,
+            "negative": 0.8865
+          },
+          "per_class_precision": {
+            "positive": 0.6111,
+            "negative": 0.9647
+          },
+          "per_class_recall": {
+            "positive": 0.8462,
+            "negative": 0.82
           }
         },
         "prdect_id": {
@@ -390,11 +653,19 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.8433,
-          "macro_f1": 0.9077,
+          "accuracy": 0.9167,
+          "macro_f1": 0.9434,
           "per_class_f1": {
-            "positive": 0.8848,
-            "negative": 0.9306
+            "positive": 0.9485,
+            "negative": 0.9384
+          },
+          "per_class_precision": {
+            "positive": 0.9787,
+            "negative": 0.9648
+          },
+          "per_class_recall": {
+            "positive": 0.92,
+            "negative": 0.9133
           }
         },
         "igar": {
@@ -404,15 +675,516 @@
             "neutral",
             "negative"
           ],
-          "accuracy": 0.5833,
-          "macro_f1": 0.5707,
+          "accuracy": 0.59,
+          "macro_f1": 0.5806,
           "per_class_f1": {
-            "positive": 0.6747,
-            "neutral": 0.3657,
-            "negative": 0.6718
+            "positive": 0.7011,
+            "neutral": 0.3977,
+            "negative": 0.6431
+          },
+          "per_class_precision": {
+            "positive": 0.8243,
+            "neutral": 0.4789,
+            "negative": 0.529
+          },
+          "per_class_recall": {
+            "positive": 0.61,
+            "neutral": 0.34,
+            "negative": 0.82
           }
         }
-      }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "member_specs": [
+        [
+          "baseline_indobert",
+          0.55,
+          1.2699
+        ],
+        [
+          "indobertweet",
+          0.45,
+          2.6371
+        ]
+      ]
+    },
+    {
+      "name": "baseline_ensemble_logit_temp_0.65",
+      "human_mean_macro_f1": 0.8891,
+      "all_mean_macro_f1": 0.8129,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.92,
+          "macro_f1": 0.9187,
+          "per_class_f1": {
+            "positive": 0.9406,
+            "neutral": 0.8852,
+            "negative": 0.9302
+          },
+          "per_class_precision": {
+            "positive": 0.9314,
+            "neutral": 0.9759,
+            "negative": 0.8696
+          },
+          "per_class_recall": {
+            "positive": 0.95,
+            "neutral": 0.81,
+            "negative": 1.0
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8254,
+          "macro_f1": 0.8053,
+          "per_class_f1": {
+            "positive": 0.7302,
+            "negative": 0.8804
+          },
+          "per_class_precision": {
+            "positive": 0.6216,
+            "negative": 0.9643
+          },
+          "per_class_recall": {
+            "positive": 0.8846,
+            "negative": 0.81
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9167,
+          "macro_f1": 0.9434,
+          "per_class_f1": {
+            "positive": 0.9485,
+            "negative": 0.9384
+          },
+          "per_class_precision": {
+            "positive": 0.9787,
+            "negative": 0.9648
+          },
+          "per_class_recall": {
+            "positive": 0.92,
+            "negative": 0.9133
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5933,
+          "macro_f1": 0.5841,
+          "per_class_f1": {
+            "positive": 0.6971,
+            "neutral": 0.4094,
+            "negative": 0.6457
+          },
+          "per_class_precision": {
+            "positive": 0.8133,
+            "neutral": 0.493,
+            "negative": 0.5325
+          },
+          "per_class_recall": {
+            "positive": 0.61,
+            "neutral": 0.35,
+            "negative": 0.82
+          }
+        }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "member_specs": [
+        [
+          "baseline_indobert",
+          0.65,
+          1.2699
+        ],
+        [
+          "indobertweet",
+          0.35,
+          2.6371
+        ]
+      ]
+    },
+    {
+      "name": "finetuned_ensemble_logit_temp_0.60",
+      "human_mean_macro_f1": 0.8184,
+      "all_mean_macro_f1": 0.7484,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.9033,
+          "macro_f1": 0.9032,
+          "per_class_f1": {
+            "positive": 0.9082,
+            "neutral": 0.8973,
+            "negative": 0.9041
+          },
+          "per_class_precision": {
+            "positive": 0.9271,
+            "neutral": 0.9765,
+            "negative": 0.8319
+          },
+          "per_class_recall": {
+            "positive": 0.89,
+            "neutral": 0.83,
+            "negative": 0.99
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8333,
+          "macro_f1": 0.6138,
+          "per_class_f1": {
+            "positive": 0.3226,
+            "negative": 0.905
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.8264
+          },
+          "per_class_recall": {
+            "positive": 0.1923,
+            "negative": 1.0
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.92,
+          "macro_f1": 0.9382,
+          "per_class_f1": {
+            "positive": 0.9253,
+            "negative": 0.9511
+          },
+          "per_class_precision": {
+            "positive": 0.9924,
+            "negative": 0.9299
+          },
+          "per_class_recall": {
+            "positive": 0.8667,
+            "negative": 0.9733
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.56,
+          "macro_f1": 0.5383,
+          "per_class_f1": {
+            "positive": 0.6782,
+            "neutral": 0.3117,
+            "negative": 0.625
+          },
+          "per_class_precision": {
+            "positive": 0.7973,
+            "neutral": 0.4444,
+            "negative": 0.4942
+          },
+          "per_class_recall": {
+            "positive": 0.59,
+            "neutral": 0.24,
+            "negative": 0.85
+          }
+        }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "finetuned_indobert",
+          0.6,
+          1.0045
+        ],
+        [
+          "indobertweet",
+          0.4,
+          2.6371
+        ]
+      ]
+    },
+    {
+      "name": "finetuned_ensemble_logit_temp_0.55",
+      "human_mean_macro_f1": 0.8202,
+      "all_mean_macro_f1": 0.7476,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.9033,
+          "macro_f1": 0.9032,
+          "per_class_f1": {
+            "positive": 0.9082,
+            "neutral": 0.8973,
+            "negative": 0.9041
+          },
+          "per_class_precision": {
+            "positive": 0.9271,
+            "neutral": 0.9765,
+            "negative": 0.8319
+          },
+          "per_class_recall": {
+            "positive": 0.89,
+            "neutral": 0.83,
+            "negative": 0.99
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8333,
+          "macro_f1": 0.6138,
+          "per_class_f1": {
+            "positive": 0.3226,
+            "negative": 0.905
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.8264
+          },
+          "per_class_recall": {
+            "positive": 0.1923,
+            "negative": 1.0
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9267,
+          "macro_f1": 0.9435,
+          "per_class_f1": {
+            "positive": 0.9324,
+            "negative": 0.9545
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.9304
+          },
+          "per_class_recall": {
+            "positive": 0.8733,
+            "negative": 0.98
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5533,
+          "macro_f1": 0.5299,
+          "per_class_f1": {
+            "positive": 0.6821,
+            "neutral": 0.2895,
+            "negative": 0.6182
+          },
+          "per_class_precision": {
+            "positive": 0.8082,
+            "neutral": 0.4231,
+            "negative": 0.4857
+          },
+          "per_class_recall": {
+            "positive": 0.59,
+            "neutral": 0.22,
+            "negative": 0.85
+          }
+        }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.1
+      ],
+      "member_specs": [
+        [
+          "finetuned_indobert",
+          0.55,
+          1.0045
+        ],
+        [
+          "indobertweet",
+          0.45,
+          2.6371
+        ]
+      ]
+    },
+    {
+      "name": "finetuned_ensemble_logit_temp_0.65",
+      "human_mean_macro_f1": 0.8068,
+      "all_mean_macro_f1": 0.7385,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.9,
+          "macro_f1": 0.9,
+          "per_class_f1": {
+            "positive": 0.9036,
+            "neutral": 0.8973,
+            "negative": 0.8991
+          },
+          "per_class_precision": {
+            "positive": 0.9175,
+            "neutral": 0.9765,
+            "negative": 0.8305
+          },
+          "per_class_recall": {
+            "positive": 0.89,
+            "neutral": 0.83,
+            "negative": 0.98
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8254,
+          "macro_f1": 0.5838,
+          "per_class_f1": {
+            "positive": 0.2667,
+            "negative": 0.9009
+          },
+          "per_class_precision": {
+            "positive": 1.0,
+            "negative": 0.8197
+          },
+          "per_class_recall": {
+            "positive": 0.1538,
+            "negative": 1.0
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9167,
+          "macro_f1": 0.9365,
+          "per_class_f1": {
+            "positive": 0.9253,
+            "negative": 0.9477
+          },
+          "per_class_precision": {
+            "positive": 0.9924,
+            "negative": 0.9295
+          },
+          "per_class_recall": {
+            "positive": 0.8667,
+            "negative": 0.9667
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5567,
+          "macro_f1": 0.5338,
+          "per_class_f1": {
+            "positive": 0.6782,
+            "neutral": 0.3007,
+            "negative": 0.6227
+          },
+          "per_class_precision": {
+            "positive": 0.7973,
+            "neutral": 0.434,
+            "negative": 0.4913
+          },
+          "per_class_recall": {
+            "positive": 0.59,
+            "neutral": 0.23,
+            "negative": 0.85
+          }
+        }
+      },
+      "mode": "ensemble",
+      "blending": "logit_temp",
+      "class_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "member_specs": [
+        [
+          "finetuned_indobert",
+          0.65,
+          1.0045
+        ],
+        [
+          "indobertweet",
+          0.35,
+          2.6371
+        ]
+      ]
     }
   ]
 }

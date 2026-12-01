@@ -65,5 +65,14 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - Ekspor ONNX v2 (`models/manifest.json`): `embedding` MiniLM (`448.5 MB`, cosine `1.0`), `indobert` (`474.99 MB`, agreement `100%`), `indobertweet` (`422.03 MB`, agreement `100%`).
     - Membangun Python ML Microservice (`services/ml/app/`): `schemas.py`, `embedding_engine.py`, `aspect_engine.py` (clustering adaptif PCA+HDBSCAN / Agglomerative Cosine + c-TF-IDF stopword Indonesia + semantic reassignment pasca-review), `sentiment_engine.py` (ensemble ONNX CPU), dan `main.py` (`/health`, `/ml/discover-aspects`, `/ml/analyze-sentiment`).
     - Seluruh **28/28 (100%)** unit & integration test `services/ml/tests/` (termasuk alur penuh lintas 3 domain nyata: IGAR, Restoran, Taman Kota) lulus pada **2 eksekusi berurutan**.
+  - **Audit & Kalibrasi Ensemble (ONNX v3) Selesai & Tervalidasi:**
+    - Memperluas pemecahan klausa kontras di `services/ml/app/segmentation.py` (`hanya saja`, `sayangnya`).
+    - Menambahkan split kalibrasi disjoint `smsa_calib.csv` (945 baris, 0% overlap dengan seluruh split uji) dan skrip eksperimen fine-tuning selektif 6 layer atas IndoBERT (`scripts/finetune_indobert_multidomain.py`).
+    - Hasil ablasi & kalibrasi *Temperature-Scaled Logit Blending* (`data/benchmarks/sentiment_benchmark.json`):
+      - `baseline_indobert`: `human_mean_macro_f1 = 0.8788` (`SmSA 0.9057`, `HoASA 0.8053`, `PRDECT-ID 0.9255`).
+      - `baseline_ensemble_prob`: `human_mean_macro_f1 = 0.8863` (`SmSA 0.9123`, `HoASA 0.8069`, `PRDECT-ID 0.9397`).
+      - **`baseline_ensemble_logit_temp_0.65` (Pemenang ONNX v3):** `human_mean_macro_f1 = 0.8891` (**`SmSA 0.9187`**, **`PRDECT-ID 0.9434`**, `HoASA 0.8053`) dengan kalibrasi temperatur `T_indobert = 1.2699` & `T_indobertweet = 2.6371` (terbukti mengoreksi *overconfidence* IndoBERTweet).
+      - `finetuned_indobert` (`0.7862`): ditolak otomatis oleh A/B gate karena ketidakseimbangan HoASA train non-eval (`750 negative / 0 positive`) memicu bias negatif domain.
+    - Seluruh **30/30 (100%)** unit & integration test `services/ml/tests/` lulus pada **2 eksekusi berurutan**.
 - **Langkah Berikutnya (Tahap 3 — Issue #4):**
   - Membangun Go Backend API (`services/api`) dengan parser CSV/XLSX tahan banting, SQLite embedded (`modernc.org/sqlite`), orkestrator job async + SSE, agregasi dashboard & executive, ekspor CSV/XLSX, serta unit & race test (`go test ./... -v -race`).

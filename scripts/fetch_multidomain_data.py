@@ -26,6 +26,10 @@ DEMO_DIR = ROOT / "data/demo"
 SEED = 42
 
 SOURCES = {
+    "smsa_train": {
+        "url": "https://raw.githubusercontent.com/IndoNLP/indonlu/master/dataset/smsa_doc-sentiment-prosa/train_preprocess.tsv",
+        "dest": RAW_DIR / "smsa/train_preprocess.tsv",
+    },
     "smsa_valid": {
         "url": "https://raw.githubusercontent.com/IndoNLP/indonlu/master/dataset/smsa_doc-sentiment-prosa/valid_preprocess.tsv",
         "dest": RAW_DIR / "smsa/valid_preprocess.tsv",
@@ -376,20 +380,29 @@ def build_smsa_benchmark(rng: random.Random) -> dict[str, object]:
             by_label[label].append(text)
 
     benchmark_rows: list[dict[str, object]] = []
+    calib_rows: list[dict[str, object]] = []
     for label in CANONICAL_LABELS:
         pool = list(by_label[label])
         rng.shuffle(pool)
         for text in pool[:100]:
             benchmark_rows.append({"text": text, "label": label})
+        for text in pool[100:]:
+            calib_rows.append({"text": text, "label": label})
     rng.shuffle(benchmark_rows)
+    rng.shuffle(calib_rows)
 
     bench_path = BENCHMARK_RAW_DIR / "smsa_valid_300.csv"
+    calib_path = BENCHMARK_RAW_DIR / "smsa_calib.csv"
     write_csv(bench_path, ["text", "label"], benchmark_rows)
+    write_csv(calib_path, ["text", "label"], calib_rows)
 
     return {
         "benchmark_file": str(bench_path.relative_to(ROOT)),
         "benchmark_rows": len(benchmark_rows),
         "benchmark_labels": dict(Counter(r["label"] for r in benchmark_rows)),
+        "calib_file": str(calib_path.relative_to(ROOT)),
+        "calib_rows": len(calib_rows),
+        "calib_labels": dict(Counter(r["label"] for r in calib_rows)),
     }
 
 

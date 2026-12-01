@@ -1,4 +1,4 @@
-"""Unit tests for OnnxSentimentEngine (single/ensemble + noisy Indonesian feedback)."""
+"""Unit tests for OnnxSentimentEngine (single/ensemble, logit calibration & polite complaints)."""
 
 from __future__ import annotations
 
@@ -38,10 +38,29 @@ def test_sentiment_engine_handles_slang_elongation_and_noisy_html(
         assert abs(sum(pred["probabilities"].values()) - 1.0) < 1e-2
 
 
-def test_sentiment_engine_empty_input_returns_empty_list(
+def test_sentiment_engine_handles_polite_indonesian_service_complaints(
+    sentiment_engine: OnnxSentimentEngine,
+) -> None:
+    complaints = [
+        "kebersihan wc kurang diperhatikan, tolong diperbaiki",
+        "ac kamar kurang dingin dan showernya tidak ada pengikatnya",
+    ]
+    preds = sentiment_engine.predict(complaints)
+    for text, pred in zip(complaints, preds, strict=True):
+        assert pred["sentiment"] == "negative", f"Complaint misclassified: {text!r} -> {pred}"
+
+    polite_suggestion = sentiment_engine.predict(["snaknya tolong disediakan ya"])[0]
+    assert polite_suggestion["sentiment"] in {"negative", "neutral"}
+
+
+def test_sentiment_engine_empty_input_and_metadata(
     sentiment_engine: OnnxSentimentEngine,
 ) -> None:
     assert sentiment_engine.predict([]) == []
     info = sentiment_engine.model_info()
     assert info["mode"] in {"single", "ensemble"}
+    assert info["blending"] in {"prob", "logit_temp"}
+    assert len(info["class_bias"]) == 3
     assert len(info["members"]) >= 1
+    for m in info["members"]:
+        assert m["temperature"] > 0

@@ -28,7 +28,7 @@ _ABBREVIATIONS = {
     "yth",
 }
 _CLAUSE_BOUNDARY_RE = re.compile(
-    r"\s+(?:akan\s+)?(?:tetapi|tapi|namun|sedangkan|meskipun|walaupun)\s+",
+    r"\s+(?:(?:akan\s+)?(?:tetapi|tapi|namun|sedangkan|meskipun|walaupun)|hanya\s+saja|sayangnya)\s+",
     re.IGNORECASE,
 )
 

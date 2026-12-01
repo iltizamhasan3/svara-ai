@@ -30,6 +30,17 @@ def test_clause_split_targets_contrastive_conjunctions_only():
     ]
 
 
+def test_clause_split_handles_hanya_saja_and_sayangnya():
+    assert segment_text("Tempatnya oke hanya saja air panasnya tidak ada.", split_clauses=True) == [
+        "Tempatnya oke",
+        "air panasnya tidak ada.",
+    ]
+    assert segment_text("Makanannya enak sayangnya parkirnya sempit.", split_clauses=True) == [
+        "Makanannya enak",
+        "parkirnya sempit.",
+    ]
+
+
 def test_segment_rows_skips_missing_values_and_preserves_traceability():
     rows = [
         {"feedback": "Bagus. Cepat."},

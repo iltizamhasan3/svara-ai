@@ -4,14 +4,14 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   CheckCircle2,
   Database,
   FileSpreadsheet,
+  FolderOpen,
   GitMerge,
-  HardDrive,
   Layers,
-  ShieldCheck,
   Sliders,
 } from "lucide-react";
 import { APPLE_EASE, APPLE_SPRING, Reveal, StaggerItem, StaggerList } from "../lib/motion";
@@ -19,21 +19,21 @@ import { APPLE_EASE, APPLE_SPRING, Reveal, StaggerItem, StaggerList } from "../l
 const LIVE_SAMPLES = [
   {
     id: "puskesmas",
-    domain: "Kesehatan Publik",
+    domain: "Healthcare",
     source: "01_puskesmas_kesehatan_35rows.csv",
     raw: "Dokternya ramah dan jelasin keluhan dengan sabar, tapi antrean pendaftaran pagi lama banget.",
     clauses: [
       {
         text: "Dokternya ramah dan jelasin keluhan dengan sabar",
         aspect: "Pelayanan Dokter & Perawat",
-        sentiment: "Positif",
+        sentiment: "Positive",
         tone: "positive" as const,
         confidence: 96,
       },
       {
         text: "antrean pendaftaran pagi lama banget",
         aspect: "Antrean & Pendaftaran",
-        sentiment: "Negatif",
+        sentiment: "Negative",
         tone: "negative" as const,
         confidence: 94,
       },
@@ -41,21 +41,21 @@ const LIVE_SAMPLES = [
   },
   {
     id: "fintech",
-    domain: "Bank Digital",
+    domain: "Digital Banking",
     source: "04_bank_digital_fintech_80rows.csv",
     raw: "Transfer antar bank gratis dan masuk real time, cuma kode OTP SMS sering telat masuk lebih dari 3 menit.",
     clauses: [
       {
         text: "Transfer antar bank gratis dan masuk real time",
         aspect: "Transfer & QRIS",
-        sentiment: "Positif",
+        sentiment: "Positive",
         tone: "positive" as const,
         confidence: 95,
       },
       {
         text: "kode OTP SMS sering telat masuk lebih dari 3 menit",
         aspect: "Login, OTP & Keamanan",
-        sentiment: "Negatif",
+        sentiment: "Negative",
         tone: "negative" as const,
         confidence: 92,
       },
@@ -63,21 +63,21 @@ const LIVE_SAMPLES = [
   },
   {
     id: "transport",
-    domain: "Transportasi Umum",
+    domain: "Public Transit",
     source: "02_transportasi_umum_50rows.csv",
     raw: "Tap kartu di gate masuk super cepat, namun AC di gerbong tengah hari ini cuma keluar angin panas.",
     clauses: [
       {
         text: "Tap kartu di gate masuk super cepat",
         aspect: "E-Ticketing & Gate",
-        sentiment: "Positif",
+        sentiment: "Positive",
         tone: "positive" as const,
         confidence: 94,
       },
       {
         text: "AC di gerbong tengah hari ini cuma keluar angin panas",
         aspect: "Kenyamanan & AC",
-        sentiment: "Negatif",
+        sentiment: "Negative",
         tone: "negative" as const,
         confidence: 97,
       },
@@ -88,67 +88,67 @@ const LIVE_SAMPLES = [
 const PIPELINE_STAGES = [
   {
     step: "01",
-    title: "Unggah CSV/XLSX",
+    title: "Upload Dataset",
     icon: FileSpreadsheet,
-    headline: "Tahan terhadap format spreadsheet yang tidak seragam",
+    headline: "Siap membaca file CSV dan Excel tanpa perlu dirapikan manual",
     summary:
-      "Parser Go membaca file CSV maupun Excel (.xlsx) secara otomatis: mengenali UTF-8 BOM, fallback Latin-1, delimiter koma, titik koma, atau tab, serta mendeteksi kolom teks dan tanggal tanpa konfigurasi manual.",
+      "Parser Go otomatis mengenali UTF-8 BOM, fallback Latin-1, pemisah koma, titik koma, maupun tab, serta mendeteksi kolom teks ulasan dan tanggal sebelum analisis dijalankan.",
     highlights: [
-      "Mendukung hingga 25 MB per unggahan lokal",
-      "6 dataset uji lintas domain tersedia untuk dicoba langsung",
-      "Pratinjau 6 baris pertama sebelum analisis dijalankan",
+      "Mendukung file .csv dan .xlsx hingga 25 MB",
+      "Auto-detect delimiter dan kolom teks feedback",
+      "6 unseen test datasets lintas domain siap coba langsung",
     ],
   },
   {
     step: "02",
-    title: "Deteksi Aspek",
+    title: "Aspect Discovery",
     icon: Layers,
-    headline: "Segmentasi klausa kontras dan pengelompokan topik lintas domain",
+    headline: "Pemecahan klausa kontras dan ekstraksi topik lintas domain",
     summary:
-      "Ulasan panjang dipecah di kata hubung kontras (tapi, namun, hanya saja, sayangnya), dipetakan ke vektor 384 dimensi dengan Multilingual MiniLM ONNX, lalu dikelompokkan dengan PCA + HDBSCAN / Agglomerative Cosine dan c-TF-IDF.",
+      "Ulasan panjang dipecah di kata hubung kontras (tapi, namun, hanya saja, sayangnya), di-encode dengan Multilingual MiniLM ONNX (384-dim), lalu dikelompokkan dengan PCA + HDBSCAN / Agglomerative Cosine dan c-TF-IDF.",
     highlights: [
-      "Tidak terkunci pada daftar aspek baku satu domain saja",
-      "Normalisasi 150+ kata slang kolokial Indonesia sebelum inferensi",
-      "Progres tahap demi tahap dikirim real-time lewat SSE",
+      "Domain-agnostic: berlaku untuk app, hotel, kampus, fintech, hingga logistik",
+      "Normalisasi 150+ slang kolokial Indonesia sebelum inferensi",
+      "Progres live dikirim bertahap lewat Server-Sent Events (SSE)",
     ],
   },
   {
     step: "03",
-    title: "Review Manusia",
+    title: "Aspect Review",
     icon: GitMerge,
-    headline: "Kontrol penuh sebelum skor sentimen dihitung",
+    headline: "Human-in-the-Loop checkpoint sebelum skor sentimen dihitung",
     summary:
-      "Analis dapat mencentang atau menyisihkan topik kandidat, mengubah nama dan kata kunci aspek, menggabungkan dua atau lebih aspek serupa, maupun menambahkan aspek baru sesuai kebutuhan evaluasi.",
+      "Analis dapat menyetujui atau menyisihkan topik kandidat, mengganti nama dan keywords, menggabungkan dua atau lebih aspek serupa, maupun menambahkan aspek manual sesuai konteks evaluasi.",
     highlights: [
-      "Ubah nama & kata kunci untuk membimbing pemetaan semantik",
-      "Gabungkan aspek tumpang tindih hanya dalam dua klik",
-      "Tambahkan aspek manual tanpa perlu melatih ulang model",
+      "Rename aspek & edit keywords untuk membimbing pemetaan semantik",
+      "Merge beberapa topik tumpang tindih dalam dua klik",
+      "Tambah aspek manual tanpa perlu training ulang model",
     ],
   },
   {
     step: "04",
-    title: "Ensemble IndoBERT",
+    title: "IndoBERT Ensemble",
     icon: Sliders,
-    headline: "Kalibrasi temperatur IndoBERT dan IndoBERTweet di CPU",
+    headline: "Ensemble IndoBERT + IndoBERTweet dengan High-Precision Neutral Gate",
     summary:
-      "Setiap klausa dipetakan ulang ke aspek terkonfirmasi lewat cosine similarity, lalu dinilai dengan ensemble ONNX Runtime (0.65 IndoBERT + 0.35 IndoBERTweet) dengan temperature-scaled logit blending.",
+      "Setiap klausa dipetakan ulang ke aspek terkonfirmasi lalu dinilai dengan ensemble terkalibrasi (0.65 IndoBERT + 0.35 IndoBERTweet, temperature-scaled logit blending) plus neutral gate agar keluhan implisit tidak tenggelam di kelas netral.",
     highlights: [
-      "0.8891 Human Mean Macro-F1 lintas SmSA, HoASA, dan PRDECT-ID",
-      "Paritas 100% terhadap PyTorch tanpa membawa PyTorch di Docker",
-      "Menghasilkan probabilitas positif, netral, dan negatif per klausa",
+      "0.8933 Human Mean Macro-F1 lintas SmSA, HoASA, dan PRDECT-ID",
+      "High-Precision Neutral Gate mencegah keluhan ambigu masuk netral",
+      "Skor probabilitas Positive, Neutral, dan Negative per klausa",
     ],
   },
   {
     step: "05",
-    title: "Dashboard & Ekspor",
+    title: "Dashboard & Export",
     icon: Database,
-    headline: "Siap dipresentasikan dan diaudit kembali",
+    headline: "Visualisasi per aspek, Executive Overview, dan ekspor CSV/XLSX",
     summary:
-      "Hasil tersimpan permanen di SQLite lokal, lengkap dengan matriks sentimen per aspek, daftar isu negatif teratas, Eksplorasi Aspek yang bisa difilter, Dashboard Executive lintas sesi, serta ekspor CSV dan XLSX 2 sheet.",
+      "Telusuri distribusi sentimen tiap aspek, daftar keluhan negatif teratas, Aspect Explorer yang bisa difilter per kata kunci, perbandingan lintas sesi di Executive Overview, dan ekspor langsung ke CSV atau Excel 2 sheet.",
     highlights: [
       "Paritas angka 100% antara Dashboard, CSV, dan XLSX",
-      "Bandingkan distribusi sentimen antar domain di Dashboard Executive",
-      "Seluruh riwayat sesi bisa dibuka ulang kapan saja",
+      "Bandingkan performa sentimen antar sesi di Workspace Executive",
+      "Riwayat sesi tersimpan rapi dan dapat dibuka kembali kapan saja",
     ],
   },
 ];
@@ -178,8 +178,8 @@ export function LandingPage() {
 
             <p className="max-w-[540px] text-[16px] leading-[1.65] text-[#4B5563] sm:text-[17px]">
               SVARA AI memetakan feedback CSV dan Excel berbahasa Indonesia dari domain apa pun,
-              memberi ruang review aspek oleh manusia, lalu menilai sentimen secara lokal
-              menggunakan ensemble IndoBERT dan IndoBERTweet berbasis ONNX Runtime.
+              memberi kontrol Human-in-the-Loop Aspect Review, lalu menilai sentimen secara akurat
+              dengan ensemble IndoBERT dan IndoBERTweet berbasis ONNX Runtime.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -187,26 +187,32 @@ export function LandingPage() {
                 to="/analyses/new"
                 className="inline-flex h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#2F5BEA] px-5 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
               >
-                <span>Mulai Analisis CSV</span>
+                <span>Start New Analysis</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                to="/docs"
+                to="/workspace"
                 className="inline-flex h-[48px] items-center justify-center gap-2 rounded-[12px] border border-[#D1D5DB] bg-white px-5 text-[15px] font-semibold text-[#111827] transition-[background-color,border-color,transform] duration-150 hover:border-[#9CA3AF] hover:bg-[#F9FAFB] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
               >
-                <BookOpen className="h-4 w-4 text-[#4B5563]" aria-hidden="true" />
-                <span>Baca Dokumentasi</span>
+                <span>Open Workspace</span>
+              </Link>
+              <Link
+                to="/docs"
+                className="inline-flex h-[48px] items-center justify-center gap-2 rounded-[12px] px-3 text-[14px] font-semibold text-[#4B5563] transition-colors hover:text-[#111827]"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>Docs</span>
               </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[13px] text-[#5B6573]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
-                Berjalan lokal di Docker (tanpa cloud API)
+                Domain-agnostic Aspect Discovery
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
-                6 dataset uji unseen siap drag-and-drop
+                0.8933 Human Mean Macro-F1
               </span>
             </div>
           </motion.div>
@@ -218,20 +224,19 @@ export function LandingPage() {
             className="lg:col-span-6"
           >
             <div className="rounded-[20px] border border-[#E5E7EB] bg-white p-5 shadow-[0_2px_6px_rgba(17,24,39,0.03),0_18px_44px_rgba(17,24,39,0.06)] sm:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-[13px] font-bold text-[#111827]">
-                    Simulasi Pemecahan Klausa &amp; Sentimen
-                  </div>
-                  <div className="text-[12px] text-[#636D7C]">
-                    Pilih domain untuk melihat cara SVARA AI membaca ulasan kontras
-                  </div>
+              <div className="mb-4">
+                <div className="text-[13px] font-bold text-[#111827]">
+                  Live Clause &amp; Sentiment Preview
+                </div>
+                <div className="text-[12px] text-[#636D7C]">
+                  Pilih domain untuk melihat cara SVARA AI memecah ulasan kontras menjadi sentimen
+                  per aspek
                 </div>
               </div>
 
               <Tabs.Root value={activeSampleId} onValueChange={setActiveSampleId}>
                 <Tabs.List
-                  aria-label="Contoh domain ulasan"
+                  aria-label="Sample feedback domains"
                   className="mb-4 grid grid-cols-3 gap-1 rounded-[12px] bg-[#F4F5F8] p-1"
                 >
                   {LIVE_SAMPLES.map((sample) => {
@@ -269,7 +274,7 @@ export function LandingPage() {
                   >
                     <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
                       <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-[#636D7C]">
-                        <span>Ulasan asli dari spreadsheet</span>
+                        <span>Raw spreadsheet feedback</span>
                         <span className="font-mono">{activeSample.source}</span>
                       </div>
                       <p className="text-[14px] leading-relaxed text-[#111827]">
@@ -285,7 +290,7 @@ export function LandingPage() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[12px] font-bold text-[#2F5BEA]">
-                              Klausa {idx + 1} · {clause.aspect}
+                              Clause {idx + 1} · {clause.aspect}
                             </span>
                             <span
                               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums ${
@@ -315,18 +320,18 @@ export function LandingPage() {
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
           <Reveal className="max-w-2xl">
             <h2 className="text-[26px] font-extrabold tracking-[-0.025em] text-[#111827] sm:text-[34px]">
-              Lima tahap yang transparan, bukan kotak hitam.
+              Five transparent stages from spreadsheet to insight.
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-[#4B5563]">
-              Setiap tahap dapat diaudit dari file sumber hingga probabilitas kelas sentimen. Pilih
-              tahap di bawah untuk melihat mekanisme kerjanya.
+              Setiap tahap dapat ditinjau mulai dari pratinjau kolom, review aspek, hingga
+              distribusi probabilitas per klausa.
             </p>
           </Reveal>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div
               role="tablist"
-              aria-label="Tahapan alur kerja SVARA AI"
+              aria-label="SVARA AI pipeline stages"
               className="flex gap-2 overflow-x-auto pb-2 lg:col-span-4 lg:flex-col lg:overflow-visible lg:pb-0"
             >
               {PIPELINE_STAGES.map((stage, idx) => {
@@ -376,7 +381,7 @@ export function LandingPage() {
                       <StageIcon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="font-mono text-[13px] font-semibold text-[#5B6573]">
-                      Tahap {activeStage.step} dari 05
+                      Stage {activeStage.step} / 05
                     </span>
                   </div>
                   <h3 className="mt-4 text-[22px] font-bold text-[#111827]">
@@ -411,12 +416,12 @@ export function LandingPage() {
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <Reveal className="lg:col-span-7">
               <h2 className="text-[26px] font-extrabold tracking-[-0.025em] text-white sm:text-[36px]">
-                Diukur di empat domain Indonesia, bukan sekadar klaim.
+                Benchmarked across real Indonesian domains.
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-[#D1D5DB]">
-                Ensemble terkalibrasi (`0.65 IndoBERT` + `0.35 IndoBERTweet`, temperature-scaled
-                logit blending) dievaluasi pada dataset berlabel manusia SmSA, HoASA Hotel,
-                PRDECT-ID, serta IGAR sealed benchmark.
+                Ensemble terkalibrasi (0.65 IndoBERT + 0.35 IndoBERTweet) dengan High-Precision
+                Neutral Gate dievaluasi pada benchmark berlabel manusia SmSA, HoASA Hotel, dan
+                PRDECT-ID E-Commerce.
               </p>
             </Reveal>
             <Reveal className="lg:col-span-5 lg:text-right">
@@ -424,7 +429,7 @@ export function LandingPage() {
                 to="/docs#evaluasi"
                 className="inline-flex h-[44px] items-center gap-2 rounded-[10px] border border-white/20 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
               >
-                <span>Lihat Tabel Evaluasi Lengkap</span>
+                <span>View Full Benchmarks</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
@@ -433,24 +438,24 @@ export function LandingPage() {
           <StaggerList className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                value: "0.8891",
+                value: "0.8933",
                 label: "Human Mean Macro-F1",
-                detail: "Rata-rata SmSA (0.9187), PRDECT-ID (0.9434), dan HoASA (0.8053)",
+                detail: "Rata-rata SmSA (0.9002), PRDECT-ID (0.9595), dan HoASA (0.8201)",
               },
               {
-                value: "92.0%",
-                label: "Akurasi SmSA 3-Kelas",
-                detail: "F1 Netral 0.8852 dan F1 Negatif 0.9302 pada benchmark manusia",
+                value: "95.95%",
+                label: "PRDECT-ID Macro-F1",
+                detail: "Klasifikasi ulasan produk e-commerce Indonesia lintas kategori",
+              },
+              {
+                value: "82.01%",
+                label: "HoASA Hotel Macro-F1",
+                detail: "Naik dari 80.53% berkat High-Precision Neutral Gate pada keluhan implisit",
               },
               {
                 value: "35.5 MB",
-                label: "Image svara-app",
-                detail: "Binary Go statis + SQLite + UI React; RAM idle hanya 4.77 MiB",
-              },
-              {
-                value: "800 MB",
-                label: "Image svara-ml",
-                detail: "ONNX Runtime CPU tanpa PyTorch; paritas 100% terhadap model asal",
+                label: "API + Web Container",
+                detail: "Binary Go statis + embedded React SPA; ML ONNX berjalan tanpa PyTorch",
               },
             ].map((stat) => (
               <StaggerItem key={stat.label}>
@@ -471,24 +476,24 @@ export function LandingPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Reveal className="flex flex-col justify-between rounded-[18px] border border-[#E5E7EB] bg-white p-6 sm:p-8">
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#E3F4EA] text-[#14633B]">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EEF3FE] text-[#2F5BEA]">
+                <BarChart3 className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="mt-4 text-[22px] font-bold text-[#111827]">
-                Privasi lokal tanpa telemetri pihak ketiga
+                Executive Overview &amp; Export-Ready Reports
               </h2>
               <p className="mt-2 text-[15px] leading-relaxed text-[#4B5563]">
-                Seluruh berkas CSV, teks ulasan, aspek, dan hasil sentimen disimpan di SQLite lokal
-                (`data/storage/svara.db`). Tidak ada pengiriman data ke server eksternal atau cookie
-                pelacak iklan.
+                Bandingkan distribusi sentimen antar sesi di Workspace Executive, telusuri keluhan
+                negatif teratas per aspek, lalu unduh laporan lengkap dalam format CSV (UTF-8 BOM)
+                atau Excel XLSX 2 sheet.
               </p>
             </div>
             <div className="mt-6">
               <Link
-                to="/privacy"
+                to="/workspace"
                 className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-[#2F5BEA] hover:text-[#2347B8] hover:underline"
               >
-                <span>Pelajari kebijakan privasi &amp; data lokal</span>
+                <span>Explore Workspace</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -499,19 +504,16 @@ export function LandingPage() {
             className="flex flex-col justify-between rounded-[18px] border border-[#E5E7EB] bg-white p-6 sm:p-8"
           >
             <div>
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EEF3FE] text-[#2F5BEA]">
-                <HardDrive className="h-5 w-5" aria-hidden="true" />
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#E3F4EA] text-[#14633B]">
+                <FolderOpen className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="mt-4 text-[22px] font-bold text-[#111827]">
-                Uji langsung dengan 6 dataset unseen
+                Test Immediately with 6 Unseen Datasets
               </h2>
               <p className="mt-2 text-[15px] leading-relaxed text-[#4B5563]">
-                Tersedia 6 file CSV baru dari domain berbeda (Puskesmas, Transportasi, Kampus, Bank
-                Digital, Wisata Alam, dan Logistik ber-delimiter titik koma) di folder{" "}
-                <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px] text-[#111827]">
-                  data/test_upload/
-                </code>{" "}
-                yang belum pernah dilihat model.
+                Coba langsung dengan 6 dataset CSV dari domain berbeda (Puskesmas, Transportasi,
+                Kampus, Bank Digital, Wisata Alam, dan Logistik ber-delimiter titik koma) yang
+                belum pernah dipakai untuk training model.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -519,14 +521,14 @@ export function LandingPage() {
                 to="/analyses/new"
                 className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#2347B8]"
               >
-                <span>Buka Halaman Upload</span>
+                <span>Start New Analysis</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                to="/workspace"
+                to="/docs"
                 className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
               >
-                Lihat Workspace
+                Read Docs
               </Link>
             </div>
           </Reveal>

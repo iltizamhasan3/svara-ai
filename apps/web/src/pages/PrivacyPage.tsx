@@ -10,7 +10,7 @@ export function PrivacyPage() {
 
   function handleResetBrowserData() {
     resetPreferences();
-    setClearedMsg("Preferensi penyimpanan browser lokal telah direset.");
+    setClearedMsg("Browser storage preferences have been reset.");
   }
 
   return (
@@ -18,14 +18,14 @@ export function PrivacyPage() {
       <div className="border-b border-[#E5E7EB] pb-5">
         <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#14633B]">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          <span>Arsitektur Local-First</span>
+          <span>Data Transparency</span>
         </div>
         <h1 className="mt-1 text-[26px] font-extrabold tracking-[-0.025em] text-[#111827] sm:text-[32px]">
-          Kebijakan Privasi, Data Lokal &amp; Cookie
+          Privacy Policy &amp; Cookie Notice
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-[#4B5563]">
-          SVARA AI dirancang untuk dijalankan sepenuhnya di komputer atau server lokal Anda tanpa
-          mengirim data ulasan maupun analitik penggunaan ke pihak ketiga.
+          Penjelasan transparan mengenai cara SVARA AI memproses file ulasan yang diunggah,
+          menyimpan riwayat sesi, dan menggunakan penyimpanan browser.
         </p>
       </div>
 
@@ -40,38 +40,29 @@ export function PrivacyPage() {
       ) : null}
 
       <Card className="space-y-3">
-        <h2 className="text-[18px] font-bold text-[#111827]">1. Pemrosesan &amp; Penyimpanan Data</h2>
+        <h2 className="text-[18px] font-bold text-[#111827]">1. Uploaded Datasets &amp; Sessions</h2>
         <p className="text-[14px] leading-relaxed text-[#4B5563]">
-          Setiap file CSV atau XLSX yang Anda unggah diproses oleh kontainer Go (`svara-app`) dan
-          kontainer Python ONNX Runtime (`svara-ml`) melalui jaringan internal Docker. Tidak ada
-          panggilan API eksternal saat deteksi aspek maupun klasifikasi sentimen berlangsung.
-        </p>
-        <p className="text-[14px] leading-relaxed text-[#4B5563]">
-          Hasil analisis disimpan secara persisten di berkas SQLite lokal{" "}
-          <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px] text-[#111827]">
-            data/storage/svara.db
-          </code>
-          . Anda memiliki kendali penuh untuk menghapus sesi kapan saja lewat tombol Hapus di
-          Workspace atau Riwayat.
+          Berkas CSV atau XLSX yang Anda unggah diproses oleh layanan API dan ML Engine SVARA AI
+          untuk segmentasi klausa, ekstraksi aspek, dan penilaian sentimen. Seluruh riwayat sesi
+          dapat dihapus permanen kapan saja oleh pengguna melalui tombol Delete di Workspace.
         </p>
       </Card>
 
       <Card className="space-y-4">
         <h2 className="text-[18px] font-bold text-[#111827]">
-          2. Cookie &amp; Penyimpanan Browser (`localStorage`)
+          2. Cookies &amp; Browser Storage (`localStorage`)
         </h2>
         <p className="text-[14px] leading-relaxed text-[#4B5563]">
-          SVARA AI tidak menggunakan cookie iklan, tidak memakai pelacak lintas situs, dan tidak
-          memuat skrip analitik pihak ketiga. Penyimpanan browser hanya digunakan untuk dua hal
-          berikut:
+          SVARA AI tidak menggunakan cookie iklan pihak ketiga maupun pelacak lintas situs.
+          Penyimpanan browser hanya digunakan untuk keperluan fungsional berikut:
         </p>
         <div className="overflow-x-auto rounded-[10px] border border-[#E5E7EB]">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
               <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
-                <th className="px-4 py-2.5">Kunci Penyimpanan</th>
-                <th className="px-4 py-2.5">Kategori</th>
-                <th className="px-4 py-2.5">Tujuan</th>
+                <th className="px-4 py-2.5">Storage Key</th>
+                <th className="px-4 py-2.5">Category</th>
+                <th className="px-4 py-2.5">Purpose</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E7EB]">
@@ -79,18 +70,18 @@ export function PrivacyPage() {
                 <td className="px-4 py-2.5 font-mono text-[12px] text-[#111827]">
                   svara_cookie_consent
                 </td>
-                <td className="px-4 py-2.5 font-semibold text-[#14633B]">Esensial</td>
+                <td className="px-4 py-2.5 font-semibold text-[#14633B]">Essential</td>
                 <td className="px-4 py-2.5 text-[#4B5563]">
-                  Mencatat pilihan persetujuan cookie lokal agar banner tidak muncul berulang kali.
+                  Menyimpan pilihan persetujuan cookie agar banner tidak tampil berulang.
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-mono text-[12px] text-[#111827]">
                   rememberUiFilters
                 </td>
-                <td className="px-4 py-2.5 text-[#5B6573]">Opsional</td>
+                <td className="px-4 py-2.5 text-[#5B6573]">Optional</td>
                 <td className="px-4 py-2.5 text-[#4B5563]">
-                  Menyimpan preferensi tampilan antarmuka secara lokal di browser Anda.
+                  Mengingat preferensi filter dan tampilan Workspace di browser Anda.
                 </td>
               </tr>
             </tbody>
@@ -99,23 +90,23 @@ export function PrivacyPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
           <div className="text-[13px] text-[#4B5563]">
-            Status saat ini:{" "}
+            Current preference:{" "}
             <strong className="text-[#111827]">
               {consent
                 ? consent.rememberUiFilters
-                  ? "Esensial + Preferensi UI aktif"
-                  : "Hanya Penyimpanan Esensial"
-                : "Belum dipilih"}
+                  ? "Essential + UI Preferences"
+                  : "Essential Only"
+                : "Not set"}
             </strong>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <PrimaryButton type="button" onClick={openPreferences}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              <span>Ubah Preferensi Cookie</span>
+              <span>Cookie Settings</span>
             </PrimaryButton>
             <SecondaryButton type="button" onClick={handleResetBrowserData}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>Reset Preferensi Browser</span>
+              <span>Reset Browser Storage</span>
             </SecondaryButton>
           </div>
         </div>

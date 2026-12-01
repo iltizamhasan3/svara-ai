@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
-import { ArrowRight, CheckCircle2, Download, FileSpreadsheet, FolderOpen, UploadCloud } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FolderOpen,
+  Play,
+  UploadCloud,
+} from "lucide-react";
 import {
   Card,
   ErrorBanner,
@@ -29,6 +38,7 @@ export function NewAnalysisPage() {
 
   const [presets, setPresets] = useState<DemoPreset[]>([]);
   const [testDatasets, setTestDatasets] = useState<TestDatasetInfo[]>([]);
+  const [sampleTab, setSampleTab] = useState("unseen");
   const [name, setName] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [textCol, setTextCol] = useState("");
@@ -60,7 +70,7 @@ export function NewAnalysisPage() {
       setTextCol(created.text_column);
       setDateCol(created.date_column);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengunggah file");
+      setError(err instanceof Error ? err.message : "Failed to upload file.");
     } finally {
       setUploading(false);
     }
@@ -76,7 +86,7 @@ export function NewAnalysisPage() {
       setTextCol(created.text_column);
       setDateCol(created.date_column);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat preset demo");
+      setError(err instanceof Error ? err.message : "Failed to load demo preset.");
     } finally {
       setUploading(false);
     }
@@ -92,11 +102,11 @@ export function NewAnalysisPage() {
   async function handleStartDiscovery() {
     if (!session) return;
     if (!name.trim()) {
-      setError("Nama analisis wajib diisi.");
+      setError("Analysis name is required.");
       return;
     }
     if (!textCol) {
-      setError("Kolom teks feedback wajib dipilih.");
+      setError("Please select the feedback text column.");
       return;
     }
     setError("");
@@ -110,7 +120,7 @@ export function NewAnalysisPage() {
       await startDiscoverAspects(session.id);
       navigate(`/analyses/${session.id}/processing`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memulai deteksi aspek");
+      setError(err instanceof Error ? err.message : "Failed to start aspect discovery.");
       setStarting(false);
     }
   }
@@ -118,59 +128,65 @@ export function NewAnalysisPage() {
   return (
     <PageTransition className="space-y-6">
       <div>
-        <h1 className="text-[20px] font-bold text-[#111827] sm:text-[24px]">Analisis Baru</h1>
+        <h1 className="text-[22px] font-extrabold tracking-tight text-[#111827] sm:text-[26px]">
+          New Analysis
+        </h1>
         <p className="mt-0.5 text-[14px] text-[#5B6573]">
-          Unggah dataset CSV/XLSX dari domain apa pun, periksa pratinjau, lalu deteksi aspek
-          sebelum analisis sentimen IndoBERT.
+          Upload dataset CSV/XLSX dari domain apa pun, cek preview kolom, lalu jalankan Aspect
+          Discovery sebelum IndoBERT sentiment scoring.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-[13px] font-bold">
+      <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-semibold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4EA] px-3 py-1 text-[#14633B]">
-          {session ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null} 1 Unggah
+          {session ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null} 1 Upload
         </span>
-        <span className="text-[#CBD2DC]">→</span>
+        <span className="text-[#CBD2DC]" aria-hidden="true">
+          →
+        </span>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${
             session ? "bg-[#E4ECFD] text-[#2347B8]" : "bg-[#EEF0F3] text-[#5B6573]"
           }`}
         >
-          2 Pratinjau &amp; Kolom
+          2 Preview &amp; Columns
         </span>
-        <span className="text-[#CBD2DC]">→</span>
-        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">
-          3 Review Aspek
+        <span className="text-[#CBD2DC]" aria-hidden="true">
+          →
         </span>
-        <span className="text-[#CBD2DC]">→</span>
-        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">4 Hasil</span>
+        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">3 Aspect Review</span>
+        <span className="text-[#CBD2DC]" aria-hidden="true">
+          →
+        </span>
+        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">4 Dashboard</span>
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
 
-      <Card className="space-y-5">
-        <div>
-          <label
-            htmlFor="analysis-name"
-            className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
-          >
-            Nama analisis (wajib)
-          </label>
-          <TextInput
-            id="analysis-name"
-            name="analysis-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Evaluasi Layanan Taman Kota…"
-            className="w-full max-w-lg"
-          />
-        </div>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <Card className="space-y-5 lg:col-span-8">
+          <div>
+            <label
+              htmlFor="analysis-name"
+              className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+            >
+              Analysis Name
+            </label>
+            <TextInput
+              id="analysis-name"
+              name="analysis-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Evaluasi Layanan Puskesmas Q3…"
+              className="w-full"
+            />
+          </div>
 
-        {!session ? (
-          <>
+          {!session ? (
             <motion.div
               role="button"
               tabIndex={0}
-              aria-label="Unggah file CSV atau XLSX dengan klik atau tekan Enter"
+              aria-label="Upload CSV or XLSX file by clicking or pressing Enter"
               animate={{ scale: dragging ? 1.01 : 1 }}
               transition={APPLE_SPRING}
               onDragOver={(e) => {
@@ -186,20 +202,20 @@ export function NewAnalysisPage() {
                   fileInputRef.current?.click();
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
+              className={`flex min-h-[290px] cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
                 dragging
                   ? "border-[#2F5BEA] bg-[#EEF3FE]"
-                  : "border-[#CBD2DC] bg-[#F7F8FA] hover:border-[#2F5BEA]"
+                  : "border-[#D1D5DB] bg-[#F9FAFB] hover:border-[#2F5BEA]"
               }`}
             >
-              <UploadCloud className="h-10 w-10 text-[#2F5BEA]" aria-hidden="true" />
-              <div className="mt-3 text-[15px] font-bold text-[#111827]">
+              <UploadCloud className="h-11 w-11 text-[#2F5BEA]" aria-hidden="true" />
+              <div className="mt-3 text-[16px] font-bold text-[#111827]">
                 {uploading
-                  ? "Membaca & memvalidasi file…"
-                  : "Seret file CSV atau XLSX ke sini, atau klik untuk memilih"}
+                  ? "Reading & validating spreadsheet…"
+                  : "Drag & drop CSV or XLSX here, or click to browse"}
               </div>
-              <p className="mt-1 text-[13px] text-[#5B6573]">
-                Mendukung CSV (delimiter koma, titik koma, atau tab) dan Microsoft Excel (.xlsx)
+              <p className="mt-1.5 max-w-md text-[13px] text-[#5B6573]">
+                Otomatis mendukung CSV (koma, titik koma, tab) dan Excel (.xlsx) hingga 25 MB.
               </p>
               <input
                 ref={fileInputRef}
@@ -212,204 +228,227 @@ export function NewAnalysisPage() {
                 }}
               />
             </motion.div>
-
-            {testDatasets.length > 0 ? (
-              <div className="rounded-[14px] border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+          ) : (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#C9D7FA] bg-[#EEF3FE]/60 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" aria-hidden="true" />
                   <div>
-                    <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
-                      <FolderOpen className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
-                      <span>Dataset Uji Unseen Siap Drag &amp; Drop ({testDatasets.length} Domain)</span>
+                    <div className="text-[14px] font-bold text-[#111827]">{session.filename}</div>
+                    <div className="text-[12px] text-[#5B6573] tabular-nums">
+                      {formatNumber(session.valid_rows)} valid rows · {session.headers.length}{" "}
+                      columns
+                      {session.skipped_rows > 0
+                        ? ` · ${session.skipped_rows} empty rows skipped`
+                        : ""}
                     </div>
-                    <p className="mt-0.5 text-[12px] text-[#5B6573]">
-                      Dataset ini tidak pernah dipakai untuk training maupun kalibrasi. Unduh lalu
-                      geser ke kotak upload di atas, atau tarik langsung dari folder{" "}
-                      <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111827]">
-                        data/test_upload/
-                      </code>
-                      .
-                    </p>
                   </div>
                 </div>
-                <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {testDatasets.map((ds) => (
-                    <div
-                      key={ds.filename}
-                      className="flex flex-col justify-between rounded-[12px] border border-[#E5E7EB] bg-white p-3.5"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-[#2F5BEA]">{ds.domain}</span>
-                          <span className="rounded-full bg-[#F4F5F8] px-2 py-0.5 font-mono text-[11px] text-[#5B6573] tabular-nums">
-                            {formatNumber(ds.row_count)} baris ·{" "}
-                            {ds.delimiter === ";" ? "semicolon" : "koma"}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[14px] font-bold text-[#111827]">{ds.label}</div>
-                        <p className="mt-0.5 text-[12px] text-[#5B6573]">{ds.description}</p>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F3F4F6] pt-2.5">
-                        <span className="truncate font-mono text-[11px] text-[#636D7C]">
-                          {ds.filename}
-                        </span>
-                        <a
-                          href={getTestDatasetDownloadUrl(ds.filename)}
-                          download={ds.filename}
-                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[8px] border border-[#D1D5DB] bg-white px-2.5 text-[12px] font-semibold text-[#111827] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Unduh CSV</span>
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <SecondaryButton
+                  onClick={() => {
+                    setSession(null);
+                    setTextCol("");
+                    setDateCol("");
+                  }}
+                >
+                  Change File
+                </SecondaryButton>
               </div>
-            ) : null}
 
-            {presets.length > 0 ? (
-              <div className="pt-2">
-                <div className="mb-2.5 flex items-center gap-2 text-[13px] font-bold text-[#5B6573]">
-                  <FileSpreadsheet className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
-                  <span>Atau coba cepat dengan Demo Preset Lintas Domain:</span>
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {presets.map((p) => (
-                    <button
-                      key={p.filename}
-                      type="button"
-                      disabled={uploading}
-                      onClick={() => void handlePreset(p)}
-                      className="min-h-[44px] rounded-[10px] border border-[#E3E7ED] bg-white p-3.5 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] disabled:opacity-50"
-                    >
-                      <div className="text-[12px] font-bold text-[#2F5BEA]">{p.domain}</div>
-                      <div className="mt-0.5 text-[14px] font-bold text-[#1B2430]">{p.label}</div>
-                      <div className="mt-1 text-[12px] text-[#5B6573] tabular-nums">
-                        {formatNumber(p.row_count)} baris
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </>
-        ) : (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#C9D7FA] bg-[#EEF3FE]/60 px-4 py-3">
-              <div className="flex items-center gap-3">
-                <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" aria-hidden="true" />
-                <div>
-                  <div className="text-[14px] font-bold text-[#1B2430]">{session.filename}</div>
-                  <div className="text-[12px] text-[#5B6573] tabular-nums">
-                    {formatNumber(session.valid_rows)} baris valid · {session.headers.length} kolom
-                    {session.skipped_rows > 0
-                      ? ` · ${session.skipped_rows} baris kosong dilewati`
-                      : ""}
-                  </div>
-                </div>
-              </div>
-              <SecondaryButton
-                onClick={() => {
-                  setSession(null);
-                  setTextCol("");
-                  setDateCol("");
-                }}
-              >
-                Ganti file
-              </SecondaryButton>
-            </div>
-
-            <div>
-              <h2 className="mb-2 text-[16px] font-bold text-[#1B2430]">Pratinjau data</h2>
-              <div className="overflow-x-auto rounded-[10px] border border-[#E3E7ED]">
-                <table className="w-full border-collapse text-left text-[13px]">
-                  <thead className="bg-[#F7F8FA] text-[12px] font-bold text-[#5B6573]">
-                    <tr>
-                      {session.headers.map((h) => (
-                        <th key={h} className="border-b border-[#E3E7ED] px-3 py-2.5">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E3E7ED]">
-                    {session.preview.slice(0, 6).map((row, idx) => (
-                      <tr key={idx}>
+              <div>
+                <h2 className="mb-2 text-[15px] font-bold text-[#111827]">Data Preview</h2>
+                <div className="overflow-x-auto rounded-[10px] border border-[#E5E7EB]">
+                  <table className="w-full border-collapse text-left text-[13px]">
+                    <thead className="bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
+                      <tr>
                         {session.headers.map((h) => (
-                          <td
-                            key={h}
-                            className="max-w-[320px] truncate px-3 py-2 text-[#4B5563]"
-                            title={row[h]}
-                          >
-                            {row[h] || "-"}
-                          </td>
+                          <th key={h} className="border-b border-[#E5E7EB] px-3 py-2.5">
+                            {h}
+                          </th>
                         ))}
                       </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5E7EB]">
+                      {session.preview.slice(0, 6).map((row, idx) => (
+                        <tr key={idx}>
+                          {session.headers.map((h) => (
+                            <td
+                              key={h}
+                              className="max-w-[300px] truncate px-3 py-2 text-[#4B5563]"
+                              title={row[h]}
+                            >
+                              {row[h] || "-"}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="text-column"
+                    className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                  >
+                    Feedback Text Column (Required)
+                  </label>
+                  <SelectInput
+                    id="text-column"
+                    name="text-column"
+                    value={textCol}
+                    onChange={(e) => setTextCol(e.target.value)}
+                    className="w-full"
+                  >
+                    {session.headers.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
                     ))}
-                  </tbody>
-                </table>
+                  </SelectInput>
+                </div>
+                <div>
+                  <label
+                    htmlFor="date-column"
+                    className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                  >
+                    Date Column (Optional)
+                  </label>
+                  <SelectInput
+                    id="date-column"
+                    name="date-column"
+                    value={dateCol}
+                    onChange={(e) => setDateCol(e.target.value)}
+                    className="w-full"
+                  >
+                    <option value="">No date column</option>
+                    {session.headers.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </SelectInput>
+                  <p className="mt-1 text-[12px] text-[#636D7C]">
+                    Tanpa kolom tanggal, grafik tren tidak ditampilkan.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="text-column"
-                  className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
-                >
-                  Kolom teks feedback (wajib)
-                </label>
-                <SelectInput
-                  id="text-column"
-                  name="text-column"
-                  value={textCol}
-                  onChange={(e) => setTextCol(e.target.value)}
-                  className="w-full"
-                >
-                  {session.headers.map((h) => (
-                    <option key={h} value={h}>
-                      {h}
-                    </option>
-                  ))}
-                </SelectInput>
-              </div>
-              <div>
-                <label
-                  htmlFor="date-column"
-                  className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
-                >
-                  Kolom tanggal (opsional)
-                </label>
-                <SelectInput
-                  id="date-column"
-                  name="date-column"
-                  value={dateCol}
-                  onChange={(e) => setDateCol(e.target.value)}
-                  className="w-full"
-                >
-                  <option value="">Tidak ada kolom tanggal</option>
-                  {session.headers.map((h) => (
-                    <option key={h} value={h}>
-                      {h}
-                    </option>
-                  ))}
-                </SelectInput>
-                <p className="mt-1 text-[12px] text-[#636D7C]">
-                  Tanpa kolom tanggal, grafik tren tidak ditampilkan.
-                </p>
+              <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-4">
+                <SecondaryButton onClick={() => navigate("/workspace")}>Cancel</SecondaryButton>
+                <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
+                  <span>{starting ? "Starting…" : "Detect Aspects"}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </PrimaryButton>
               </div>
             </div>
+          )}
+        </Card>
 
-            <div className="flex items-center justify-end gap-3 border-t border-[#E3E7ED] pt-4">
-              <SecondaryButton onClick={() => navigate("/workspace")}>Batal</SecondaryButton>
-              <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
-                <span>{starting ? "Memulai…" : "Deteksi Aspek"}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </PrimaryButton>
+        <aside className="lg:col-span-4">
+          <Card className="p-4">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
+              <FolderOpen className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
+              <span>Sample Datasets</span>
             </div>
-          </div>
-        )}
-      </Card>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#5B6573]">
+              Unduh CSV unseen untuk drag &amp; drop, atau jalankan preset instan.
+            </p>
+
+            <Tabs.Root value={sampleTab} onValueChange={setSampleTab} className="mt-3">
+              <Tabs.List
+                aria-label="Sample dataset types"
+                className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F5F8] p-1"
+              >
+                <Tabs.Trigger
+                  value="unseen"
+                  className={`min-h-[36px] rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
+                    sampleTab === "unseen"
+                      ? "bg-white text-[#111827] shadow-sm"
+                      : "text-[#5B6573] hover:text-[#111827]"
+                  }`}
+                >
+                  Unseen CSV ({testDatasets.length})
+                </Tabs.Trigger>
+                <Tabs.Trigger
+                  value="presets"
+                  className={`min-h-[36px] rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
+                    sampleTab === "presets"
+                      ? "bg-white text-[#111827] shadow-sm"
+                      : "text-[#5B6573] hover:text-[#111827]"
+                  }`}
+                >
+                  Quick Demo ({presets.length})
+                </Tabs.Trigger>
+              </Tabs.List>
+
+              <Tabs.Content
+                value="unseen"
+                className="mt-3 max-h-[360px] space-y-2.5 overflow-y-auto pr-1 focus:outline-none"
+              >
+                {testDatasets.map((ds) => (
+                  <div
+                    key={ds.filename}
+                    className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-[#2F5BEA]">{ds.domain}</span>
+                      <span className="font-mono text-[11px] text-[#5B6573] tabular-nums">
+                        {formatNumber(ds.row_count)} rows · {ds.delimiter === ";" ? ";" : ","}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[13px] font-bold text-[#111827]">{ds.label}</div>
+                    <p className="mt-0.5 line-clamp-2 text-[12px] text-[#5B6573]">
+                      {ds.description}
+                    </p>
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="truncate font-mono text-[11px] text-[#636D7C]">
+                        {ds.filename}
+                      </span>
+                      <a
+                        href={getTestDatasetDownloadUrl(ds.filename)}
+                        download={ds.filename}
+                        className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] border border-[#D1D5DB] bg-white px-2.5 text-[12px] font-semibold text-[#111827] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>CSV</span>
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </Tabs.Content>
+
+              <Tabs.Content
+                value="presets"
+                className="mt-3 max-h-[360px] space-y-2.5 overflow-y-auto pr-1 focus:outline-none"
+              >
+                {presets.map((p) => (
+                  <button
+                    key={p.filename}
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => void handlePreset(p)}
+                    className="flex w-full items-center justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] disabled:opacity-50"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-[#2F5BEA]">{p.domain}</div>
+                      <div className="truncate text-[13px] font-bold text-[#111827]">{p.label}</div>
+                      <div className="mt-0.5 text-[11px] text-[#5B6573] tabular-nums">
+                        {formatNumber(p.row_count)} rows
+                      </div>
+                    </div>
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[#D1D5DB] bg-white text-[#2F5BEA]">
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </button>
+                ))}
+              </Tabs.Content>
+            </Tabs.Root>
+          </Card>
+        </aside>
+      </div>
     </PageTransition>
   );
 }

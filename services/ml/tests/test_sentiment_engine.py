@@ -61,6 +61,22 @@ def test_sentiment_engine_empty_input_and_metadata(
     assert info["mode"] in {"single", "ensemble"}
     assert info["blending"] in {"prob", "logit_temp"}
     assert len(info["class_bias"]) == 3
+    assert info["neutral_gate"]["neutral_min_prob"] > 0
+    assert info["neutral_gate"]["polarity_min_prob"] > 0
     assert len(info["members"]) >= 1
     for m in info["members"]:
         assert m["temperature"] > 0
+
+
+def test_neutral_gate_routes_borderline_complaints_away_from_neutral(
+    sentiment_engine: OnnxSentimentEngine,
+) -> None:
+    borderline = [
+        ("Stok obat darah tinggi rutin ibu saya sering kosong jadi harus tebus sendiri di apotek luar.", "negative"),
+        ("Dokter pengganti hari ini kurang komunikatif, baru masuk 2 menit sudah langsung kasih resep.", "negative"),
+        ("Kursi tunggu kurang banyak, beberapa ibu hamil dan lansia terpaksa berdiri di koridor.", "negative"),
+        ("Perawat di poli umum cekatan banget, tensi dan anamnesa dilakukan dengan sopan.", "positive"),
+    ]
+    preds = sentiment_engine.predict([t for t, _ in borderline])
+    for (text, expected), pred in zip(borderline, preds, strict=True):
+        assert pred["sentiment"] == expected, f"Expected {expected} for {text!r}, got {pred}"

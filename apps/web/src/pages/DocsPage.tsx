@@ -138,11 +138,11 @@ export function DocsPage() {
     <PageTransition className="space-y-8">
       <div className="border-b border-[#E5E7EB] pb-6">
         <h1 className="text-[26px] font-extrabold tracking-[-0.025em] text-[#111827] sm:text-[34px]">
-          Dokumentasi SVARA AI
+          Documentation
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#4B5563]">
-          Panduan instalasi Docker lokal, format dataset, alur Human-in-the-Loop ABSA, hasil
-          evaluasi model lintas domain, dan referensi endpoint API.
+          Panduan arsitektur, deployment Docker &amp; hybrid cloud (Vercel + Hugging Face Spaces),
+          format dataset CSV/XLSX, evaluasi lintas domain, dan referensi API.
         </p>
       </div>
 
@@ -176,13 +176,20 @@ export function DocsPage() {
 
         <div className="space-y-10 lg:col-span-9">
           <section id="mulai-cepat" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">1. Mulai Cepat &amp; Docker</h2>
+            <h2 className="text-[22px] font-bold text-[#111827]">
+              1. Quick Start &amp; Deployment (Docker / Hybrid Cloud)
+            </h2>
             <p className="text-[14px] leading-relaxed text-[#4B5563]">
-              SVARA AI dipaketkan menjadi dua kontainer Docker (`svara-app` 35.5 MB dan `svara-ml`
-              800 MB tanpa PyTorch) dengan volume model ONNX v3 dan database SQLite lokal.
+              SVARA AI terdiri dari 2 kontainer (`svara-app` 35.5 MB dan `svara-ml` 800 MB tanpa
+              PyTorch). Selain dijalankan via Docker Compose, frontend (`apps/web`) dapat di-deploy
+              terpisah ke <strong>Vercel</strong> dengan mengatur environment variable{" "}
+              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
+                VITE_API_BASE_URL
+              </code>{" "}
+              mengarah ke backend Docker (misalnya di Hugging Face Spaces atau VPS 4 GB RAM).
             </p>
             <CodeBlock
-              code={`# 1. Jalankan 2 kontainer secara lokal\nmake up\n\n# 2. Jalankan seluruh unit test (Python, Go -race, Bun)\nmake test\n\n# 3. Jalankan uji end-to-end 3 domain terhadap localhost:8080\nmake test-e2e`}
+              code={`# 1. Jalankan 2 kontainer (API + Web + ONNX ML)\nmake up\n\n# 2. Jalankan seluruh unit test (Python, Go -race, Bun)\nmake test\n\n# 3. Jalankan uji end-to-end 3 domain\nmake test-e2e`}
             />
           </section>
 

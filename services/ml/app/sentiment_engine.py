@@ -59,6 +59,9 @@ class OnnxSentimentEngine:
         self._blending: str = str(sent_meta.get("blending", "prob"))
         raw_bias = sent_meta.get("class_bias", [0.0, 0.0, 0.0])
         self._class_bias = np.array([float(x) for x in raw_bias], dtype=np.float64)
+        gate_cfg = sent_meta.get("neutral_gate") or {}
+        self._neutral_min_prob = float(gate_cfg.get("neutral_min_prob", 0.68))
+        self._polarity_min_prob = float(gate_cfg.get("polarity_min_prob", 0.28))
         self._members: list[_OnnxMember] = []
 
         raw_members = sent_meta.get("members") or [
@@ -124,6 +127,10 @@ class OnnxSentimentEngine:
             "mode": self._mode,
             "blending": self._blending,
             "class_bias": [round(float(x), 4) for x in self._class_bias.tolist()],
+            "neutral_gate": {
+                "neutral_min_prob": round(self._neutral_min_prob, 4),
+                "polarity_min_prob": round(self._polarity_min_prob, 4),
+            },
             "members": [
                 {
                     "name": m.name,
@@ -173,6 +180,11 @@ class OnnxSentimentEngine:
         results: list[dict[str, Any]] = []
         for row_probs in blended:
             best_idx = int(np.argmax(row_probs))
+            if best_idx == 1 and (
+                float(row_probs[1]) < self._neutral_min_prob
+                or max(float(row_probs[0]), float(row_probs[2])) >= self._polarity_min_prob
+            ):
+                best_idx = 0 if float(row_probs[0]) >= float(row_probs[2]) else 2
             sentiment = CANONICAL_LABELS[best_idx]
             results.append(
                 {

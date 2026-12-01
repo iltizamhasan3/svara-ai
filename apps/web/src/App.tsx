@@ -26,12 +26,6 @@ const DashboardPage = lazy(() =>
 const AspectExplorerPage = lazy(() =>
   import("./pages/AspectExplorerPage").then((m) => ({ default: m.AspectExplorerPage }))
 );
-const HistoryPage = lazy(() =>
-  import("./pages/HistoryPage").then((m) => ({ default: m.HistoryPage }))
-);
-const ExecutivePage = lazy(() =>
-  import("./pages/ExecutivePage").then((m) => ({ default: m.ExecutivePage }))
-);
 const DocsPage = lazy(() =>
   import("./pages/DocsPage").then((m) => ({ default: m.DocsPage }))
 );
@@ -57,8 +51,11 @@ export function App() {
                 <Route path="/analyses/:id/review-aspects" element={<AspectReviewPage />} />
                 <Route path="/analyses/:id" element={<DashboardPage />} />
                 <Route path="/analyses/:id/aspects" element={<AspectExplorerPage />} />
-                <Route path="/history" element={<HistoryPage />} />
-                <Route path="/executive" element={<ExecutivePage />} />
+                <Route path="/history" element={<Navigate to="/workspace" replace />} />
+                <Route
+                  path="/executive"
+                  element={<Navigate to="/workspace?tab=executive" replace />}
+                />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />

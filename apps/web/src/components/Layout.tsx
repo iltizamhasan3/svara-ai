@@ -1,37 +1,26 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, Plus, X } from "lucide-react";
 import { getHealth } from "../lib/api";
 import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
 import type { HealthResponse } from "../lib/types";
 import { useCookieConsent } from "./CookieConsent";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Beranda", match: (p: string) => p === "/" },
+  { to: "/", label: "Home", match: (p: string) => p === "/" },
   {
     to: "/workspace",
     label: "Workspace",
-    match: (p: string) => p.startsWith("/workspace"),
-  },
-  {
-    to: "/analyses/new",
-    label: "Analisis Baru",
-    match: (p: string) => p.startsWith("/analyses/new"),
-  },
-  {
-    to: "/history",
-    label: "Riwayat",
-    match: (p: string) => p.startsWith("/history"),
-  },
-  {
-    to: "/executive",
-    label: "Executive",
-    match: (p: string) => p.startsWith("/executive"),
+    match: (p: string) =>
+      p.startsWith("/workspace") ||
+      p.startsWith("/history") ||
+      p.startsWith("/executive") ||
+      (p.startsWith("/analyses/") && !p.startsWith("/analyses/new")),
   },
   {
     to: "/docs",
-    label: "Dokumentasi",
+    label: "Docs",
     match: (p: string) => p.startsWith("/docs"),
   },
 ];
@@ -69,12 +58,12 @@ export function Layout({ children }: { children: ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-[10px] focus:bg-[#2F5BEA] focus:px-4 focus:py-2 focus:text-[14px] focus:font-semibold focus:text-white"
       >
-        Langsung ke konten utama
+        Skip to main content
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[#E5E7EB]/85 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-[64px] max-w-[1160px] items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-7">
+          <div className="flex items-center gap-8">
             <Link
               to="/"
               translate="no"
@@ -89,7 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <span>SVARA&nbsp;AI</span>
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
               {NAV_ITEMS.map((item) => {
                 const isActive = item.match(location.pathname);
                 return (
@@ -97,7 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     key={item.to}
                     to={item.to}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative rounded-[9px] px-3 py-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
+                    className={`relative rounded-[9px] px-3.5 py-2 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
                       isActive
                         ? "font-semibold text-[#111827]"
                         : "font-medium text-[#4B5563] hover:text-[#111827]"
@@ -118,15 +107,15 @@ export function Layout({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div
               role="status"
               aria-live="polite"
-              className="hidden items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-[12px] font-medium text-[#4B5563] md:flex"
+              className="hidden items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1.5 text-[12px] font-medium text-[#4B5563] lg:flex"
               title={
                 mlReady
-                  ? `ML Engine aktif (${health?.ml_detail?.sentiment_mode ?? "ONNX"})`
-                  : "ML Engine lokal belum terhubung"
+                  ? `ML Engine active (${health?.ml_detail?.sentiment_mode ?? "ONNX"})`
+                  : "ML Engine is currently offline"
               }
             >
               <span
@@ -135,22 +124,30 @@ export function Layout({ children }: { children: ReactNode }) {
                   mlReady ? "bg-[#1F7A4D]" : "bg-[#B3361F]"
                 }`}
               />
-              <span>{mlReady ? "ONNX Engine Siap" : "Engine Offline"}</span>
+              <span>{mlReady ? "Engine Ready" : "Engine Offline"}</span>
             </div>
+
+            <Link
+              to="/analyses/new"
+              className="hidden h-[40px] items-center gap-1.5 rounded-[10px] bg-[#2F5BEA] px-3.5 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:inline-flex"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>New Analysis</span>
+            </Link>
 
             <button
               type="button"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#D1D5DB] bg-white px-3 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] lg:hidden"
+              className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-[#D1D5DB] bg-white px-3 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <Menu className="h-4 w-4" aria-hidden="true" />
               )}
-              <span>{mobileMenuOpen ? "Tutup" : "Menu"}</span>
+              <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
             </button>
           </div>
         </div>
@@ -159,12 +156,12 @@ export function Layout({ children }: { children: ReactNode }) {
           {mobileMenuOpen ? (
             <motion.nav
               id="mobile-nav"
-              aria-label="Navigasi mobile"
+              aria-label="Mobile navigation"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: APPLE_EASE }}
-              className="border-t border-[#E5E7EB] bg-white px-4 py-3 lg:hidden"
+              className="border-t border-[#E5E7EB] bg-white px-4 py-3 md:hidden"
             >
               <div className="space-y-1">
                 {NAV_ITEMS.map((item) => {
@@ -184,6 +181,13 @@ export function Layout({ children }: { children: ReactNode }) {
                     </Link>
                   );
                 })}
+                <Link
+                  to="/analyses/new"
+                  className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>New Analysis</span>
+                </Link>
               </div>
               <div
                 role="status"
@@ -196,7 +200,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     mlReady ? "bg-[#1F7A4D]" : "bg-[#B3361F]"
                   }`}
                 />
-                <span>{mlReady ? "ONNX Engine Siap · IndoBERT Ensemble" : "Engine Offline"}</span>
+                <span>{mlReady ? "Engine Ready · IndoBERT Ensemble" : "Engine Offline"}</span>
               </div>
             </motion.nav>
           ) : null}
@@ -220,39 +224,40 @@ export function Layout({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-2 text-[15px] font-bold text-[#111827]">
               <span translate="no">SVARA AI</span>
               <span className="text-[12px] font-normal text-[#636D7C]">
-                Local-First Indonesian ABSA
+                Indonesian Aspect-Based Sentiment Analysis
               </span>
             </div>
             <p className="text-[13px] text-[#5B6573]">
-              Pemrosesan data berlangsung lokal di mesin Anda menggunakan ONNX Runtime CPU dan SQLite.
+              Domain-agnostic aspect discovery, Human-in-the-Loop review, and calibrated IndoBERT
+              sentiment analytics.
             </p>
           </div>
 
           <nav
-            aria-label="Tautan footer"
+            aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-[#4B5563]"
           >
             <Link to="/workspace" className="py-1 hover:text-[#111827]">
               Workspace
             </Link>
             <Link to="/analyses/new" className="py-1 hover:text-[#111827]">
-              Analisis Baru
+              New Analysis
             </Link>
             <Link to="/docs" className="py-1 hover:text-[#111827]">
-              Dokumentasi
+              Docs
             </Link>
             <Link to="/privacy" className="py-1 hover:text-[#111827]">
-              Privasi &amp; Data
+              Privacy
             </Link>
             <Link to="/terms" className="py-1 hover:text-[#111827]">
-              Ketentuan
+              Terms
             </Link>
             <button
               type="button"
               onClick={openPreferences}
               className="py-1 font-medium text-[#2F5BEA] hover:text-[#2347B8] hover:underline"
             >
-              Preferensi Cookie
+              Cookie Settings
             </button>
           </nav>
         </div>

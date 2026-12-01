@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { Cookie, SlidersHorizontal } from "lucide-react";
 import { APPLE_SOFT_SPRING } from "../lib/motion";
 import { Modal, PrimaryButton, SecondaryButton } from "./ui";
 
@@ -104,49 +104,53 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
       <AnimatePresence>
         {showBanner ? (
           <motion.aside
-            aria-label="Persetujuan penyimpanan lokal dan cookie"
+            aria-label="Cookie and storage preferences"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={APPLE_SOFT_SPRING}
-            className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-[780px] rounded-[16px] border border-[#E5E7EB] bg-white p-5 shadow-[0_12px_40px_rgba(17,24,39,0.12)]"
+            className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-[760px] rounded-[16px] border border-[#E5E7EB] bg-white p-5 shadow-[0_12px_40px_rgba(17,24,39,0.12)]"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
-                  <ShieldCheck className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
-                  <span>Privasi Lokal &amp; Penyimpanan Browser</span>
+                  <Cookie className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
+                  <span>Cookie &amp; Storage Notice</span>
                 </div>
                 <p className="text-[13px] leading-relaxed text-[#4B5563]">
-                  SVARA AI berjalan 100% lokal tanpa cookie pelacak pihak ketiga. Kami hanya
-                  memakai penyimpanan lokal browser untuk preferensi antarmuka. Baca rincian di{" "}
+                  SVARA AI menggunakan penyimpanan browser esensial untuk menjalankan aplikasi dan
+                  mengingat preferensi filter Anda. Lihat detail lengkap di{" "}
                   <Link
                     to="/privacy"
                     className="font-semibold text-[#2F5BEA] underline underline-offset-2 hover:text-[#2347B8]"
                   >
-                    Kebijakan Privasi &amp; Data
+                    Privacy Policy
                   </Link>
                   .
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <SecondaryButton type="button" onClick={openPreferences} className="h-[44px] px-3.5 text-[13px]">
+                <SecondaryButton
+                  type="button"
+                  onClick={openPreferences}
+                  className="h-[44px] px-3.5 text-[13px]"
+                >
                   <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Atur Preferensi</span>
+                  <span>Customize</span>
                 </SecondaryButton>
                 <SecondaryButton
                   type="button"
                   onClick={() => updateConsent(false)}
                   className="h-[44px] px-3.5 text-[13px]"
                 >
-                  Hanya Esensial
+                  Essential Only
                 </SecondaryButton>
                 <PrimaryButton
                   type="button"
                   onClick={() => updateConsent(true)}
                   className="h-[44px] px-4 text-[13px]"
                 >
-                  Terima Semua
+                  Accept All
                 </PrimaryButton>
               </div>
             </div>
@@ -156,26 +160,27 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
 
       <Modal
         open={modalOpen}
-        title="Preferensi Cookie & Penyimpanan Lokal"
+        title="Cookie & Storage Settings"
         onClose={() => setModalOpen(false)}
         maxWidthClass="max-w-[520px]"
       >
         <div className="space-y-4 text-[14px] text-[#4B5563]">
           <p>
-            Aplikasi ini tidak mengirim telemetri, tidak memasang cookie iklan, dan memproses
-            seluruh file CSV/XLSX secara lokal di SQLite mesin Anda.
+            Atur preferensi penyimpanan browser yang digunakan SVARA AI. Kami tidak menggunakan
+            cookie iklan pihak ketiga.
           </p>
 
           <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-[#111827]">Penyimpanan Esensial</div>
+                <div className="font-bold text-[#111827]">Essential Storage</div>
                 <p className="mt-0.5 text-[12px] text-[#5B6573]">
-                  Menyimpan pilihan persetujuan ini di browser (`svara_cookie_consent`). Selalu aktif.
+                  Menyimpan status persetujuan cookie (`svara_cookie_consent`) agar banner tidak
+                  muncul berulang.
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-[#E3F4EA] px-2.5 py-1 text-[12px] font-semibold text-[#14633B]">
-                Selalu Aktif
+                Always On
               </span>
             </div>
           </div>
@@ -183,14 +188,11 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
           <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <label
-                  htmlFor="toggle-ui-filters"
-                  className="block font-bold text-[#111827]"
-                >
-                  Memori Preferensi Antarmuka (Opsional)
+                <label htmlFor="toggle-ui-filters" className="block font-bold text-[#111827]">
+                  UI Preferences (Optional)
                 </label>
                 <p className="mt-0.5 text-[12px] text-[#5B6573]">
-                  Mengingat preferensi tampilan lokal Anda tanpa mengirim data keluar perangkat.
+                  Mengingat preferensi filter dan tampilan workspace Anda di browser.
                 </p>
               </div>
               <input
@@ -209,14 +211,14 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
               onClick={() => setModalOpen(false)}
               className="text-[13px] font-semibold text-[#2F5BEA] hover:underline"
             >
-              Lihat Kebijakan Privasi &amp; Data
+              Read Privacy Policy
             </Link>
             <div className="flex items-center gap-2">
               <SecondaryButton type="button" onClick={() => updateConsent(false)}>
-                Hanya Esensial
+                Essential Only
               </SecondaryButton>
               <PrimaryButton type="button" onClick={() => updateConsent(draftRememberFilters)}>
-                Simpan Preferensi
+                Save Preferences
               </PrimaryButton>
             </div>
           </div>

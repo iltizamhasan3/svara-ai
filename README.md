@@ -18,6 +18,7 @@
 [Quick Start](#quick-start-local-setup) •
 [Project Structure](#project-structure) •
 [Appendix & Docs](#appendix--documentation) •
+[Team](#team-group-13) •
 [License](#license)
 
 </div>
@@ -128,6 +129,17 @@ For detailed technical reports, evaluation tables, architecture diagrams, and de
 
 ---
 
+## Team (Group 13)
+
+| Name | Student ID (NIM) |
+|---|---|
+| **Iltizam Muhammad Hasan** | `187241074` |
+| **Adela Ulin Nadhroh** | `187241021` |
+| **Gede Moreno Maximilliano** | `187241024` |
+| **Parikesit Putra Pratomo** | `187241053` |
+
+---
+
 ## License
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 Azzam.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Group 13 (SVARA AI).

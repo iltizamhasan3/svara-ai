@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
+import { Card, EmptyState, KpiCard, LoadingSpinner, PrimaryButton } from "../components/ui";
+import { getExecutiveSummary } from "../lib/api";
+import { formatNumber } from "../lib/format";
+import type { ExecutiveSummary } from "../lib/types";
+
+export function ExecutivePage() {
+  const navigate = useNavigate();
+  const [data, setData] = useState<ExecutiveSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getExecutiveSummary()
+      .then(setData)
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingSpinner label="Memuat Dashboard Executive..." />;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-[24px] font-bold text-[#1B2430]">Dashboard Executive</h1>
+        <p className="mt-0.5 text-[14px] text-[#5B6573]">
+          Ringkasan agregat lintas seluruh sesi analisis lokal ({data?.total_sessions ?? 0} sesi).
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Sesi selesai"
+          value={`${data?.completed_sessions ?? 0} / ${data?.total_sessions ?? 0}`}
+        />
+        <KpiCard
+          label="Total feedback"
+          value={formatNumber(data?.total_feedback ?? 0)}
+        />
+        <KpiCard
+          label="Rata-rata negatif"
+          value={`${data?.avg_negative_pct ?? 0}%`}
+          tone="negative"
+        />
+        <KpiCard
+          label="Aspek paling dikeluhkan"
+          value={data?.top_complained_aspect || "-"}
+        />
+      </div>
+
+      <Card>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[18px] font-bold text-[#1B2430]">Sentimen per sesi</h2>
+            <p className="text-[12px] text-[#8A94A3]">
+              Perbandingan distribusi sentimen antar domain dan dataset yang telah dianalisis.
+            </p>
+          </div>
+          <SentimentLegend />
+        </div>
+
+        {!data || data.sessions.length === 0 ? (
+          <EmptyState
+            title="Belum ada sesi analisis selesai"
+            description="Selesaikan minimal satu sesi analisis untuk melihat perbandingan lintas sesi di Dashboard Executive."
+            action={
+              <PrimaryButton onClick={() => navigate("/analyses/new")}>
+                + Mulai Analisis Baru
+              </PrimaryButton>
+            }
+          />
+        ) : (
+          <ExecutiveSessionChart
+            sessions={data.sessions}
+            onSelectSession={(sessionId) => navigate(`/analyses/${sessionId}`)}
+          />
+        )}
+      </Card>
+    </div>
+  );
+}

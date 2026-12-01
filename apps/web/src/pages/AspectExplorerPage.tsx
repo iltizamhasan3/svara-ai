@@ -1,0 +1,340 @@
+import { useDeferredValue, useEffect, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import {
+  Card,
+  EmptyState,
+  LoadingSpinner,
+  Modal,
+  SecondaryButton,
+  SentimentBadge,
+} from "../components/ui";
+import { getDashboard } from "../lib/api";
+import { formatDateShort, formatNumber } from "../lib/format";
+import type { DashboardResponse, UnitPrediction } from "../lib/types";
+
+export function AspectExplorerPage() {
+  const { id } = useParams<{ id: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [data, setData] = useState<DashboardResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedAspect, setSelectedAspect] = useState(searchParams.get("aspect") || "");
+  const [sentimentFilter, setSentimentFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [activeKeyword, setActiveKeyword] = useState("");
+  const [detailUnit, setDetailUnit] = useState<UnitPrediction | null>(null);
+
+  const deferredSearch = useDeferredValue(search);
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    getDashboard(id)
+      .then((res) => {
+        if (!active) return;
+        setData(res);
+        if (!selectedAspect && res.aspect_breakdown.length > 0) {
+          setSelectedAspect(res.aspect_breakdown[0].aspect_id);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading || !data || !id) return <LoadingSpinner label="Memuat eksplorasi aspek..." />;
+
+  const currentAspect =
+    data.aspect_breakdown.find((a) => a.aspect_id === selectedAspect) ??
+    data.aspect_breakdown[0];
+
+  const q = (activeKeyword || deferredSearch).trim().toLowerCase();
+  const filteredUnits = data.units.filter((u) => {
+    if (currentAspect && u.aspect_id !== currentAspect.aspect_id) return false;
+    if (sentimentFilter && u.sentiment !== sentimentFilter) return false;
+    if (q && !u.text.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  function handleSelectAspect(aspectId: string) {
+    setSelectedAspect(aspectId);
+    setActiveKeyword("");
+    setSearchParams({ aspect: aspectId });
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-[24px] font-bold text-[#1B2430]">{data.session.name}</h1>
+          <p className="mt-0.5 text-[13px] text-[#5B6573]">
+            {formatNumber(data.session.valid_rows)} feedback ·{" "}
+            {formatDateShort(data.session.created_at)}
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-[8px] border border-[#E3E7ED] bg-white p-1">
+          <Link
+            to={`/analyses/${id}`}
+            className="rounded-[6px] px-4 py-1.5 text-[14px] font-bold text-[#5B6573] hover:text-[#1B2430]"
+          >
+            Dashboard
+          </Link>
+          <span className="rounded-[6px] bg-[#EEF3FE] px-4 py-1.5 text-[14px] font-bold text-[#2F5BEA]">
+            Eksplorasi Aspek
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Sidebar Aspek */}
+        <aside className="lg:col-span-3">
+          <Card className="p-3">
+            <div className="mb-2 px-2 text-[12px] font-bold uppercase tracking-wide text-[#5B6573]">
+              Aspek ({data.aspect_breakdown.length})
+            </div>
+            <div className="space-y-1">
+              {data.aspect_breakdown.map((asp) => {
+                const isActive = currentAspect?.aspect_id === asp.aspect_id;
+                return (
+                  <button
+                    key={asp.aspect_id}
+                    type="button"
+                    onClick={() => handleSelectAspect(asp.aspect_id)}
+                    className={`flex w-full items-center justify-between rounded-[8px] px-3 py-2.5 text-left text-[14px] transition-colors ${
+                      isActive
+                        ? "bg-[#EEF3FE] font-bold text-[#2F5BEA]"
+                        : "text-[#4B5563] hover:bg-[#F7F8FA]"
+                    }`}
+                  >
+                    <span className="truncate pr-2">{asp.name}</span>
+                    <span className="shrink-0 text-[12px] text-[#5B6573]">{asp.total}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+        </aside>
+
+        {/* Main Explorer */}
+        <div className="space-y-5 lg:col-span-9">
+          {currentAspect ? (
+            <Card className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-[18px] font-bold text-[#1B2430]">{currentAspect.name}</h2>
+                  <p className="text-[13px] text-[#5B6573]">
+                    {currentAspect.total} klausa ·{" "}
+                    <span className="font-bold text-[#1F7A4D]">
+                      {currentAspect.positive_pct}% Positif
+                    </span>{" "}
+                    · {currentAspect.neutral_pct}% Netral ·{" "}
+                    <span className="font-bold text-[#B3361F]">
+                      {currentAspect.negative_pct}% Negatif
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+                {currentAspect.positive_pct > 0 ? (
+                  <div style={{ width: `${currentAspect.positive_pct}%` }} className="bg-[#1F7A4D]" />
+                ) : null}
+                {currentAspect.neutral_pct > 0 ? (
+                  <div style={{ width: `${currentAspect.neutral_pct}%` }} className="bg-[#8A94A3]" />
+                ) : null}
+                {currentAspect.negative_pct > 0 ? (
+                  <div style={{ width: `${currentAspect.negative_pct}%` }} className="bg-[#B3361F]" />
+                ) : null}
+              </div>
+
+              {currentAspect.keywords.length > 0 ? (
+                <div>
+                  <div className="mb-2 text-[12px] text-[#5B6573]">
+                    Kata kunci teratas · klik untuk memfilter tabel
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {currentAspect.keywords.map((kw) => {
+                      const active = activeKeyword === kw;
+                      return (
+                        <button
+                          key={kw}
+                          type="button"
+                          onClick={() => setActiveKeyword(active ? "" : kw)}
+                          className={`rounded-full border px-3 py-1 text-[13px] transition-colors ${
+                            active
+                              ? "border-[#2F5BEA] bg-[#2F5BEA] font-bold text-white"
+                              : "border-[#C9D7FA] bg-[#EEF3FE] text-[#2347B8] hover:border-[#2F5BEA]"
+                          }`}
+                        >
+                          {kw}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </Card>
+          ) : null}
+
+          <Card>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setActiveKeyword("");
+                    setSearch(e.target.value);
+                  }}
+                  placeholder="Cari kata kunci"
+                  className="h-[44px] w-[240px] rounded-[8px] border border-[#CBD2DC] pl-9 pr-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+                />
+              </div>
+
+              <select
+                value={sentimentFilter}
+                onChange={(e) => setSentimentFilter(e.target.value)}
+                className="h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+              >
+                <option value="">Semua sentimen</option>
+                <option value="positive">Positif</option>
+                <option value="neutral">Netral</option>
+                <option value="negative">Negatif</option>
+              </select>
+            </div>
+
+            {filteredUnits.length === 0 ? (
+              <EmptyState
+                title="Tidak ada feedback yang cocok"
+                description="Coba hapus filter kata kunci atau pilih sentimen lain."
+                action={
+                  <SecondaryButton
+                    onClick={() => {
+                      setSearch("");
+                      setActiveKeyword("");
+                      setSentimentFilter("");
+                    }}
+                  >
+                    Reset Filter
+                  </SecondaryButton>
+                }
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#E3E7ED] text-[12px] font-bold uppercase text-[#5B6573]">
+                      <th className="py-3 pr-3">Baris</th>
+                      <th className="px-3 py-3">Feedback Asli</th>
+                      <th className="px-3 py-3">Sentimen</th>
+                      <th className="px-3 py-3">Keyakinan</th>
+                      <th className="py-3 pl-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3E7ED] text-[14px]">
+                    {filteredUnits.map((u) => (
+                      <tr key={u.id} className="hover:bg-[#F7F8FA]">
+                        <td className="py-3 pr-3 text-[13px] text-[#8A94A3]">
+                          #{u.source_row_number}
+                        </td>
+                        <td className="max-w-[440px] px-3 py-3 text-[#1B2430]">{u.text}</td>
+                        <td className="px-3 py-3">
+                          <SentimentBadge sentiment={u.sentiment} />
+                        </td>
+                        <td className="px-3 py-3 text-[13px] text-[#5B6573]">
+                          {Math.round(u.confidence * 100)}%
+                        </td>
+                        <td className="py-3 pl-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setDetailUnit(u)}
+                            className="text-[13px] font-bold text-[#2F5BEA] hover:underline"
+                          >
+                            Detail
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      {/* Modal Detail Feedback */}
+      <Modal
+        open={detailUnit !== null}
+        title="Detail feedback"
+        onClose={() => setDetailUnit(null)}
+        maxWidthClass="max-w-[540px]"
+      >
+        {detailUnit ? (
+          <div className="space-y-4 text-[14px]">
+            <div className="rounded-[10px] border border-[#E3E7ED] bg-[#F7F8FA] p-4 text-[#1B2430]">
+              &ldquo;{detailUnit.text}&rdquo;
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-[13px]">
+              <div>
+                <span className="text-[#8A94A3]">Baris sumber:</span>{" "}
+                <strong>#{detailUnit.source_row_number}</strong>
+              </div>
+              <div>
+                <span className="text-[#8A94A3]">Aspek:</span>{" "}
+                <strong>{detailUnit.aspect_name}</strong> ({Math.round(detailUnit.aspect_similarity * 100)}%)
+              </div>
+              <div>
+                <span className="text-[#8A94A3]">Prediksi:</span>{" "}
+                <SentimentBadge sentiment={detailUnit.sentiment} />
+              </div>
+              {detailUnit.feedback_date ? (
+                <div>
+                  <span className="text-[#8A94A3]">Tanggal:</span>{" "}
+                  <strong>{detailUnit.feedback_date}</strong>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="space-y-2 border-t border-[#E3E7ED] pt-3">
+              <div className="text-[12px] font-bold uppercase text-[#5B6573]">
+                Distribusi Probabilitas Ensemble IndoBERT
+              </div>
+              {[
+                { label: "Positif", val: detailUnit.prob_positive, color: "bg-[#1F7A4D]" },
+                { label: "Netral", val: detailUnit.prob_neutral, color: "bg-[#8A94A3]" },
+                { label: "Negatif", val: detailUnit.prob_negative, color: "bg-[#B3361F]" },
+              ].map((bar) => (
+                <div key={bar.label} className="space-y-1">
+                  <div className="flex justify-between text-[13px]">
+                    <span className="text-[#4B5563]">{bar.label}</span>
+                    <span className="font-bold text-[#1B2430]">
+                      {(bar.val * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF0F3]">
+                    <div
+                      style={{ width: `${Math.round(bar.val * 100)}%` }}
+                      className={`h-full ${bar.color}`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-right">
+              <SecondaryButton onClick={() => setDetailUnit(null)}>Tutup</SecondaryButton>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}

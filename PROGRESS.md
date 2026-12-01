@@ -12,8 +12,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 | **Tahap 1** | [#2](https://github.com/iltizamhasan3/svara-ai/issues/2) | `Done` | Dataset uji lintas domain (IGAR, HoASA, PRDECT-ID, 4 Demo Presets) & export model ONNX |
 | **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Done` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU + Ensemble IndoBERT & IndoBERTweet |
 | **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Done` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
-| **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Next` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
-| **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Pending` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
+| **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Done` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
+| **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Next` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
 | **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Pending` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
 
 ---
@@ -80,5 +80,9 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - `internal/db`: skema SQLite persisten (`sessions`, `feedback_rows`, `analysis_units`, `aspects`, `unit_predictions`) dengan WAL mode dan cascade delete.
       - `internal/service` & `internal/handler`: REST API `/api/v1/*`, orkestrator job async + live progress **SSE** (`/events`), agregasi Dashboard & Top Negative Issues, Executive Summary lintas sesi, serta ekspor CSV (UTF-8 BOM) & XLSX (2 sheet).
     - Seluruh unit & integration test Go (`internal/parser`, `internal/db`, `internal/handler` termasuk alur penuh upload → SSE → review aspek → analisis → dashboard → executive → export CSV/XLSX → delete) lulus **100% dengan `-race -count=1`** pada dua eksekusi uncached, serta `go build ./cmd/server` berhasil bersih.
-- **Langkah Berikutnya (Tahap 4 — Issue #5):**
-  - Membangun Web Frontend modern (`apps/web`) dengan **Bun + React + TypeScript + Vite + Tailwind CSS + Recharts** mengikuti `docs/DESIGN.md` (Figma Hi-Fi Prototype) dan alur Human-in-the-Loop Aspect Review.
+  - **Tahap 4 (`#5`) Selesai & Tervalidasi:**
+    - Membangun Web Frontend (`apps/web/`, Bun + React 19 + TypeScript + Vite + Tailwind CSS + Recharts + Lucide) sesuai spesifikasi `docs/DESIGN.md` (`#2F5BEA`, `#F7F8FA`, `#1F7A4D`, `#B3361F`, `#5B6573`, font `Arimo`, TopBar `61px`, container `max-w-[1160px]`, tanpa Auth dan tanpa blok LLM).
+    - Mengimplementasikan 7 layar utama: `HomePage` (`03`), `HistoryPage` (`09`), `NewAnalysisPage` (`04` + Drag-and-Drop CSV/XLSX + 4 Quick Demo Presets lintas domain), `ProcessingPage` (`05` live SSE), `AspectReviewPage` (`05b` Human-in-the-Loop: centang/hapus, rename, edit kata kunci, merge aspek, tambah aspek manual), `DashboardPage` (`06` + ekspor CSV/XLSX), `AspectExplorerPage` (`07` + filter kata kunci & modal Detail Feedback), dan `ExecutivePage` (`10`).
+    - Validasi: `bun run typecheck` (`tsc --noEmit` 0 error), `bun test` lulus **8/8 (100%)** pada **2 eksekusi berurutan**, `bun run build` berhasil dalam 1.82s, dan `go test ./... -race -count=1` tetap lulus 100%.
+- **Langkah Berikutnya (Tahap 5 — Issue #6):**
+  - Menyusun `services/ml/Dockerfile` (ONNX Runtime CPU tanpa PyTorch), `services/api/Dockerfile` (multi-stage Bun build + Go embed), `docker-compose.yml`, dan `Makefile`, lalu menguji end-to-end lintas 3 domain nyata.

@@ -1,0 +1,404 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, GitMerge, Pencil, Plus } from "lucide-react";
+import {
+  Card,
+  LoadingSpinner,
+  Modal,
+  PrimaryButton,
+  SecondaryButton,
+} from "../components/ui";
+import {
+  getSessionDetail,
+  saveConfirmedAspects,
+  startAnalyzeSentiment,
+} from "../lib/api";
+import {
+  addManualAspect,
+  buildConfirmPayload,
+  initDraftAspects,
+  mergeDraftAspects,
+  parseKeywordInput,
+  toggleAspectIncluded,
+  updateAspectDraft,
+  type AspectDraft,
+} from "../lib/aspectReview";
+import type { Session } from "../lib/types";
+
+export function AspectReviewPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  const [session, setSession] = useState<Session | null>(null);
+  const [drafts, setDrafts] = useState<AspectDraft[]>([]);
+  const [mergeSelected, setMergeSelected] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  // Edit modal
+  const [editTarget, setEditTarget] = useState<AspectDraft | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editKeywords, setEditKeywords] = useState("");
+
+  // Add manual modal
+  const [addOpen, setAddOpen] = useState(false);
+  const [manualName, setManualName] = useState("");
+  const [manualKeywords, setManualKeywords] = useState("");
+
+  // Merge modal
+  const [mergeOpen, setMergeOpen] = useState(false);
+  const [mergeName, setMergeName] = useState("");
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    getSessionDetail(id)
+      .then((detail) => {
+        if (!active) return;
+        setSession(detail.session);
+        setDrafts(initDraftAspects(detail.aspects));
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Gagal memuat kandidat aspek");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) return <LoadingSpinner label="Memuat kandidat aspek..." />;
+
+  const includedCount = drafts.filter((d) => d.included).length;
+
+  function toggleMergeSelect(aspectId: string) {
+    setMergeSelected((prev) =>
+      prev.includes(aspectId) ? prev.filter((x) => x !== aspectId) : [...prev, aspectId]
+    );
+  }
+
+  function handleApplyEdit() {
+    if (!editTarget || !editName.trim()) return;
+    setDrafts((prev) =>
+      updateAspectDraft(prev, editTarget.id, {
+        name: editName,
+        keywords: parseKeywordInput(editKeywords),
+      })
+    );
+    setEditTarget(null);
+  }
+
+  function handleApplyMerge() {
+    if (mergeSelected.length < 2) return;
+    setDrafts((prev) => mergeDraftAspects(prev, mergeSelected, mergeName));
+    setMergeSelected([]);
+    setMergeName("");
+    setMergeOpen(false);
+  }
+
+  function handleApplyAddManual() {
+    if (!manualName.trim()) return;
+    setDrafts((prev) => addManualAspect(prev, manualName, manualKeywords));
+    setManualName("");
+    setManualKeywords("");
+    setAddOpen(false);
+  }
+
+  async function handleConfirmAndAnalyze() {
+    if (!id) return;
+    const payload = buildConfirmPayload(drafts);
+    if (payload.length === 0) {
+      setError("Pilih minimal satu aspek sebelum menjalankan analisis sentimen.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    try {
+      await saveConfirmedAspects(id, payload);
+      await startAnalyzeSentiment(id);
+      navigate(`/analyses/${id}/processing`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memulai analisis sentimen");
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="text-[12px] font-bold uppercase tracking-wide text-[#2F5BEA]">
+            Human-in-the-Loop Checkpoint
+          </div>
+          <h1 className="mt-0.5 text-[24px] font-bold text-[#1B2430]">
+            Review Aspek Terdeteksi — {session?.name}
+          </h1>
+          <p className="mt-0.5 text-[14px] text-[#5B6573]">
+            Pilih, ubah nama/kata kunci, gabungkan aspek serupa, atau tambahkan aspek baru sebelum
+            menjalankan analisis sentimen IndoBERT.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <SecondaryButton
+            disabled={mergeSelected.length < 2}
+            onClick={() => {
+              const names = drafts
+                .filter((d) => mergeSelected.includes(d.id))
+                .map((d) => d.name)
+                .slice(0, 2)
+                .join(" & ");
+              setMergeName(names);
+              setMergeOpen(true);
+            }}
+          >
+            <GitMerge className="h-4 w-4" />
+            <span>Gabungkan ({mergeSelected.length})</span>
+          </SecondaryButton>
+          <SecondaryButton onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>Tambah Aspek Manual</span>
+          </SecondaryButton>
+        </div>
+      </div>
+
+      {error ? (
+        <div className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]">
+          {error}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E3E7ED] bg-white px-4 py-3 text-[13px] text-[#4B5563]">
+        <span>
+          Terpilih untuk analisis: <strong className="text-[#1B2430]">{includedCount}</strong> dari{" "}
+          {drafts.length} aspek
+        </span>
+        <span className="text-[#8A94A3]">
+          Tip: klik tombol &quot;Pilih Gabung&quot; pada ≥2 kartu untuk melebur topik yang mirip.
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {drafts.map((aspect) => {
+          const isMergePicked = mergeSelected.includes(aspect.id);
+          return (
+            <Card
+              key={aspect.id}
+              className={`transition-colors ${
+                aspect.included
+                  ? isMergePicked
+                    ? "border-[#2F5BEA] ring-2 ring-[#EEF3FE]"
+                    : "border-[#E3E7ED]"
+                  : "border-[#E3E7ED] bg-[#F7F8FA]/70 opacity-65"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    aria-label={`Sertakan aspek ${aspect.name}`}
+                    onClick={() => setDrafts((prev) => toggleAspectIncluded(prev, aspect.id))}
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+                      aspect.included
+                        ? "border-[#2F5BEA] bg-[#2F5BEA] text-white"
+                        : "border-[#CBD2DC] bg-white"
+                    }`}
+                  >
+                    {aspect.included ? <Check className="h-3.5 w-3.5" /> : null}
+                  </button>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[16px] font-bold text-[#1B2430]">{aspect.name}</h2>
+                      {aspect.isManual ? (
+                        <span className="rounded-full bg-[#E4ECFD] px-2 py-0.5 text-[11px] font-bold text-[#2347B8]">
+                          Manual
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-[#5B6573]">
+                      {aspect.unitCount > 0
+                        ? `${aspect.unitCount} klausa terdeteksi`
+                        : "Akan dipetakan via semantic similarity"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleMergeSelect(aspect.id)}
+                    className={`rounded-[6px] border px-2 py-1 text-[12px] font-bold transition-colors ${
+                      isMergePicked
+                        ? "border-[#2F5BEA] bg-[#EEF3FE] text-[#2F5BEA]"
+                        : "border-[#E3E7ED] text-[#5B6573] hover:border-[#CBD2DC]"
+                    }`}
+                  >
+                    {isMergePicked ? "Dipilih" : "Pilih Gabung"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditTarget(aspect);
+                      setEditName(aspect.name);
+                      setEditKeywords(aspect.keywords.join(", "));
+                    }}
+                    title="Ubah nama & kata kunci"
+                    className="rounded-[6px] p-1.5 text-[#5B6573] hover:bg-[#EEF0F3] hover:text-[#1B2430]"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {aspect.keywords.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {aspect.keywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="rounded-full border border-[#C9D7FA] bg-[#EEF3FE] px-2.5 py-0.5 text-[12px] text-[#2347B8]"
+                    >
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              {aspect.sampleTexts.length > 0 ? (
+                <div className="mt-3 space-y-1.5 border-t border-[#E3E7ED] pt-3">
+                  <div className="text-[12px] font-bold text-[#5B6573]">Contoh ulasan:</div>
+                  {aspect.sampleTexts.slice(0, 2).map((sample, idx) => (
+                    <p key={idx} className="line-clamp-2 text-[13px] italic text-[#4B5563]">
+                      &ldquo;{sample}&rdquo;
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E7ED] pt-5">
+        <SecondaryButton onClick={() => navigate("/")}>
+          <ArrowLeft className="h-4 w-4" />
+          <span>Kembali ke Beranda</span>
+        </SecondaryButton>
+        <PrimaryButton
+          disabled={submitting || includedCount === 0}
+          onClick={handleConfirmAndAnalyze}
+        >
+          <span>
+            {submitting
+              ? "Menjalankan Analisis Sentimen..."
+              : `Konfirmasi & Jalankan IndoBERT (${includedCount} Aspek)`}
+          </span>
+          <ArrowRight className="h-4 w-4" />
+        </PrimaryButton>
+      </div>
+
+      {/* Modal Edit Aspect */}
+      <Modal
+        open={editTarget !== null}
+        title="Ubah Aspek & Kata Kunci"
+        onClose={() => setEditTarget(null)}
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">Nama Aspek</label>
+            <input
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+              Kata Kunci (pisahkan dengan koma)
+            </label>
+            <input
+              type="text"
+              value={editKeywords}
+              onChange={(e) => setEditKeywords(e.target.value)}
+              placeholder="toilet, bersih, bau, sampah"
+              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            />
+            <p className="mt-1 text-[12px] text-[#8A94A3]">
+              Kata kunci membantu model embedding memetakan ulasan ke aspek ini secara semantik.
+            </p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <SecondaryButton onClick={() => setEditTarget(null)}>Batal</SecondaryButton>
+            <PrimaryButton disabled={!editName.trim()} onClick={handleApplyEdit}>
+              Simpan Perubahan
+            </PrimaryButton>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal Add Manual Aspect */}
+      <Modal open={addOpen} title="Tambah Aspek Manual" onClose={() => setAddOpen(false)}>
+        <div className="space-y-4">
+          <div>
+            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">Nama Aspek</label>
+            <input
+              type="text"
+              value={manualName}
+              onChange={(e) => setManualName(e.target.value)}
+              placeholder="Contoh: Parkir & Akses"
+              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+              Kata Kunci Deskriptif (pisahkan dengan koma)
+            </label>
+            <input
+              type="text"
+              value={manualKeywords}
+              onChange={(e) => setManualKeywords(e.target.value)}
+              placeholder="parkir, tarif, mobil, motor, macet"
+              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <SecondaryButton onClick={() => setAddOpen(false)}>Batal</SecondaryButton>
+            <PrimaryButton disabled={!manualName.trim()} onClick={handleApplyAddManual}>
+              Tambahkan
+            </PrimaryButton>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal Merge Aspects */}
+      <Modal open={mergeOpen} title="Gabungkan Aspek Terpilih" onClose={() => setMergeOpen(false)}>
+        <div className="space-y-4">
+          <p className="text-[14px] text-[#4B5563]">
+            Menggabungkan <strong>{mergeSelected.length}</strong> aspek menjadi satu aspek baru
+            dengan menggabungkan kata kunci dan contoh ulasannya.
+          </p>
+          <div>
+            <label className="mb-1 block text-[13px] font-bold text-[#1B2430]">
+              Nama Aspek Gabungan
+            </label>
+            <input
+              type="text"
+              value={mergeName}
+              onChange={(e) => setMergeName(e.target.value)}
+              className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <SecondaryButton onClick={() => setMergeOpen(false)}>Batal</SecondaryButton>
+            <PrimaryButton disabled={!mergeName.trim()} onClick={handleApplyMerge}>
+              Gabungkan
+            </PrimaryButton>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}

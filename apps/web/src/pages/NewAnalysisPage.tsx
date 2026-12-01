@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, CheckCircle2, FileSpreadsheet, Sparkles, UploadCloud } from "lucide-react";
+import { Card, PrimaryButton, SecondaryButton } from "../components/ui";
+import {
+  createSessionFromPreset,
+  getDemoPresets,
+  startDiscoverAspects,
+  updateSessionMeta,
+  uploadDataset,
+} from "../lib/api";
+import { formatNumber } from "../lib/format";
+import type { DemoPreset, Session } from "../lib/types";
+
+export function NewAnalysisPage() {
+  const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [presets, setPresets] = useState<DemoPreset[]>([]);
+  const [name, setName] = useState("");
+  const [session, setSession] = useState<Session | null>(null);
+  const [textCol, setTextCol] = useState("");
+  const [dateCol, setDateCol] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getDemoPresets()
+      .then(setPresets)
+      .catch(() => setPresets([]));
+  }, []);
+
+  async function handleFile(file: File) {
+    setError("");
+    setUploading(true);
+    try {
+      const created = await uploadDataset({
+        file,
+        name: name.trim() || undefined,
+      });
+      setSession(created);
+      setName(created.name);
+      setTextCol(created.text_column);
+      setDateCol(created.date_column);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengunggah file");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handlePreset(preset: DemoPreset) {
+    setError("");
+    setUploading(true);
+    try {
+      const created = await createSessionFromPreset(preset.filename, name.trim() || preset.label);
+      setSession(created);
+      setName(created.name);
+      setTextCol(created.text_column);
+      setDateCol(created.date_column);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat preset demo");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) void handleFile(file);
+  }
+
+  async function handleStartDiscovery() {
+    if (!session) return;
+    if (!name.trim()) {
+      setError("Nama analisis wajib diisi.");
+      return;
+    }
+    if (!textCol) {
+      setError("Kolom teks feedback wajib dipilih.");
+      return;
+    }
+    setError("");
+    setStarting(true);
+    try {
+      await updateSessionMeta(session.id, {
+        name: name.trim(),
+        text_column: textCol,
+        date_column: dateCol,
+      });
+      await startDiscoverAspects(session.id);
+      navigate(`/analyses/${session.id}/processing`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memulai deteksi aspek");
+      setStarting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-[24px] font-bold text-[#1B2430]">Analisis Baru</h1>
+        <p className="mt-0.5 text-[14px] text-[#5B6573]">
+          Unggah dataset CSV/XLSX dari domain apa pun, periksa pratinjau, lalu deteksi aspek
+          sebelum analisis sentimen IndoBERT.
+        </p>
+      </div>
+
+      {/* Stepper */}
+      <div className="flex flex-wrap items-center gap-3 text-[13px] font-bold">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4EA] px-3 py-1 text-[#14633B]">
+          {session ? <CheckCircle2 className="h-3.5 w-3.5" /> : null} 1 Unggah
+        </span>
+        <span className="text-[#CBD2DC]">→</span>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${
+            session ? "bg-[#E4ECFD] text-[#2347B8]" : "bg-[#EEF0F3] text-[#5B6573]"
+          }`}
+        >
+          2 Pratinjau &amp; Kolom
+        </span>
+        <span className="text-[#CBD2DC]">→</span>
+        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">
+          3 Review Aspek
+        </span>
+        <span className="text-[#CBD2DC]">→</span>
+        <span className="rounded-full bg-[#EEF0F3] px-3 py-1 text-[#5B6573]">4 Hasil</span>
+      </div>
+
+      {error ? (
+        <div className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]">
+          {error}
+        </div>
+      ) : null}
+
+      <Card className="space-y-5">
+        <div>
+          <label
+            htmlFor="analysis-name"
+            className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
+          >
+            Nama analisis (wajib)
+          </label>
+          <input
+            id="analysis-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Contoh: Evaluasi Layanan Taman Kota"
+            className="h-[44px] w-full max-w-lg rounded-[8px] border border-[#CBD2DC] px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+          />
+        </div>
+
+        {!session ? (
+          <>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-[12px] border-2 border-dashed px-6 py-12 text-center transition-colors ${
+                dragging
+                  ? "border-[#2F5BEA] bg-[#EEF3FE]"
+                  : "border-[#CBD2DC] bg-[#F7F8FA] hover:border-[#2F5BEA]"
+              }`}
+            >
+              <UploadCloud className="h-10 w-10 text-[#2F5BEA]" />
+              <div className="mt-3 text-[15px] font-bold text-[#1B2430]">
+                {uploading
+                  ? "Membaca & memvalidasi file..."
+                  : "Seret file CSV atau XLSX ke sini, atau klik untuk memilih"}
+              </div>
+              <p className="mt-1 text-[13px] text-[#5B6573]">
+                Mendukung CSV (delimiter koma, titik koma, atau tab) dan Microsoft Excel (.xlsx)
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.xlsx"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleFile(f);
+                }}
+              />
+            </div>
+
+            {presets.length > 0 ? (
+              <div className="pt-2">
+                <div className="mb-2.5 flex items-center gap-2 text-[13px] font-bold text-[#5B6573]">
+                  <Sparkles className="h-4 w-4 text-[#2F5BEA]" />
+                  <span>Atau coba cepat dengan Demo Preset Lintas Domain:</span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {presets.map((p) => (
+                    <button
+                      key={p.filename}
+                      type="button"
+                      disabled={uploading}
+                      onClick={() => void handlePreset(p)}
+                      className="rounded-[10px] border border-[#E3E7ED] bg-white p-3.5 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/40 disabled:opacity-50"
+                    >
+                      <div className="text-[12px] font-bold text-[#2F5BEA]">{p.domain}</div>
+                      <div className="mt-0.5 text-[14px] font-bold text-[#1B2430]">{p.label}</div>
+                      <div className="mt-1 text-[12px] text-[#5B6573]">
+                        {formatNumber(p.row_count)} baris
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#C9D7FA] bg-[#EEF3FE]/60 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" />
+                <div>
+                  <div className="text-[14px] font-bold text-[#1B2430]">{session.filename}</div>
+                  <div className="text-[12px] text-[#5B6573]">
+                    {formatNumber(session.valid_rows)} baris valid · {session.headers.length} kolom
+                    {session.skipped_rows > 0
+                      ? ` · ${session.skipped_rows} baris kosong dilewati`
+                      : ""}
+                  </div>
+                </div>
+              </div>
+              <SecondaryButton
+                onClick={() => {
+                  setSession(null);
+                  setTextCol("");
+                  setDateCol("");
+                }}
+              >
+                Ganti file
+              </SecondaryButton>
+            </div>
+
+            <div>
+              <h2 className="mb-2 text-[16px] font-bold text-[#1B2430]">Pratinjau data</h2>
+              <div className="overflow-x-auto rounded-[10px] border border-[#E3E7ED]">
+                <table className="w-full border-collapse text-left text-[13px]">
+                  <thead className="bg-[#F7F8FA] text-[12px] font-bold text-[#5B6573]">
+                    <tr>
+                      {session.headers.map((h) => (
+                        <th key={h} className="border-b border-[#E3E7ED] px-3 py-2.5">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3E7ED]">
+                    {session.preview.slice(0, 6).map((row, idx) => (
+                      <tr key={idx}>
+                        {session.headers.map((h) => (
+                          <td
+                            key={h}
+                            className="max-w-[320px] truncate px-3 py-2 text-[#4B5563]"
+                            title={row[h]}
+                          >
+                            {row[h] || "-"}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="text-column"
+                  className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
+                >
+                  Kolom teks feedback (wajib)
+                </label>
+                <select
+                  id="text-column"
+                  value={textCol}
+                  onChange={(e) => setTextCol(e.target.value)}
+                  className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+                >
+                  {session.headers.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="date-column"
+                  className="mb-1.5 block text-[14px] font-bold text-[#1B2430]"
+                >
+                  Kolom tanggal (opsional)
+                </label>
+                <select
+                  id="date-column"
+                  value={dateCol}
+                  onChange={(e) => setDateCol(e.target.value)}
+                  className="h-[44px] w-full rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] focus:border-[#2F5BEA] focus:outline-none"
+                >
+                  <option value="">Tidak ada kolom tanggal</option>
+                  {session.headers.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[12px] text-[#8A94A3]">
+                  Tanpa kolom tanggal, grafik tren tidak ditampilkan.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 border-t border-[#E3E7ED] pt-4">
+              <SecondaryButton onClick={() => navigate("/")}>Batal</SecondaryButton>
+              <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
+                <span>{starting ? "Memulai..." : "Deteksi Aspek"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </PrimaryButton>
+            </div>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

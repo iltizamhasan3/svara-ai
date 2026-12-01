@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" alt="SVARA AI Logo" width="64" height="64" />
+
 # SVARA AI
 
 **Sistem Visualisasi dan Analitik Respons Aspirasi berbasis Artificial Intelligence**

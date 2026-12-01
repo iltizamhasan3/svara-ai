@@ -9,6 +9,12 @@ export default defineConfig({
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
+          motion: ["motion"],
+          radix: [
+            "@radix-ui/react-dialog",
+            "@radix-ui/react-tabs",
+            "@radix-ui/react-accordion",
+          ],
           recharts: ["recharts"],
           icons: ["lucide-react"],
         },

@@ -107,8 +107,15 @@ func setupTestServer(t *testing.T) (*httptest.Server, func()) {
 		t.Fatalf("write demo csv: %v", err)
 	}
 
+	tmpTestUpload := t.TempDir()
+	testCSV := "id;tanggal;layanan;keluhan\n1;2026-08-25;Kurir;Paket cepat sampai tapi kardus penyok\n"
+	if err := os.WriteFile(filepath.Join(tmpTestUpload, "06_logistik_ekspedisi_95rows.csv"), []byte(testCSV), 0o644); err != nil {
+		t.Fatalf("write test upload csv: %v", err)
+	}
+
 	broker := service.NewEventBroker()
 	svc := service.NewAnalysisService(store, &mockMLClient{}, broker, tmpDemo)
+	svc.SetTestUploadDir(tmpTestUpload)
 	srv := httptest.NewServer(NewRouter(svc, 10))
 	return srv, func() {
 		srv.Close()
@@ -326,4 +333,38 @@ func TestMultiSessionDiscoverDoesNotCollideUnitIDs(t *testing.T) {
 
 		waitForStatus(t, srv.URL, sess.ID, "review_aspects")
 	}
+}
+
+func TestListAndDownloadTestDatasets(t *testing.T) {
+	srv, cleanup := setupTestServer(t)
+	defer cleanup()
+
+	resp, err := http.Get(srv.URL + "/api/v1/test-datasets")
+	if err != nil || resp.StatusCode != http.StatusOK {
+		t.Fatalf("list test datasets failed: status=%v err=%v", resp, err)
+	}
+	var listResp struct {
+		Datasets []service.TestDatasetInfo `json:"datasets"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&listResp)
+	_ = resp.Body.Close()
+	if len(listResp.Datasets) != 1 || listResp.Datasets[0].RowCount != 1 {
+		t.Fatalf("unexpected test datasets: %+v", listResp.Datasets)
+	}
+
+	resp, err = http.Get(srv.URL + "/api/v1/test-datasets/06_logistik_ekspedisi_95rows.csv")
+	if err != nil || resp.StatusCode != http.StatusOK {
+		t.Fatalf("download test dataset failed: %v", err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if !strings.Contains(string(body), "Paket cepat sampai") {
+		t.Fatalf("downloaded csv missing content")
+	}
+
+	resp, err = http.Get(srv.URL + "/api/v1/test-datasets/..%2Fsecret.csv")
+	if err != nil || (resp.StatusCode != http.StatusBadRequest && resp.StatusCode != http.StatusNotFound) {
+		t.Fatalf("expected path traversal rejection, got %v", resp)
+	}
+	_ = resp.Body.Close()
 }

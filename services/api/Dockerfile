@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/svara-s
 FROM alpine:3.21
 
 RUN apk add --no-cache ca-certificates tzdata \
-    && mkdir -p /data/storage /data/demo
+    && mkdir -p /data/storage /data/demo /data/test_upload
 
 COPY --from=api-builder /out/svara-server /usr/local/bin/svara-server
 
@@ -34,6 +34,7 @@ ENV PORT=8080 \
     DB_PATH=/data/storage/svara.db \
     ML_SERVICE_URL=http://svara-ml:8001 \
     DEMO_DIR=/data/demo \
+    TEST_UPLOAD_DIR=/data/test_upload \
     MAX_UPLOAD_MB=25
 
 EXPOSE 8080

@@ -17,6 +17,7 @@ import {
 } from "../components/ui";
 import { getDashboard, getExportUrl } from "../lib/api";
 import { formatDateShort, formatNumber } from "../lib/format";
+import { PageTransition } from "../lib/motion";
 import type { DashboardResponse } from "../lib/types";
 
 export function DashboardPage() {
@@ -64,10 +65,10 @@ export function DashboardPage() {
       <div className="space-y-4">
         <ErrorBanner message={error} />
         <Link
-          to="/"
-          className="inline-flex h-[44px] items-center rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] hover:bg-[#F7F8FA]"
+          to="/workspace"
+          className="inline-flex h-[44px] items-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
         >
-          Kembali ke Beranda
+          Kembali ke Workspace
         </Link>
       </div>
     );
@@ -83,7 +84,7 @@ export function DashboardPage() {
   const { session } = data;
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       {error ? <ErrorBanner message={error} /> : null}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -259,6 +260,6 @@ export function DashboardPage() {
           </div>
         </div>
       </Modal>
-    </div>
+    </PageTransition>
   );
 }

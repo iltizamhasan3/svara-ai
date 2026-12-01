@@ -16,6 +16,7 @@ import {
 } from "../components/ui";
 import { deleteSession, getExportUrl, listSessions } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
+import { PageTransition } from "../lib/motion";
 import type { Session } from "../lib/types";
 
 export function HistoryPage() {
@@ -56,7 +57,7 @@ export function HistoryPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Riwayat</h1>
@@ -192,6 +193,6 @@ export function HistoryPage() {
           </div>
         </div>
       </Modal>
-    </div>
+    </PageTransition>
   );
 }

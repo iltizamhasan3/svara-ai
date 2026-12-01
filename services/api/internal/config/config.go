@@ -6,11 +6,12 @@ import (
 )
 
 type Config struct {
-	Port         string
-	DBPath       string
-	MLServiceURL string
-	DemoDir      string
-	MaxUploadMB  int64
+	Port          string
+	DBPath        string
+	MLServiceURL  string
+	DemoDir       string
+	TestUploadDir string
+	MaxUploadMB   int64
 }
 
 func Load() Config {
@@ -21,11 +22,12 @@ func Load() Config {
 		}
 	}
 	return Config{
-		Port:         getEnv("PORT", "8080"),
-		DBPath:       getEnv("DB_PATH", "../../data/storage/svara.db"),
-		MLServiceURL: getEnv("ML_SERVICE_URL", "http://127.0.0.1:8001"),
-		DemoDir:      getEnv("DEMO_DIR", "../../data/demo"),
-		MaxUploadMB:  maxMB,
+		Port:          getEnv("PORT", "8080"),
+		DBPath:        getEnv("DB_PATH", "../../data/storage/svara.db"),
+		MLServiceURL:  getEnv("ML_SERVICE_URL", "http://127.0.0.1:8001"),
+		DemoDir:       getEnv("DEMO_DIR", "../../data/demo"),
+		TestUploadDir: getEnv("TEST_UPLOAD_DIR", "../../data/test_upload"),
+		MaxUploadMB:   maxMB,
 	}
 }
 

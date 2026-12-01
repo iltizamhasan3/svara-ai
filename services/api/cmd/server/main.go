@@ -28,6 +28,7 @@ func main() {
 	ml := mlclient.NewHTTPClient(cfg.MLServiceURL)
 	broker := service.NewEventBroker()
 	svc := service.NewAnalysisService(store, ml, broker, cfg.DemoDir)
+	svc.SetTestUploadDir(cfg.TestUploadDir)
 	router := handler.NewRouter(svc, cfg.MaxUploadMB)
 
 	srv := &http.Server{

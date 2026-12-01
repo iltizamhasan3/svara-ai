@@ -1,0 +1,51 @@
+id,tanggal,rute,komentar
+1,2026-08-08,Ketepatan Waktu,"Jadwal kereta pagi sekarang jauh lebih tepat waktu, jarang telat lebih dari 3 menit."
+2,2026-08-11,Ketepatan Waktu,"Bus koridor utama nunggu sampai 25 menit di halte pas jam berangkat kantor, bikin telat."
+3,2026-08-14,Ketepatan Waktu,Waktu tempuh makin stabil semenjak jalur khusus bus steril dari kendaraan pribadi.
+4,2026-08-17,Ketepatan Waktu,Kereta sering tertahan sinyal masuk stasiun transit sampai 15 menit tanpa info yang pasti.
+5,2026-08-20,Ketepatan Waktu,"Aplikasi info kedatangan bus akurat banget, estimasi menitnya sesuai dengan kondisi di halte."
+6,2026-08-23,Ketepatan Waktu,"Jam pulang kerja headway kereta terasa makin renggang, antrean peron mengular panjang."
+7,2026-08-26,Ketepatan Waktu,"Perjalanan akhir pekan lancar banget, kereta datang setiap 10 menit sesuai jadwal."
+8,2026-08-29,Ketepatan Waktu,Bus pengumpan di pinggiran kota masih sering molor jadwalnya kalau sore hari.
+9,2026-09-01,Ketepatan Waktu,Pengumuman keterlambatan lewat pengeras suara stasiun kurang jelas karena terlalu bergema.
+10,2026-09-04,Ketepatan Waktu,"Kereta pertama subuh selalu berangkat tepat waktu, sangat membantu pekerja shift pagi."
+11,2026-09-07,Ketepatan Waktu,Keterlambatan mendadak bikin penumpang menumpuk parah di peron 3.
+12,2026-09-10,Ketepatan Waktu,Frekuensi keberangkatan saat jam sibuk sudah lumayan membaik dibanding bulan lalu.
+13,2026-09-13,Ketepatan Waktu,Bus berhenti terlalu lama ngetem di terminal bayangan padahal penumpang sudah penuh.
+14,2026-09-16,Kenyamanan & AC,"AC di gerbong belakang dingin banget dan kabinnya bersih, nyaman buat perjalanan jauh."
+15,2026-09-19,Kenyamanan & AC,"Gerbong tengah hari ini AC-nya cuma keluar angin panas, pengap banget pas padat penumpang."
+16,2026-09-22,Kenyamanan & AC,"Kursi prioritas sering dipakai penumpang muda yang pura-pura tidur, kurang kesadaran."
+17,2026-09-25,Kenyamanan & AC,"Kebersihan dalam bus sangat terjaga, tidak ada sampah plastik atau bau apek di lantai."
+18,2026-09-28,Kenyamanan & AC,Suspensi bus agak keras dan bunyi berdecit tiap ngerem mendadak di lampu merah.
+19,2026-10-01,Kenyamanan & AC,Pegangan tangan untuk penumpang berdiri cukup banyak dan posisinya pas tidak terlalu tinggi.
+20,2026-10-04,Kenyamanan & AC,Lantai gerbong agak licin saat musim hujan karena banyak payung basah menetes.
+21,2026-10-07,Kenyamanan & AC,"Kaca jendela bersih dan lampu kabin terang, nyaman buat baca buku selama di perjalanan."
+22,2026-10-10,Kenyamanan & AC,Penyejuk udara di halte transit tidak kerasa sama sekali waktu siang terik.
+23,2026-10-13,Kenyamanan & AC,"Suara mesin bus listrik baru super senyap, perjalanan terasa halus banget."
+24,2026-10-16,Kenyamanan & AC,"Kepadatan saat jam pulang kantor bikin susah napas, butuh tambahan rangkaian gerbong."
+25,2026-08-05,Kenyamanan & AC,"Interior kereta baru rapi dan ada colokan USB di beberapa sudut, mantap."
+26,2026-08-08,Kenyamanan & AC,Bau asap rokok masih kadang masuk dari pintu halte yang terbuka lebar.
+27,2026-08-11,E-Ticketing & Gate,"Tap kartu elektronik di gate masuk super cepat, gak sampai sedetik langsung kebuka."
+28,2026-08-14,E-Ticketing & Gate,Mesin top up kartu di stasiun sering error tidak bisa baca QRIS pas antrean lagi ramai.
+29,2026-08-17,E-Ticketing & Gate,"Gate keluar sering bermasalah baca kartu bank tertentu, bikin antrean belakang ketahan."
+30,2026-08-20,E-Ticketing & Gate,Integrasi tarif antar moda pakai satu kartu bikin ongkos harian jauh lebih hemat.
+31,2026-08-23,E-Ticketing & Gate,Pembayaran lewat aplikasi QR kadang gagal scan kalau layar HP redup atau kena matahari.
+32,2026-08-26,E-Ticketing & Gate,Petugas loket sigap bantu reset kartu yang kena penalti saldo terpotong dobel.
+33,2026-08-29,E-Ticketing & Gate,Jumlah gate keluar di stasiun besar masih kurang banyak buat jam pulang kerja.
+34,2026-09-01,E-Ticketing & Gate,"Saldo kartu langsung muncul jelas di layar gate, memudahkan cek sisa dana."
+35,2026-09-04,E-Ticketing & Gate,Mesin tiket otomatis layar sentuhnya lemot dan kadang tidak merespons sentuhan.
+36,2026-09-07,E-Ticketing & Gate,Fitur beli tiket lewat dompet digital praktis banget buat penumpang yang jarang bawa kartu.
+37,2026-09-10,E-Ticketing & Gate,Kartu sempat terblokir saat tap out gara-gara sinyal mesin putus mendadak.
+38,2026-09-13,E-Ticketing & Gate,Tarif datar jarak jauh sangat terjangkau buat pekerja komuter harian.
+39,2026-09-16,Petugas & Keamanan,Petugas keamanan di peron tegas mengatur antrean penumpang yang mau naik dan turun.
+40,2026-09-19,Petugas & Keamanan,Masinis dan pramugara bus ramah menyapa penumpang serta selalu ingatkan barang bawaan.
+41,2026-09-22,Petugas & Keamanan,Petugas bantu mengarahkan penumpang disabilitas dengan sangat sigap sampai masuk gerbong.
+42,2026-09-25,Petugas & Keamanan,Di jam malam beberapa halte kecil lampunya redup dan tidak ada petugas berjaga.
+43,2026-09-28,Petugas & Keamanan,Kamera CCTV aktif di setiap sudut stasiun bikin penumpang wanita merasa lebih aman.
+44,2026-10-01,Petugas & Keamanan,"Petugas loket kurang ramah pas ditanya rute transit, jawabnya ketus dan buru-buru."
+45,2026-10-04,Petugas & Keamanan,Pengaturan arus keluar masuk penumpang di stasiun transit jauh lebih tertib sekarang.
+46,2026-10-07,Petugas & Keamanan,"Tangga eskalator stasiun sering mati berhari-hari tanpa perbaikan cepat, kasihan lansia."
+47,2026-10-10,Petugas & Keamanan,Papan petunjuk jalur transit mudah dibaca bahkan buat pendatang baru.
+48,2026-10-13,Petugas & Keamanan,Respon petugas saat ada penumpang pingsan di gerbong sangat cepat dan profesional.
+49,2026-10-16,Petugas & Keamanan,"Toilet di stasiun bersih dan gratis, petugas kebersihannya selalu siaga."
+50,2026-08-05,Petugas & Keamanan,Area drop off ojek online di depan stasiun masih semrawut dan bikin macet.

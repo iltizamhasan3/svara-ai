@@ -1,0 +1,81 @@
+id,tanggal,fitur,review
+1,2026-08-18,Transfer & QRIS,Transfer antar bank gratis kuota bulanan dan masuknya real time dalam hitungan detik.
+2,2026-08-21,Transfer & QRIS,"Bayar pakai QRIS di minimarket super cepat, langsung muncul struk digital rapi."
+3,2026-08-24,Transfer & QRIS,Kemarin transfer ke rekening bank lain statusnya pending 2 jam padahal saldo sudah kepotong.
+4,2026-08-27,Transfer & QRIS,Scan QRIS di merchant yang pencahayaannya redup masih gampang terbaca kamera aplikasi.
+5,2026-08-30,Transfer & QRIS,Fitur transfer terjadwal buat bayar kos dan tagihan listrik otomatis sangat praktis.
+6,2026-09-02,Transfer & QRIS,"Transaksi BI-Fast sempat gagal terus pas tanggal gajian, bikin panik mau bayar tagihan."
+7,2026-09-05,Transfer & QRIS,Riwayat mutasi rekening bisa difilter per kategori dan diunduh PDF langsung dari HP.
+8,2026-09-08,Transfer & QRIS,Top up e-wallet dari aplikasi ini bebas biaya admin dan langsung masuk tanpa delay.
+9,2026-09-11,Transfer & QRIS,QRIS kadang stuck di layar loading putih setelah masukkan PIN transaksi.
+10,2026-09-14,Transfer & QRIS,"Split bill sama teman kantor lewat fitur tagih link gampang banget, gak ribet hitung manual."
+11,2026-09-17,Transfer & QRIS,"Batas limit transaksi harian bisa diatur sendiri dari menu keamanan, bikin lebih tenang."
+12,2026-09-20,Transfer & QRIS,"Notifikasi uang masuk muncul instan di layar kunci, membantu buat cek pembayaran pembeli."
+13,2026-09-23,Transfer & QRIS,"Transfer valas kursnya transparan sebelum konfirmasi, gak ada potongan tersembunyi."
+14,2026-09-26,Transfer & QRIS,"Sempat kejadian saldo terpotong dua kali pas bayar QRIS, untung refund balik dalam 1x24 jam."
+15,2026-09-29,Transfer & QRIS,Daftar rekening favorit memudahkan transfer rutin tanpa perlu ketik nomor ulang.
+16,2026-10-02,Transfer & QRIS,Fitur tarik tunai tanpa kartu di ATM sangat membantu pas lupa bawa dompet fisik.
+17,2026-10-05,Transfer & QRIS,"Pembayaran tagihan PDAM dan internet rumah lengkap di satu menu, praktis pol."
+18,2026-10-08,Transfer & QRIS,Proses pemindaian QRIS dari galeri foto kadang gagal kalau gambar agak buram.
+19,2026-10-11,Transfer & QRIS,Bukti transfer bisa langsung dibagikan ke WhatsApp dengan tampilan yang bersih.
+20,2026-10-14,Transfer & QRIS,Saat jam makan siang aplikasi agak lambat buka halaman scan QRIS.
+21,2026-10-17,"Login, OTP & Keamanan","Login pakai sidik jari dan Face ID responsif banget, gak perlu ketik password panjang."
+22,2026-10-20,"Login, OTP & Keamanan",Kode OTP SMS sering telat masuk lebih dari 3 menit padahal masa berlakunya cuma 2 menit.
+23,2026-10-23,"Login, OTP & Keamanan",Sistem verifikasi wajah pas ganti HP baru cukup ketat tapi prosesnya lancar dan aman.
+24,2026-10-26,"Login, OTP & Keamanan",Habis update aplikasi versi terbaru malah sering force close tiap mau buka menu profil.
+25,2026-08-15,"Login, OTP & Keamanan",Fitur kunci kartu debit sementara langsung dari aplikasi bikin tenang kalau kartu terselip.
+26,2026-08-18,"Login, OTP & Keamanan","Notifikasi login dari perangkat asing langsung muncul ke email dan aplikasi, keamanannya oke."
+27,2026-08-21,"Login, OTP & Keamanan",Verifikasi e-KTP waktu daftar akun baru gagal terus sampai empat kali padahal foto sudah jelas.
+28,2026-08-24,"Login, OTP & Keamanan","PIN transaksi diminta ulang tiap ada aktivitas sensitif, terasa sangat melindungi nasabah."
+29,2026-08-27,"Login, OTP & Keamanan",Aplikasi kadang log out sendiri tiba-tiba padahal sedang cek mutasi rekening.
+30,2026-08-30,"Login, OTP & Keamanan",Opsi kirim OTP lewat WhatsApp jauh lebih cepat masuk dibanding SMS biasa.
+31,2026-09-02,"Login, OTP & Keamanan",Tampilan halaman login bersih dan tidak kebanyakan pop up iklan promo yang mengganggu.
+32,2026-09-05,"Login, OTP & Keamanan","Setelah ganti nomor HP, proses ubah data keamanan di aplikasi terasa terlalu rumit."
+33,2026-09-08,"Login, OTP & Keamanan",Sensor biometrik kadang tidak terdeteksi di Android tertentu jadi harus input PIN manual.
+34,2026-09-11,"Login, OTP & Keamanan",Peringatan otomatis saat mau transfer ke rekening baru yang belum pernah dikenal sangat berguna.
+35,2026-09-14,"Login, OTP & Keamanan",Aplikasi terasa ringan di HP RAM 4GB dan tidak bikin baterai cepat panas.
+36,2026-09-17,"Login, OTP & Keamanan",Mode sembunyikan saldo di halaman utama berguna banget pas buka aplikasi di tempat umum.
+37,2026-09-20,"Login, OTP & Keamanan",Error koneksi jaringan sering muncul padahal internet Wi-Fi di rumah lancar buat app lain.
+38,2026-09-23,"Login, OTP & Keamanan",Aktivasi kartu debit fisik lewat aplikasi cuma butuh kurang dari satu menit.
+39,2026-09-26,"Login, OTP & Keamanan",Sesi login terlalu cepat habis kalau pindah sebentar ke aplikasi catatan buat salin rekening.
+40,2026-09-29,"Login, OTP & Keamanan",Pencatatan perangkat tepercaya di menu pengaturan mudah dipantau dan dicabut sewaktu-waktu.
+41,2026-10-02,Biaya Admin & Bunga,"Tidak ada biaya admin bulanan dan saldo minimum nol rupiah, cocok buat tabungan terpisah."
+42,2026-10-05,Biaya Admin & Bunga,Bunga tabungan dan deposito berjangka kompetitif serta cair tepat waktu setiap bulan.
+43,2026-10-08,Biaya Admin & Bunga,"Sekarang kuota gratis transfer bulanan dikurangi drastis, agak kecewa dibanding tahun lalu."
+44,2026-10-11,Biaya Admin & Bunga,Fitur kantong tabungan terpisah bikin gampang pisahin dana darurat sama uang jajan.
+45,2026-10-14,Biaya Admin & Bunga,Rincian pajak bunga dan estimasi hasil deposito dihitung otomatis secara transparan.
+46,2026-10-17,Biaya Admin & Bunga,Biaya tarik tunai di ATM jaringan lain terasa agak mahal kalau sering ambil uang cash.
+47,2026-10-20,Biaya Admin & Bunga,"Cashback transaksi QRIS beneran masuk sesuai syarat, bukan sekadar gimmick."
+48,2026-10-23,Biaya Admin & Bunga,"Syarat minimal saldo buat dapat gratis transfer sekarang makin tinggi, memberatkan pengguna baru."
+49,2026-10-26,Biaya Admin & Bunga,Suku bunga deposito fleksibel bisa dicairkan kapan saja tanpa kena penalti denda.
+50,2026-08-15,Biaya Admin & Bunga,Perubahan tarif biaya layanan diumumkan jauh hari lewat email jadi nasabah tidak kaget.
+51,2026-08-18,Biaya Admin & Bunga,"Tidak ada biaya penutupan rekening atau denda saldo pasif, sangat ramah mahasiswa."
+52,2026-08-21,Biaya Admin & Bunga,Promo diskon merchant sering cepat habis kuotanya padahal baru jam 10 pagi.
+53,2026-08-24,Biaya Admin & Bunga,Laporan ringkasan pengeluaran bulanan otomatis membantu sadar boros di kategori mana.
+54,2026-08-27,Biaya Admin & Bunga,Biaya cetak dan kirim kartu debit fisik ke rumah cukup terjangkau dan transparan.
+55,2026-08-30,Biaya Admin & Bunga,"Bunga harian langsung terlihat tiap pagi di tabungan, bikin makin semangat nabung."
+56,2026-09-02,Biaya Admin & Bunga,Kenaikan biaya admin top up dari gerai minimarket terasa lumayan memberatkan.
+57,2026-09-05,Biaya Admin & Bunga,Program referral teman proses pencairan bonusnya cepat dan jelas statusnya.
+58,2026-09-08,Biaya Admin & Bunga,Fitur autodebet nabung rutin tiap tanggal gajian sangat membantu disiplin keuangan.
+59,2026-09-11,Biaya Admin & Bunga,Informasi limit bebas biaya transfer tersisa terlihat jelas di halaman transfer.
+60,2026-09-14,Biaya Admin & Bunga,Beberapa promo cashback butuh minimal belanja terlalu besar untuk transaksi harian.
+61,2026-09-17,Customer Service & Live Chat,"Live chat CS di aplikasi responsif banget, kendala transfer gagal langsung dibuatkan tiket."
+62,2026-09-20,Customer Service & Live Chat,"Awalnya dilayani chatbot terus yang muter-muter, susah banget minta sambung ke agen manusia."
+63,2026-09-23,Customer Service & Live Chat,Petugas call center sopan dan sabar jelasin kronologi transaksi yang sedang diinvestigasi.
+64,2026-09-26,Customer Service & Live Chat,"Penyelesaian laporan transaksi QRIS ganda memakan waktu 5 hari kerja, terlalu lama."
+65,2026-09-29,Customer Service & Live Chat,Nomor tiket pengaduan bisa dipantau progresnya langsung di aplikasi tanpa perlu telepon ulang.
+66,2026-10-02,Customer Service & Live Chat,"Email balasan dari tim support jelas dan langsung kasih solusi, bukan jawaban template doang."
+67,2026-10-05,Customer Service & Live Chat,Antrean live chat pas jam kerja bisa tembus 20 menit baru dibalas agen.
+68,2026-10-08,Customer Service & Live Chat,"CS bantu blokir kartu hilang dalam waktu 3 menit lewat telepon bebas pulsa, mantap."
+69,2026-10-11,Customer Service & Live Chat,Penjelasan syarat promo di halaman bantuan kurang detail sehingga sering bikin salah paham.
+70,2026-10-14,Customer Service & Live Chat,Agen chat malam hari tetap ramah dan tuntas membantu kendala gagal verifikasi wajah.
+71,2026-10-17,Customer Service & Live Chat,Status pengaduan sering tiba-tiba ditutup sepihak padahal dana belum masuk rekening.
+72,2026-10-20,Customer Service & Live Chat,Pusat bantuan di dalam aplikasi mudah dicari pakai kata kunci dan bahasanya sederhana.
+73,2026-10-23,Customer Service & Live Chat,Respons CS di media sosial cukup cepat menindaklanjuti keluhan nasabah.
+74,2026-10-26,Customer Service & Live Chat,Verifikasi data oleh agen terasa aman tapi agak berulang karena harus kirim ulang bukti struk.
+75,2026-08-15,Customer Service & Live Chat,Tim support proaktif menelepon untuk konfirmasi pengembalian dana yang sempat tertahan.
+76,2026-08-18,Customer Service & Live Chat,Chatbot tidak mengerti pertanyaan spesifik soal gagal transaksi luar negeri.
+77,2026-08-21,Customer Service & Live Chat,Panduan video singkat di menu bantuan sangat membantu orang tua yang baru pakai bank digital.
+78,2026-08-24,Customer Service & Live Chat,Waktu tunggu telepon call center lama dan bikin pulsa cepat habis kalau tidak pakai VoIP.
+79,2026-08-27,Customer Service & Live Chat,Fitur panggilan internet gratis langsung dari dalam aplikasi sangat menolong saat darurat.
+80,2026-08-30,Customer Service & Live Chat,Solusi yang diberikan agen CS akurat dan tidak melempar-lempar ke departemen lain.

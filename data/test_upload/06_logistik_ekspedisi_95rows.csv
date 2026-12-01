@@ -1,0 +1,96 @@
+id;tanggal;layanan;keluhan
+1;2026-08-28;Kecepatan Pengiriman;Pengiriman antar kota cuma butuh 2 hari sudah sampai depan rumah, super ngebut.
+2;2026-08-31;Kecepatan Pengiriman;Paket reguler nyangkut di gudang sortir kota tujuan sampai 5 hari gak gerak sama sekali.
+3;2026-09-03;Kecepatan Pengiriman;Layanan same day beneran tiba sebelum sore sesuai estimasi di aplikasi.
+4;2026-09-06;Kecepatan Pengiriman;Estimasi tiba tanggal 10 tapi baru diantar tanggal 15 tanpa pemberitahuan keterlambatan.
+5;2026-09-09;Kecepatan Pengiriman;Kirim barang ke luar pulau Jawa ternyata lebih cepat dari perkiraan, 3 hari mendarat aman.
+6;2026-09-12;Kecepatan Pengiriman;Paket express bayar lebih mahal tapi tibanya sama lamanya kayak layanan reguler biasa.
+7;2026-09-15;Kecepatan Pengiriman;Pengiriman saat promo tanggal kembar tetap lancar dan cuma telat sehari, masih wajar.
+8;2026-09-18;Kecepatan Pengiriman;Sudah seminggu status paket masih manifest di kota asal, sangat mengecewakan.
+9;2026-09-21;Kecepatan Pengiriman;Pick up paket dari rumah penjual dilakukan di hari yang sama jadi proses kirim cepat.
+10;2026-09-24;Kecepatan Pengiriman;Pengantaran ke daerah kabupaten ternyata cepat banget, gak perlu ambil sendiri ke agen.
+11;2026-09-27;Kecepatan Pengiriman;Paket sempat salah kirim ke gudang provinsi lain jadi muter-muter hampir sepuluh hari.
+12;2026-09-30;Kecepatan Pengiriman;Pengiriman dokumen penting tepat waktu sebelum jam 12 siang, sangat bisa diandalkan.
+13;2026-10-03;Kecepatan Pengiriman;Jadwal pengantaran kurir ke alamat kantor selalu datang malam pas kantor sudah tutup.
+14;2026-10-06;Kecepatan Pengiriman;Kecepatan transit antar hub kota besar stabil dan jarang meleset dari estimasi.
+15;2026-10-09;Kecepatan Pengiriman;Layanan kargo berat sampai dalam 4 hari padahal jaraknya lintas pulau, mantap.
+16;2026-10-12;Kecepatan Pengiriman;Paket tertahan berhari-hari di gudang transit tanpa ada kejelasan alasan operasional.
+17;2026-10-15;Kecepatan Pengiriman;Proses sortir di hub utama sekarang jauh lebih cepat dibanding tahun sebelumnya.
+18;2026-10-18;Kecepatan Pengiriman;Pengiriman makanan beku pakai layanan kilat sampai masih dingin beku sempurna.
+19;2026-10-21;Kecepatan Pengiriman;Sudah dua hari status sedang diantar kurir tapi paket belum juga datang ke rumah.
+20;2026-10-24;Kecepatan Pengiriman;Pengiriman balik retur barang ke penjual berjalan mulus dan cepat terkonfirmasi.
+21;2026-10-27;Kecepatan Pengiriman;Durasi kirim dalam satu provinsi rata-rata cuma 24 jam sudah diterima.
+22;2026-10-30;Kecepatan Pengiriman;Layanan hemat memang lebih lama tapi masih dalam batas estimasi yang dijanjikan.
+23;2026-11-02;Kecepatan Pengiriman;Paket mendadak dikembalikan ke pengirim padahal penerima selalu ada di rumah.
+24;2026-11-05;Kecepatan Pengiriman;Performa pengiriman akhir pekan tetap jalan, hari Minggu pun kurir tetap mengantar.
+25;2026-08-25;Kondisi Paket & Packing;Kardus paket mulus tidak penyok sedikit pun, barang elektronik di dalamnya aman total.
+26;2026-08-28;Kondisi Paket & Packing;Paket datang dalam kondisi kardus basah kuyup kena hujan dan sobek di bagian pojok.
+27;2026-08-31;Kondisi Paket & Packing;Layanan packing kayu dari agen sangat rapi dan kuat untuk kirim barang pecah belah.
+28;2026-09-03;Kondisi Paket & Packing;Stiker fragile sudah ditempel besar tapi dus tetap penyok parah kayak tertindih barang berat.
+29;2026-09-06;Kondisi Paket & Packing;Segel lakban utuh dan paket diterima dalam keadaan kering serta bersih.
+30;2026-09-09;Kondisi Paket & Packing;Botol cairan di dalam paket pecah dan merembes karena penanganan di gudang terlalu kasar.
+31;2026-09-12;Kondisi Paket & Packing;Kirim paket kargo berisi perabotan sampai dengan kondisi utuh tanpa lecet berarti.
+32;2026-09-15;Kondisi Paket & Packing;Plastik pembungkus paket robek terbuka sedikit di pinggir, bikin khawatir isi kurang.
+33;2026-09-18;Kondisi Paket & Packing;Barang belanjaan aman sentosa dan tidak ada tanda-tanda dilempar atau dibanting.
+34;2026-09-21;Kondisi Paket & Packing;Kotak sepatu penyok habis padahal sudah dibungkus bubble wrap tebal oleh penjual.
+35;2026-09-24;Kondisi Paket & Packing;Petugas agen membantu menimbang ulang dan menyarankan packing aman untuk barang kaca.
+36;2026-09-27;Kondisi Paket & Packing;Paket buku sampai rapi dengan sudut yang masih tajam tidak tertekuk.
+37;2026-09-30;Kondisi Paket & Packing;Isi paket rusak berat saat tiba dan proses klaim asuransi pengirimannya berbelit-belit.
+38;2026-10-03;Kondisi Paket & Packing;Kualitas penanganan paket selama transit jauh lebih baik dari ekspedisi sebelah.
+39;2026-10-06;Kondisi Paket & Packing;Ada bekas tumpahan oli di bagian luar kardus paket, untung bagian dalam aman.
+40;2026-10-09;Kondisi Paket & Packing;Paket pakaian dibungkus rapi dan tidak bau apek saat diterima.
+41;2026-10-12;Kondisi Paket & Packing;Kardus penyok ringan di tepi tapi barang di dalam masih berfungsi normal.
+42;2026-10-15;Kondisi Paket & Packing;Label resi tercetak jelas dan tidak luntur meskipun sempat terkena gerimis.
+43;2026-10-18;Kondisi Paket & Packing;Penanganan barang mudah pecah masih perlu ditingkatkan di titik bongkar muat.
+44;2026-10-21;Kondisi Paket & Packing;Asuransi pengiriman langsung mengganti penuh barang yang rusak setelah bukti video dikirim.
+45;2026-10-24;Kondisi Paket & Packing;Paket makanan ringan tidak remuk sama sekali saat sampai di alamat tujuan.
+46;2026-10-27;Kondisi Paket & Packing;Kardus luar terbuka paksa seperti sempat diperiksa tanpa segel ulang yang rapi.
+47;2026-10-30;Kondisi Paket & Packing;Berat dan dimensi paket diukur jujur sesuai timbangan digital di gerai.
+48;2026-11-02;Kondisi Paket & Packing;Kondisi fisik paket selalu terjaga tiap kali kirim stok dagangan ke pelanggan.
+49;2026-11-05;Kurir & Layanan Antar;Kurirnya sopan banget, selalu chat WhatsApp dulu sebelum antar dan titip di tempat aman.
+50;2026-08-25;Kurir & Layanan Antar;Kurir langsung lempar paket lewat pagar tanpa ketuk pintu atau telepon penerima.
+51;2026-08-28;Kurir & Layanan Antar;Mas kurir sabar menunggu saat saya sedang di belakang rumah dan menyerahkan paket dengan ramah.
+52;2026-08-31;Kurir & Layanan Antar;Status tertulis diterima oleh pemilik padahal paket ditaruh begitu saja di depan gerbang.
+53;2026-09-03;Kurir & Layanan Antar;Kurir membantu angkat paket kargo besar sampai teras rumah, pelayanannya top.
+54;2026-09-06;Kurir & Layanan Antar;Nomor telepon kurir yang tertera di aplikasi tidak pernah bisa dihubungi.
+55;2026-09-09;Kurir & Layanan Antar;Foto bukti penerimaan paket jelas menampilkan lokasi dan orang yang menerima.
+56;2026-09-12;Kurir & Layanan Antar;Kurir marah-marah gak sabaran waktu penerima minta waktu cek kondisi paket COD.
+57;2026-09-15;Kurir & Layanan Antar;Penjemputan paket ke toko rutin tepat waktu setiap sore, sangat membantu seller online.
+58;2026-09-18;Kurir & Layanan Antar;Kurir jujur mengembalikan uang kembalian COD sampai recehan tanpa diminta.
+59;2026-09-21;Kurir & Layanan Antar;Kurir mengubah status alamat tidak ditemukan padahal rumah di pinggir jalan besar.
+60;2026-09-24;Kurir & Layanan Antar;Petugas gerai drop off ramah, cekatan scan resi, dan antreannya tidak pernah lama.
+61;2026-09-27;Kurir & Layanan Antar;Kurir tetap mengantar paket dengan jas hujan rapi meskipun cuaca lagi deras.
+62;2026-09-30;Kurir & Layanan Antar;Komunikasi kurir sangat baik, langsung konfirmasi kalau sedang menuju lokasi.
+63;2026-10-03;Kurir & Layanan Antar;Kurir menandai penerima menolak paket secara sepihak tanpa pernah datang ke rumah.
+64;2026-10-06;Kurir & Layanan Antar;Pelayanan gerai cabang dekat rumah buka sampai malam jadi gampang kirim paket habis kerja.
+65;2026-10-09;Kurir & Layanan Antar;Kurir hafal alamat pelanggan tetap di komplek jadi paket jarang salah rumah.
+66;2026-10-12;Kurir & Layanan Antar;Kurir meminta biaya parkir tambahan yang tidak resmi saat mengantar paket reguler.
+67;2026-10-15;Kurir & Layanan Antar;Foto bukti pengiriman cuma gambar gelap buram jadi bingung paket ditaruh di mana.
+68;2026-10-18;Kurir & Layanan Antar;Sikap kurir profesional dan selalu konfirmasi nama penerima sebelum serah terima.
+69;2026-10-21;Kurir & Layanan Antar;Kurir bersedia antar ulang besok paginya saat penerima sedang tidak di tempat.
+70;2026-10-24;Kurir & Layanan Antar;Agen pengiriman menolak paket pick up tanpa alasan jelas pas jam sibuk.
+71;2026-10-27;Kurir & Layanan Antar;Petugas kurir ramah dan langsung kirim foto posisi paket ditaruh di pos satpam.
+72;2026-10-30;Kurir & Layanan Antar;Layanan COD berjalan tertib dan kurir selalu membawa uang kembalian yang cukup.
+73;2026-11-02;Tracking, Resi & Ongkir;Pelacakan resi di web dan aplikasi update real time di setiap titik transit gudang.
+74;2026-11-05;Tracking, Resi & Ongkir;Status tracking tidak berubah selama 4 hari bikin penerima dan pengirim sama-sama cemas.
+75;2026-08-25;Tracking, Resi & Ongkir;Ongkos kirim reguler sangat bersaing dan sering ada potongan diskon untuk kirim banyak.
+76;2026-08-28;Tracking, Resi & Ongkir;Cek resi di aplikasi sering error loading terus saat malam hari.
+77;2026-08-31;Tracking, Resi & Ongkir;Kalkulator estimasi ongkir dan waktu tiba di situs web akurat sesuai tarif di gerai.
+78;2026-09-03;Tracking, Resi & Ongkir;Customer service lewat chat susah dihubungi dan cuma kasih jawaban bot soal paket telat.
+79;2026-09-06;Tracking, Resi & Ongkir;Notifikasi WhatsApp otomatis saat paket sedang dibawa kurir sangat membantu.
+80;2026-09-09;Tracking, Resi & Ongkir;Tarif kargo untuk paket di atas 10 kg jauh lebih hemat dibanding ekspedisi lain.
+81;2026-09-12;Tracking, Resi & Ongkir;Nomor resi baru bisa dilacak setelah lebih dari 12 jam paket diserahkan ke agen.
+82;2026-09-15;Tracking, Resi & Ongkir;Rincian nama kota transit dan jam pemindaian tampil detail di halaman lacak paket.
+83;2026-09-18;Tracking, Resi & Ongkir;Kenaikan tarif ongkir bulan ini terasa lumayan tinggi untuk pengiriman antar pulau.
+84;2026-09-21;Tracking, Resi & Ongkir;Fitur cetak label resi massal memudahkan operasional toko online setiap hari.
+85;2026-09-24;Tracking, Resi & Ongkir;Laporan paket hilang lewat call center lambat ditanggapi dan harus follow up berkali-kali.
+86;2026-09-27;Tracking, Resi & Ongkir;Estimasi berat volumetrik dijelaskan transparan sebelum transaksi pembayaran di kasir.
+87;2026-09-30;Tracking, Resi & Ongkir;Aplikasi mobile kadang tidak menampilkan foto bukti penerimaan yang diunggah kurir.
+88;2026-10-03;Tracking, Resi & Ongkir;Ongkir gratis ongkos jemput paket tanpa minimal jumlah kirim sangat membantu UMKM.
+89;2026-10-06;Tracking, Resi & Ongkir;Pencarian lokasi gerai terdekat di peta aplikasi akurat lengkap dengan jam buka.
+90;2026-10-09;Tracking, Resi & Ongkir;Riwayat pengiriman tersimpan rapi dan bisa dipakai buat klaim komplain dengan cepat.
+91;2026-10-12;Tracking, Resi & Ongkir;Informasi kontak gudang cabang tidak tersedia saat paket perlu diambil sendiri.
+92;2026-10-15;Tracking, Resi & Ongkir;Biaya asuransi pengiriman terjangkau dan cara klaimnya tertulis jelas di syarat layanan.
+93;2026-10-18;Tracking, Resi & Ongkir;Status resi langsung berubah terkirim begitu paket diserahkan ke tangan penerima.
+94;2026-10-21;Tracking, Resi & Ongkir;Sistem resi otomatis marketplace terhubung mulus tanpa perlu input manual di gerai.
+95;2026-10-24;Tracking, Resi & Ongkir;Tarif pengiriman ke wilayah timur Indonesia masih terlalu mahal untuk paket kecil.

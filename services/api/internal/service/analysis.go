@@ -113,11 +113,22 @@ type ExecutiveSummary struct {
 	Sessions          []ExecutiveSessionRow `json:"sessions"`
 }
 
+type TestDatasetInfo struct {
+	Filename    string `json:"filename"`
+	Label       string `json:"label"`
+	Domain      string `json:"domain"`
+	Description string `json:"description"`
+	RowCount    int    `json:"row_count"`
+	Delimiter   string `json:"delimiter"`
+	SizeBytes   int64  `json:"size_bytes"`
+}
+
 type AnalysisService struct {
-	store   *db.Store
-	ml      mlclient.Client
-	broker  *EventBroker
-	demoDir string
+	store         *db.Store
+	ml            mlclient.Client
+	broker        *EventBroker
+	demoDir       string
+	testUploadDir string
 }
 
 func NewAnalysisService(store *db.Store, ml mlclient.Client, broker *EventBroker, demoDir string) *AnalysisService {
@@ -127,6 +138,81 @@ func NewAnalysisService(store *db.Store, ml mlclient.Client, broker *EventBroker
 		broker:  broker,
 		demoDir: demoDir,
 	}
+}
+
+func (s *AnalysisService) SetTestUploadDir(dir string) {
+	s.testUploadDir = dir
+}
+
+func (s *AnalysisService) ListTestDatasets() ([]TestDatasetInfo, error) {
+	if s.testUploadDir == "" {
+		return []TestDatasetInfo{}, nil
+	}
+	entries, err := os.ReadDir(s.testUploadDir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []TestDatasetInfo{}, nil
+		}
+		return nil, err
+	}
+
+	meta := map[string]struct{ label, domain, desc, delim string }{
+		"01_puskesmas_kesehatan_35rows.csv": {"Layanan Puskesmas", "Kesehatan Publik", "Poli umum, apotek, ruang tunggu, dan akses parkir", ","},
+		"02_transportasi_umum_50rows.csv":   {"KRL & Bus Kota", "Transportasi Umum", "Ketepatan waktu, AC kabin, e-ticketing, dan petugas", ","},
+		"03_kampus_akademik_65rows.csv":     {"SIAKAD & Fasilitas Kampus", "Pendidikan Tinggi", "Portal KRS, Wi-Fi lab, pengajaran dosen, dan kantin", ","},
+		"04_bank_digital_fintech_80rows.csv": {"Aplikasi Bank Digital", "Fintech & Perbankan", "Transfer QRIS, login OTP, biaya admin, dan live chat CS", ","},
+		"05_wisata_alam_45rows.csv":         {"Destinasi Wisata Alam", "Pariwisata Alam", "Pemandangan, tiket warung, toilet mushola, dan akses jalan", ","},
+		"06_logistik_ekspedisi_95rows.csv":  {"Ekspedisi & Kurir Paket", "Logistik & Kurir", "Kecepatan kirim, kondisi paket, kurir, resi (delimiter titik koma)", ";"},
+	}
+
+	out := []TestDatasetInfo{}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(strings.ToLower(entry.Name()), ".csv") {
+			continue
+		}
+		fullPath := filepath.Join(s.testUploadDir, entry.Name())
+		info, err := entry.Info()
+		if err != nil {
+			continue
+		}
+		f, err := os.Open(fullPath)
+		if err != nil {
+			continue
+		}
+		parsed, err := parser.ParseFile(entry.Name(), f)
+		_ = f.Close()
+		if err != nil {
+			continue
+		}
+		m, ok := meta[entry.Name()]
+		if !ok {
+			m = struct{ label, domain, desc, delim string }{
+				label: entry.Name(), domain: "Umum", desc: "Dataset uji CSV lokal", delim: ",",
+			}
+		}
+		out = append(out, TestDatasetInfo{
+			Filename:    entry.Name(),
+			Label:       m.label,
+			Domain:      m.domain,
+			Description: m.desc,
+			RowCount:    parsed.TotalRows,
+			Delimiter:   m.delim,
+			SizeBytes:   info.Size(),
+		})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Filename < out[j].Filename })
+	return out, nil
+}
+
+func (s *AnalysisService) ReadTestDatasetFile(filename string) ([]byte, error) {
+	if s.testUploadDir == "" {
+		return nil, os.ErrNotExist
+	}
+	clean := filepath.Base(filename)
+	if clean != filename || !strings.HasSuffix(strings.ToLower(clean), ".csv") || strings.Contains(filename, "..") {
+		return nil, errors.New("nama file dataset uji tidak valid")
+	}
+	return os.ReadFile(filepath.Join(s.testUploadDir, clean))
 }
 
 func (s *AnalysisService) Broker() *EventBroker {

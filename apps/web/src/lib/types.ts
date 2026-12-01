@@ -169,3 +169,13 @@ export interface ExecutiveSummary {
   top_complained_aspect: string;
   sessions: ExecutiveSessionRow[];
 }
+
+export interface TestDatasetInfo {
+  filename: string;
+  label: string;
+  domain: string;
+  description: string;
+  row_count: number;
+  delimiter: string;
+  size_bytes: number;
+}

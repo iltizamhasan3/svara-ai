@@ -3,11 +3,22 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
-    font-family: "Arimo", "Inter", system-ui, -apple-system, sans-serif;
-    background-color: #f7f8fa;
-    color: #1b2430;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #fbfbfd;
+    color: #111827;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   button,
@@ -35,12 +46,17 @@
   h1,
   h2,
   h3 {
-    scroll-margin-top: 80px;
+    scroll-margin-top: 84px;
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

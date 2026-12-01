@@ -17,6 +17,7 @@ import {
 } from "../components/ui";
 import { deleteSession, listSessions, updateSessionMeta } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
+import { PageTransition } from "../lib/motion";
 import type { Session, SessionsListResponse } from "../lib/types";
 
 export function HomePage() {
@@ -90,10 +91,10 @@ export function HomePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Beranda</h1>
+          <h1 className="text-[20px] font-bold text-[#111827] sm:text-[24px]">Workspace</h1>
           <p className="mt-0.5 text-[14px] text-[#5B6573]">
             Ringkasan aktivitas dan riwayat analisis feedback lokal Anda.
           </p>
@@ -293,6 +294,6 @@ export function HomePage() {
           </div>
         </div>
       </Modal>
-    </div>
+    </PageTransition>
   );
 }

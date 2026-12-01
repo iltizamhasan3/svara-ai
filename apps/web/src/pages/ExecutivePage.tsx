@@ -4,6 +4,7 @@ import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentC
 import { Card, EmptyState, ErrorBanner, KpiCard, LoadingSpinner } from "../components/ui";
 import { getExecutiveSummary } from "../lib/api";
 import { formatNumber } from "../lib/format";
+import { PageTransition } from "../lib/motion";
 import type { ExecutiveSummary } from "../lib/types";
 
 export function ExecutivePage() {
@@ -25,7 +26,7 @@ export function ExecutivePage() {
   if (loading) return <LoadingSpinner label="Memuat Dashboard Executive…" />;
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div>
         <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Dashboard Executive</h1>
         <p className="mt-0.5 text-[14px] text-[#5B6573] tabular-nums">
@@ -86,6 +87,6 @@ export function ExecutivePage() {
           />
         )}
       </Card>
-    </div>
+    </PageTransition>
   );
 }

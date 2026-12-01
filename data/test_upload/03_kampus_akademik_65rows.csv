@@ -1,0 +1,66 @@
+id,tanggal,fakultas,feedback
+1,2026-08-13,Portal SIAKAD & KRS,"Server SIAKAD selalu down pas hari pertama war KRS, login muter terus sampai timeout."
+2,2026-08-16,Portal SIAKAD & KRS,"Tampilan portal akademik baru jauh lebih rapi, cek IPK dan transkrip nilai jadi gampang."
+3,2026-08-19,Portal SIAKAD & KRS,Tombol simpan KRS sering mental balik ke halaman login padahal kelas sudah dipilih semua.
+4,2026-08-22,Portal SIAKAD & KRS,Fitur unduh kartu ujian dan jadwal kuliah langsung berbentuk PDF sangat praktis.
+5,2026-08-25,Portal SIAKAD & KRS,Sinkronisasi pembayaran UKT ke status aktif mahasiswa kadang butuh waktu dua hari kerja.
+6,2026-08-28,Portal SIAKAD & KRS,Notifikasi jadwal bimbingan skripsi di portal membantu banget biar gak lupa revisi.
+7,2026-08-31,Portal SIAKAD & KRS,"Halaman SIAKAD di HP berantakan dan tabel matkul kepotong ke samping, susah diklik."
+8,2026-09-03,Portal SIAKAD & KRS,Pengisian kuesioner evaluasi dosen wajib sebelum lihat nilai berjalan lancar tanpa bug.
+9,2026-09-06,Portal SIAKAD & KRS,Sistem presensi QR di kelas sering gagal scan kalau sinyal seluler di gedung lagi lemah.
+10,2026-09-09,Portal SIAKAD & KRS,Riwayat cicilan dan tagihan semester tampil transparan di menu keuangan mahasiswa.
+11,2026-09-12,Portal SIAKAD & KRS,Kuota kelas mata kuliah pilihan habis dalam 30 detik tapi server malah error 502.
+12,2026-09-15,Portal SIAKAD & KRS,"Reset password akun akademik sekarang otomatis lewat email kampus, gak perlu ke bagian IT."
+13,2026-09-18,Portal SIAKAD & KRS,Menu unggah berkas yudisium batas ukuran filenya terlalu kecil cuma 1 MB.
+14,2026-09-21,Portal SIAKAD & KRS,Integrasi kalender akademik ke Google Calendar bikin jadwal UTS UAS gampang dipantau.
+15,2026-09-24,Portal SIAKAD & KRS,Akses nilai akhir semester tepat waktu dan transparan dengan bobot komponen penilaian.
+16,2026-09-27,Portal SIAKAD & KRS,Kalau buka SIAKAD pakai browser Safari sering error session expired mendadak.
+17,2026-09-30,Portal SIAKAD & KRS,Fitur chat dengan dosen wali di dalam portal jarang dibalas karena tidak ada notif email.
+18,2026-10-03,Wi-Fi & Lab Komputer,"Wi-Fi kampus di gedung teknik kencang banget, upload tugas video dan pull repo lancar jaya."
+19,2026-10-06,Wi-Fi & Lab Komputer,Koneksi Wi-Fi di lantai 3 fakultas ekonomi sering putus nyambung tiap 10 menit.
+20,2026-10-09,Wi-Fi & Lab Komputer,Komputer di lab pemrograman spesifikasinya tinggi dan semua software IDE sudah terpasang.
+21,2026-10-12,Wi-Fi & Lab Komputer,Login portal Wi-Fi mahasiswa sering minta ulang username tiap pindah gedung.
+22,2026-10-15,Wi-Fi & Lab Komputer,Beberapa colokan listrik di ruang diskusi dan lab komputer sudah longgar dan gak nyala.
+23,2026-10-18,Wi-Fi & Lab Komputer,Kecepatan internet perpustakaan stabil buat akses jurnal internasional dan Zoom rapat.
+24,2026-10-21,Wi-Fi & Lab Komputer,AC di lab jaringan dingin pol tapi beberapa mouse dan keyboard sudah agak rusak.
+25,2026-08-10,Wi-Fi & Lab Komputer,Jaringan Wi-Fi di area taman belajar hampir tidak dapat sinyal sama sekali.
+26,2026-08-13,Wi-Fi & Lab Komputer,Teknisi lab responsif bantu mahasiswa yang kesulitan konfigurasi virtual machine.
+27,2026-08-16,Wi-Fi & Lab Komputer,Bandwith internet mendadak lemot parah kalau dipakai ujian serentak satu angkatan.
+28,2026-08-19,Wi-Fi & Lab Komputer,Proyektor di ruang kelas 204 warnanya pudar dan kabel HDMI sering kendor.
+29,2026-08-22,Wi-Fi & Lab Komputer,Akses gratis jurnal IEEE dan ScienceDirect lewat jaringan kampus sangat membantu riset.
+30,2026-08-25,Wi-Fi & Lab Komputer,Ruang lab robotika alat praktikumnya lengkap dan tertata rapi.
+31,2026-08-28,Wi-Fi & Lab Komputer,Server e-learning sering lambat pas deadline pengumpulan tugas jam 23.55.
+32,2026-08-31,Wi-Fi & Lab Komputer,Sinyal Wi-Fi di auditorium utama kuat walaupun ruangan penuh ratusan mahasiswa.
+33,2026-09-03,Wi-Fi & Lab Komputer,"Monitor di beberapa meja lab grafis masih resolusi rendah, kurang enak buat desain."
+34,2026-09-06,Dosen & Pengajaran,Dosen pengampu mata kuliah inti sangat komunikatif dan memberi contoh studi kasus nyata.
+35,2026-09-09,Dosen & Pengajaran,"Materi slide kuliah selalu diunggah ke LMS sebelum kelas dimulai, enak buat belajar mandiri."
+36,2026-09-12,Dosen & Pengajaran,Ada beberapa kelas yang dosennya sering reschedule mendadak ke hari Sabtu tanpa diskusi.
+37,2026-09-15,Dosen & Pengajaran,"Bimbingan tugas akhir lancar, dosen pembimbing rutin kasih masukan detail tiap minggu."
+38,2026-09-18,Dosen & Pengajaran,Penjelasan praktikum oleh asisten laboratorium jelas dan sabar bantu debug error.
+39,2026-09-21,Dosen & Pengajaran,Kurikulum semester atas sudah relevan dengan kebutuhan industri teknologi saat ini.
+40,2026-09-24,Dosen & Pengajaran,"Umpan balik tugas mingguan jarang diberikan, tahu-tahu keluar nilai akhir di akhir semester."
+41,2026-09-27,Dosen & Pengajaran,Diskusi kelas interaktif dan mahasiswa didorong berani presentasi pendapat sendiri.
+42,2026-09-30,Dosen & Pengajaran,Jadwal kuliah pengganti sering bentrok dengan jam praktikum mata kuliah lain.
+43,2026-10-03,Dosen & Pengajaran,Dosen tamu dari praktisi industri memberi wawasan baru yang tidak ada di buku teks.
+44,2026-10-06,Dosen & Pengajaran,Penyampaian materi di kelas besar terlalu cepat jadi mahasiswa belakang susah mengikuti.
+45,2026-10-09,Dosen & Pengajaran,Program magang merdeka dibantu penuh oleh koordinator prodi sampai konversi SKS beres.
+46,2026-10-12,Dosen & Pengajaran,"Rekaman kuliah hybrid kualitas audionya kurang jernih, suara dosen sering tenggelam."
+47,2026-10-15,Dosen & Pengajaran,Penilaian proyek kelompok adil karena ada peer review antar anggota tim.
+48,2026-10-18,Dosen & Pengajaran,Admin tata usaha prodi cepat memproses surat pengantar penelitian lapangan.
+49,2026-10-21,Dosen & Pengajaran,Jam konsultasi dosen kadang tidak sesuai jadwal yang tertera di pintu ruangan.
+50,2026-08-10,Perpustakaan & Kantin,"Perpustakaan pusat nyaman banget, ruang bacanya tenang dan banyak sofa buat kerja kelompok."
+51,2026-08-13,Perpustakaan & Kantin,Koleksi buku referensi terbaru di perpustakaan lumayan lengkap dan peminjaman bisa mandiri.
+52,2026-08-16,Perpustakaan & Kantin,Harga makanan di kantin kampus terjangkau buat kantong mahasiswa dan menunya variatif.
+53,2026-08-19,Perpustakaan & Kantin,Kantin pas jam istirahat siang terlalu padat dan banyak meja kotor belum sempat dibersihkan.
+54,2026-08-22,Perpustakaan & Kantin,Jam buka perpustakaan sampai jam 9 malam saat pekan ujian sangat membantu mahasiswa.
+55,2026-08-25,Perpustakaan & Kantin,Toilet di gedung kuliah bersama sering kehabisan tisu dan lantainya becek.
+56,2026-08-28,Perpustakaan & Kantin,"Mushola kampus bersih, sajadah wangi, dan tempat wudhunya luas tidak antre lama."
+57,2026-08-31,Perpustakaan & Kantin,Pembayaran non-tunai pakai QRIS sudah diterima hampir di semua stan kantin.
+58,2026-09-03,Perpustakaan & Kantin,Ruang diskusi berkapasitas kecil di perpus harus booking jauh hari karena selalu penuh.
+59,2026-09-06,Perpustakaan & Kantin,Parkiran motor mahasiswa belakang gedung sering penuh kalau datang lewat jam 9 pagi.
+60,2026-09-09,Perpustakaan & Kantin,Kualitas udara di taman kampus sejuk banyak pohon rindang buat istirahat antar kelas.
+61,2026-09-12,Perpustakaan & Kantin,Air minum isi ulang gratis di koridor gedung sering kosong pas sore hari.
+62,2026-09-15,Perpustakaan & Kantin,Kebersihan ruang kelas terjaga dan papan tulis selalu dibersihkan sebelum jam pertama.
+63,2026-09-18,Perpustakaan & Kantin,Sistem peminjaman ruang rapat organisasi mahasiswa proses suratnya masih terlalu berbelit.
+64,2026-09-21,Perpustakaan & Kantin,Koperasi kampus menyediakan alat tulis dan jasa print murah dengan antrean tertib.
+65,2026-09-24,Perpustakaan & Kantin,Penerangan jalan di area parkir belakang terlalu gelap kalau pulang kegiatan malam.

@@ -1,13 +1,15 @@
-import {
-  useEffect,
-  useRef,
-  type ButtonHTMLAttributes,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
 } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { formatSentimentLabel, formatStatusLabel } from "../lib/format";
+import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
+import { cn } from "../lib/utils";
 import type { SentimentLabel, SessionStatus } from "../lib/types";
 
 export function Card({
@@ -19,7 +21,10 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-[12px] border border-[#E3E7ED] bg-white p-5 ${className}`}
+      className={cn(
+        "rounded-[14px] border border-[#E5E7EB] bg-white p-5 transition-colors",
+        className
+      )}
     >
       {children}
     </div>
@@ -44,12 +49,17 @@ export function KpiCard({
         ? "text-[#B3361F]"
         : tone === "neutral"
           ? "text-[#5B6573]"
-          : "text-[#1B2430]";
+          : "text-[#111827]";
 
   return (
-    <div className="rounded-[12px] border border-[#E3E7ED] bg-white px-5 py-4">
-      <div className="text-[13px] text-[#5B6573]">{label}</div>
-      <div className={`mt-1 text-[22px] font-bold leading-tight tabular-nums sm:text-[28px] ${toneClass}`}>
+    <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-4 transition-colors hover:border-[#D1D5DB]">
+      <div className="text-[13px] font-medium text-[#5B6573]">{label}</div>
+      <div
+        className={cn(
+          "mt-1 text-[22px] font-bold leading-tight tracking-tight tabular-nums sm:text-[28px]",
+          toneClass
+        )}
+      >
         {value}
       </div>
       {sublabel ? (
@@ -67,7 +77,10 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#2347B8] active:bg-[#1C3AA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={cn(
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] active:bg-[#1C3AA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
     >
       {children}
     </button>
@@ -82,7 +95,10 @@ export function SecondaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF0F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={cn(
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-[background-color,border-color,transform] duration-150 hover:border-[#9CA3AF] hover:bg-[#F9FAFB] active:scale-[0.985] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
     >
       {children}
     </button>
@@ -97,7 +113,10 @@ export function DangerButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#B3361F] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#9A2B16] active:bg-[#822211] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3361F] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={cn(
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#B3361F] px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9A2B16] active:scale-[0.985] active:bg-[#822211] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3361F] disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
     >
       {children}
     </button>
@@ -113,7 +132,10 @@ export function TextInput({
     <input
       autoComplete={autoComplete}
       {...props}
-      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] placeholder:text-[#636D7C] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
+      className={cn(
+        "h-[44px] rounded-[10px] border border-[#D1D5DB] bg-white px-3.5 text-[14px] text-[#111827] placeholder:text-[#636D7C] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/25",
+        className
+      )}
     />
   );
 }
@@ -126,7 +148,10 @@ export function SelectInput({
   return (
     <select
       {...props}
-      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
+      className={cn(
+        "h-[44px] rounded-[10px] border border-[#D1D5DB] bg-white px-3.5 text-[14px] text-[#111827] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/25",
+        className
+      )}
     >
       {children}
     </select>
@@ -138,7 +163,7 @@ export function ErrorBanner({ message }: { message: string }) {
     <div
       role="alert"
       aria-live="polite"
-      className="rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]"
+      className="rounded-[12px] border border-[#F3C6BD] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]"
     >
       {message}
     </div>
@@ -157,7 +182,10 @@ export function StatusPill({ status }: { status: SessionStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold ${styles}`}
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
+        styles
+      )}
     >
       {formatStatusLabel(status)}
     </span>
@@ -174,7 +202,10 @@ export function SentimentBadge({ sentiment }: { sentiment: SentimentLabel }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-bold ${styles}`}
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
+        styles
+      )}
     >
       {formatSentimentLabel(sentiment)}
     </span>
@@ -194,51 +225,59 @@ export function Modal({
   children: ReactNode;
   maxWidthClass?: string;
 }) {
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const prevFocused = document.activeElement as HTMLElement | null;
-    closeBtnRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      prevFocused?.focus();
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={onClose}
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      <div
-        className={`max-h-[90vh] w-full overflow-y-auto overscroll-contain ${maxWidthClass} rounded-[12px] border border-[#E3E7ED] bg-white p-6 shadow-lg`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h3 className="text-[16px] font-bold text-[#1B2430]">{title}</h3>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+      <AnimatePresence>
+        {open ? (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: APPLE_EASE }}
+                className="fixed inset-0 z-50 bg-[#111827]/35 overscroll-contain"
+              />
+            </Dialog.Overlay>
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overscroll-contain">
+              <Dialog.Content asChild>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                  transition={APPLE_SPRING}
+                  className={cn(
+                    "max-h-[90vh] w-full overflow-y-auto overscroll-contain rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_20px_50px_rgba(17,24,39,0.16)] focus:outline-none",
+                    maxWidthClass
+                  )}
+                >
+                  <div className="mb-4 flex items-center justify-between gap-4">
+                    <Dialog.Title className="text-[17px] font-bold text-[#111827]">
+                      {title}
+                    </Dialog.Title>
+                    <Dialog.Close asChild>
+                      <button
+                        type="button"
+                        aria-label="Tutup modal"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#5B6573] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </Dialog.Close>
+                  </div>
+                  {children}
+                </motion.div>
+              </Dialog.Content>
+            </div>
+          </Dialog.Portal>
+        ) : null}
+      </AnimatePresence>
+    </Dialog.Root>
   );
 }
 
@@ -268,8 +307,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-[#CBD2DC] bg-white px-6 py-12 text-center">
-      <div className="text-[16px] font-bold text-[#1B2430]">{title}</div>
+    <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[#D1D5DB] bg-white px-6 py-12 text-center">
+      <div className="text-[16px] font-bold text-[#111827]">{title}</div>
       <p className="mt-1 max-w-md text-[14px] text-[#5B6573]">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

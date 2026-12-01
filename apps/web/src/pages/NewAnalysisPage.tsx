@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, FileSpreadsheet, UploadCloud } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, CheckCircle2, Download, FileSpreadsheet, FolderOpen, UploadCloud } from "lucide-react";
 import {
   Card,
   ErrorBanner,
@@ -12,18 +13,22 @@ import {
 import {
   createSessionFromPreset,
   getDemoPresets,
+  getTestDatasetDownloadUrl,
+  getTestDatasets,
   startDiscoverAspects,
   updateSessionMeta,
   uploadDataset,
 } from "../lib/api";
 import { formatNumber } from "../lib/format";
-import type { DemoPreset, Session } from "../lib/types";
+import { APPLE_SPRING, PageTransition } from "../lib/motion";
+import type { DemoPreset, Session, TestDatasetInfo } from "../lib/types";
 
 export function NewAnalysisPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [presets, setPresets] = useState<DemoPreset[]>([]);
+  const [testDatasets, setTestDatasets] = useState<TestDatasetInfo[]>([]);
   const [name, setName] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [textCol, setTextCol] = useState("");
@@ -37,6 +42,9 @@ export function NewAnalysisPage() {
     getDemoPresets()
       .then(setPresets)
       .catch(() => setPresets([]));
+    getTestDatasets()
+      .then(setTestDatasets)
+      .catch(() => setTestDatasets([]));
   }, []);
 
   async function handleFile(file: File) {
@@ -108,9 +116,9 @@ export function NewAnalysisPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div>
-        <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Analisis Baru</h1>
+        <h1 className="text-[20px] font-bold text-[#111827] sm:text-[24px]">Analisis Baru</h1>
         <p className="mt-0.5 text-[14px] text-[#5B6573]">
           Unggah dataset CSV/XLSX dari domain apa pun, periksa pratinjau, lalu deteksi aspek
           sebelum analisis sentimen IndoBERT.
@@ -159,10 +167,12 @@ export function NewAnalysisPage() {
 
         {!session ? (
           <>
-            <div
+            <motion.div
               role="button"
               tabIndex={0}
               aria-label="Unggah file CSV atau XLSX dengan klik atau tekan Enter"
+              animate={{ scale: dragging ? 1.01 : 1 }}
+              transition={APPLE_SPRING}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
@@ -176,14 +186,14 @@ export function NewAnalysisPage() {
                   fileInputRef.current?.click();
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-[12px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
                 dragging
                   ? "border-[#2F5BEA] bg-[#EEF3FE]"
                   : "border-[#CBD2DC] bg-[#F7F8FA] hover:border-[#2F5BEA]"
               }`}
             >
               <UploadCloud className="h-10 w-10 text-[#2F5BEA]" aria-hidden="true" />
-              <div className="mt-3 text-[15px] font-bold text-[#1B2430]">
+              <div className="mt-3 text-[15px] font-bold text-[#111827]">
                 {uploading
                   ? "Membaca & memvalidasi file…"
                   : "Seret file CSV atau XLSX ke sini, atau klik untuk memilih"}
@@ -201,7 +211,61 @@ export function NewAnalysisPage() {
                   if (f) void handleFile(f);
                 }}
               />
-            </div>
+            </motion.div>
+
+            {testDatasets.length > 0 ? (
+              <div className="rounded-[14px] border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
+                      <FolderOpen className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
+                      <span>Dataset Uji Unseen Siap Drag &amp; Drop ({testDatasets.length} Domain)</span>
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-[#5B6573]">
+                      Dataset ini tidak pernah dipakai untuk training maupun kalibrasi. Unduh lalu
+                      geser ke kotak upload di atas, atau tarik langsung dari folder{" "}
+                      <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111827]">
+                        data/test_upload/
+                      </code>
+                      .
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {testDatasets.map((ds) => (
+                    <div
+                      key={ds.filename}
+                      className="flex flex-col justify-between rounded-[12px] border border-[#E5E7EB] bg-white p-3.5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-[#2F5BEA]">{ds.domain}</span>
+                          <span className="rounded-full bg-[#F4F5F8] px-2 py-0.5 font-mono text-[11px] text-[#5B6573] tabular-nums">
+                            {formatNumber(ds.row_count)} baris ·{" "}
+                            {ds.delimiter === ";" ? "semicolon" : "koma"}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-[14px] font-bold text-[#111827]">{ds.label}</div>
+                        <p className="mt-0.5 text-[12px] text-[#5B6573]">{ds.description}</p>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F3F4F6] pt-2.5">
+                        <span className="truncate font-mono text-[11px] text-[#636D7C]">
+                          {ds.filename}
+                        </span>
+                        <a
+                          href={getTestDatasetDownloadUrl(ds.filename)}
+                          download={ds.filename}
+                          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[8px] border border-[#D1D5DB] bg-white px-2.5 text-[12px] font-semibold text-[#111827] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Unduh CSV</span>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             {presets.length > 0 ? (
               <div className="pt-2">
@@ -337,7 +401,7 @@ export function NewAnalysisPage() {
             </div>
 
             <div className="flex items-center justify-end gap-3 border-t border-[#E3E7ED] pt-4">
-              <SecondaryButton onClick={() => navigate("/")}>Batal</SecondaryButton>
+              <SecondaryButton onClick={() => navigate("/workspace")}>Batal</SecondaryButton>
               <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
                 <span>{starting ? "Memulai…" : "Deteksi Aspek"}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -346,6 +410,6 @@ export function NewAnalysisPage() {
           </div>
         )}
       </Card>
-    </div>
+    </PageTransition>
   );
 }

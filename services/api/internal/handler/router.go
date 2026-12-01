@@ -33,6 +33,8 @@ func NewRouter(svc *service.AnalysisService, maxUploadMB int64) http.Handler {
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Get("/health", s.handleHealth)
 		api.Get("/demo-presets", s.handleDemoPresets)
+		api.Get("/test-datasets", s.handleListTestDatasets)
+		api.Get("/test-datasets/{filename}", s.handleDownloadTestDataset)
 		api.Get("/executive", s.handleExecutive)
 
 		api.Route("/sessions", func(sr chi.Router) {
@@ -102,6 +104,32 @@ func (s *Server) handleDemoPresets(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"presets": presets})
+}
+
+func (s *Server) handleListTestDatasets(w http.ResponseWriter, _ *http.Request) {
+	datasets, err := s.svc.ListTestDatasets()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"datasets": datasets})
+}
+
+func (s *Server) handleDownloadTestDataset(w http.ResponseWriter, r *http.Request) {
+	filename := chi.URLParam(r, "filename")
+	data, err := s.svc.ReadTestDatasetFile(filename)
+	if err != nil {
+		if strings.Contains(err.Error(), "tidak valid") {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeError(w, http.StatusNotFound, "dataset uji tidak ditemukan")
+		return
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
 }
 
 func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request) {

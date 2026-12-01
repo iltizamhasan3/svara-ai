@@ -9,6 +9,7 @@ import type {
   Session,
   SessionDetail,
   SessionsListResponse,
+  TestDatasetInfo,
 } from "./types";
 
 const API_BASE = "/api/v1";
@@ -40,6 +41,15 @@ export function getHealth(): Promise<HealthResponse> {
 export async function getDemoPresets(): Promise<DemoPreset[]> {
   const data = await requestJSON<{ presets: DemoPreset[] }>("/demo-presets");
   return data.presets;
+}
+
+export async function getTestDatasets(): Promise<TestDatasetInfo[]> {
+  const data = await requestJSON<{ datasets: TestDatasetInfo[] }>("/test-datasets");
+  return data.datasets ?? [];
+}
+
+export function getTestDatasetDownloadUrl(filename: string): string {
+  return `${API_BASE}/test-datasets/${encodeURIComponent(filename)}`;
 }
 
 export function listSessions(): Promise<SessionsListResponse> {

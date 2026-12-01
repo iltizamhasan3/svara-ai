@@ -8,6 +8,7 @@ import {
   startDiscoverAspects,
   subscribeSessionEvents,
 } from "../lib/api";
+import { PageTransition } from "../lib/motion";
 import type { Session } from "../lib/types";
 
 const STAGES = [
@@ -98,7 +99,7 @@ export function ProcessingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <PageTransition className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">
           {session?.name || "Memproses Analisis"}
@@ -169,16 +170,16 @@ export function ProcessingPage() {
 
         <div className="flex flex-wrap justify-between gap-3 border-t border-[#E3E7ED] pt-4">
           <Link
-            to="/"
-            className="inline-flex h-[44px] items-center justify-center rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF0F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+            to="/workspace"
+            className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
           >
-            Kembali ke Beranda
+            Kembali ke Workspace
           </Link>
           {status === "failed" ? (
             <PrimaryButton onClick={() => void handleRetry()}>Coba Lagi</PrimaryButton>
           ) : null}
         </div>
       </Card>
-    </div>
+    </PageTransition>
   );
 }

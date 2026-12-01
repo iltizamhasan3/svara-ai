@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, GitMerge, Pencil, Plus } from "lucide-react";
 import {
   Card,
@@ -25,6 +26,7 @@ import {
   updateAspectDraft,
   type AspectDraft,
 } from "../lib/aspectReview";
+import { APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { Session } from "../lib/types";
 
 export function AspectReviewPage() {
@@ -126,7 +128,7 @@ export function AspectReviewPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageTransition className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">
@@ -177,16 +179,16 @@ export function AspectReviewPage() {
         {drafts.map((aspect) => {
           const isMergePicked = mergeSelected.includes(aspect.id);
           return (
-            <Card
-              key={aspect.id}
-              className={`transition-colors ${
-                aspect.included
-                  ? isMergePicked
-                    ? "border-[#2F5BEA] ring-2 ring-[#EEF3FE]"
-                    : "border-[#E3E7ED]"
-                  : "border-[#E3E7ED] bg-[#F7F8FA]/70 opacity-65"
-              }`}
-            >
+            <motion.div key={aspect.id} layout transition={APPLE_SPRING}>
+              <Card
+                className={`h-full transition-colors ${
+                  aspect.included
+                    ? isMergePicked
+                      ? "border-[#2F5BEA] ring-2 ring-[#EEF3FE]"
+                      : "border-[#E5E7EB]"
+                    : "border-[#E5E7EB] bg-[#F7F8FA]/70 opacity-65"
+                }`}
+              >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
                   <button
@@ -275,18 +277,19 @@ export function AspectReviewPage() {
                   ))}
                 </div>
               ) : null}
-            </Card>
+              </Card>
+            </motion.div>
           );
         })}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E7ED] pt-5">
         <Link
-          to="/"
-          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+          to="/workspace"
+          className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Kembali ke Beranda</span>
+          <span>Kembali ke Workspace</span>
         </Link>
         <PrimaryButton
           disabled={submitting || includedCount === 0}
@@ -407,6 +410,6 @@ export function AspectReviewPage() {
           </div>
         </div>
       </Modal>
-    </div>
+    </PageTransition>
   );
 }

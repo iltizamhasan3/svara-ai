@@ -124,6 +124,32 @@ type TestDatasetInfo struct {
 	SizeBytes   int64  `json:"size_bytes"`
 }
 
+type ctxKey string
+
+const userIDContextKey ctxKey = "svara_user_id"
+
+// WithUserID attaches the authenticated user ID to a request context for multi-user session isolation.
+func WithUserID(ctx context.Context, userID string) context.Context {
+	return context.WithValue(ctx, userIDContextKey, strings.TrimSpace(userID))
+}
+
+// UserIDFromContext extracts the authenticated user ID from context (empty string when unscoped).
+func UserIDFromContext(ctx context.Context) string {
+	v, _ := ctx.Value(userIDContextKey).(string)
+	return strings.TrimSpace(v)
+}
+
+func (s *AnalysisService) requireSessionOwnership(ctx context.Context, id string) (*db.Session, error) {
+	sess, err := s.store.GetSession(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if uid := UserIDFromContext(ctx); uid != "" && sess.UserID != uid {
+		return nil, db.ErrNotFound
+	}
+	return sess, nil
+}
+
 type AnalysisService struct {
 	store         *db.Store
 	ml            mlclient.Client
@@ -328,18 +354,19 @@ func (s *AnalysisService) CreateSessionFromUpload(
 	}
 
 	sess := &db.Session{
-		ID:          sessionID,
-		Name:        strings.TrimSpace(name),
-		Filename:    ds.Filename,
-		TextColumn:  textCol,
-		DateColumn:  dateCol,
-		Headers:     ds.Headers,
-		Preview:     ds.Preview,
-		TotalRows:   ds.TotalRows,
-		ValidRows:   len(feedbackRows),
-		SkippedRows: skipped,
-		Status:      "uploaded",
-		Progress:    0,
+		ID:           sessionID,
+		UserID:       UserIDFromContext(ctx),
+		Name:         strings.TrimSpace(name),
+		Filename:     ds.Filename,
+		TextColumn:   textCol,
+		DateColumn:   dateCol,
+		Headers:      ds.Headers,
+		Preview:      ds.Preview,
+		TotalRows:    ds.TotalRows,
+		ValidRows:    len(feedbackRows),
+		SkippedRows:  skipped,
+		Status:       "uploaded",
+		Progress:     0,
 		CurrentStage: "Menunggu deteksi aspek",
 	}
 	if err := s.store.CreateSession(ctx, sess); err != nil {
@@ -377,11 +404,11 @@ func extractFeedbackRows(sessionID string, parsedRows []parser.Row, textCol, dat
 }
 
 func (s *AnalysisService) ListSessions(ctx context.Context) ([]db.Session, error) {
-	return s.store.ListSessions(ctx)
+	return s.store.ListSessionsByUser(ctx, UserIDFromContext(ctx))
 }
 
 func (s *AnalysisService) GetSessionDetail(ctx context.Context, id string) (*SessionDetail, error) {
-	sess, err := s.store.GetSession(ctx, id)
+	sess, err := s.requireSessionOwnership(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -393,7 +420,7 @@ func (s *AnalysisService) GetSessionDetail(ctx context.Context, id string) (*Ses
 }
 
 func (s *AnalysisService) UpdateSessionMeta(ctx context.Context, id, name, textCol, dateCol string) (*db.Session, error) {
-	sess, err := s.store.GetSession(ctx, id)
+	sess, err := s.requireSessionOwnership(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -413,6 +440,9 @@ func (s *AnalysisService) UpdateSessionMeta(ctx context.Context, id, name, textC
 }
 
 func (s *AnalysisService) DeleteSession(ctx context.Context, id string) error {
+	if _, err := s.requireSessionOwnership(ctx, id); err != nil {
+		return err
+	}
 	return s.store.DeleteSession(ctx, id)
 }
 
@@ -428,7 +458,7 @@ func (s *AnalysisService) emitProgress(ctx context.Context, sessionID, status st
 }
 
 func (s *AnalysisService) StartDiscoverAspects(ctx context.Context, sessionID string) error {
-	if _, err := s.store.GetSession(ctx, sessionID); err != nil {
+	if _, err := s.requireSessionOwnership(ctx, sessionID); err != nil {
 		return err
 	}
 	s.emitProgress(ctx, sessionID, "discovering", 10, "Menyiapkan teks feedback", "", nil)
@@ -509,7 +539,7 @@ func (s *AnalysisService) StartDiscoverAspects(ctx context.Context, sessionID st
 }
 
 func (s *AnalysisService) SaveConfirmedAspects(ctx context.Context, sessionID string, incoming []ConfirmAspectPayload) ([]db.Aspect, error) {
-	if _, err := s.store.GetSession(ctx, sessionID); err != nil {
+	if _, err := s.requireSessionOwnership(ctx, sessionID); err != nil {
 		return nil, err
 	}
 	if len(incoming) == 0 {
@@ -563,7 +593,7 @@ func (s *AnalysisService) SaveConfirmedAspects(ctx context.Context, sessionID st
 }
 
 func (s *AnalysisService) StartAnalyzeSentiment(ctx context.Context, sessionID string) error {
-	if _, err := s.store.GetSession(ctx, sessionID); err != nil {
+	if _, err := s.requireSessionOwnership(ctx, sessionID); err != nil {
 		return err
 	}
 	aspects, err := s.store.GetAspects(ctx, sessionID)
@@ -659,7 +689,7 @@ func (s *AnalysisService) StartAnalyzeSentiment(ctx context.Context, sessionID s
 }
 
 func (s *AnalysisService) GetDashboard(ctx context.Context, sessionID string, filter DashboardFilter) (*DashboardResponse, error) {
-	sess, err := s.store.GetSession(ctx, sessionID)
+	sess, err := s.requireSessionOwnership(ctx, sessionID)
 	if err != nil {
 		return nil, err
 	}
@@ -800,7 +830,7 @@ func (s *AnalysisService) GetDashboard(ctx context.Context, sessionID string, fi
 }
 
 func (s *AnalysisService) GetExecutiveSummary(ctx context.Context) (*ExecutiveSummary, error) {
-	sessions, err := s.store.ListSessions(ctx)
+	sessions, err := s.store.ListSessionsByUser(ctx, UserIDFromContext(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -863,7 +893,7 @@ func (s *AnalysisService) GetExecutiveSummary(ctx context.Context) (*ExecutiveSu
 }
 
 func (s *AnalysisService) ExportCSV(ctx context.Context, sessionID string) ([]byte, string, error) {
-	sess, err := s.store.GetSession(ctx, sessionID)
+	sess, err := s.requireSessionOwnership(ctx, sessionID)
 	if err != nil {
 		return nil, "", err
 	}

@@ -14,6 +14,7 @@ import (
 
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/auth"
 	"github.com/iltizamhasan3/svara-ai/services/api/internal/db"
+	"github.com/iltizamhasan3/svara-ai/services/api/internal/service"
 )
 
 const (
@@ -73,6 +74,7 @@ func (s *Server) authContextMiddleware(next http.Handler) http.Handler {
 			if c, err := r.Cookie(sessionCookieName); err == nil && c.Value != "" {
 				if user, err := s.store.GetUserByAuthToken(r.Context(), c.Value); err == nil && user != nil {
 					ctx := context.WithValue(r.Context(), userContextKey, user)
+					ctx = service.WithUserID(ctx, user.ID)
 					next.ServeHTTP(w, r.WithContext(ctx))
 					return
 				}

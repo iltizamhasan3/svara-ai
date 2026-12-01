@@ -18,6 +18,7 @@ var ErrNotFound = errors.New("data tidak ditemukan")
 
 type Session struct {
 	ID            string              `json:"id"`
+	UserID        string              `json:"user_id,omitempty"`
 	Name          string              `json:"name"`
 	Filename      string              `json:"filename"`
 	TextColumn    string              `json:"text_column"`
@@ -234,6 +235,9 @@ CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
 			return err
 		}
 	}
+	if _, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)`); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -256,12 +260,12 @@ func (s *Store) CreateSession(ctx context.Context, sess *Session) error {
 
 	_, err := s.db.ExecContext(ctx, `
 		INSERT INTO sessions (
-			id, name, filename, text_column, date_column, headers_json, preview_json,
+			id, user_id, name, filename, text_column, date_column, headers_json, preview_json,
 			total_rows, valid_rows, skipped_rows, status, progress, current_stage,
 			error_message, model_info_json, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
-		sess.ID, sess.Name, sess.Filename, sess.TextColumn, sess.DateColumn,
+		sess.ID, sess.UserID, sess.Name, sess.Filename, sess.TextColumn, sess.DateColumn,
 		string(headersJSON), string(previewJSON),
 		sess.TotalRows, sess.ValidRows, sess.SkippedRows,
 		sess.Status, sess.Progress, sess.CurrentStage,
@@ -274,7 +278,7 @@ func scanSession(scanner interface{ Scan(dest ...any) error }) (*Session, error)
 	var sess Session
 	var headersJSON, previewJSON, modelJSON string
 	err := scanner.Scan(
-		&sess.ID, &sess.Name, &sess.Filename, &sess.TextColumn, &sess.DateColumn,
+		&sess.ID, &sess.UserID, &sess.Name, &sess.Filename, &sess.TextColumn, &sess.DateColumn,
 		&headersJSON, &previewJSON,
 		&sess.TotalRows, &sess.ValidRows, &sess.SkippedRows,
 		&sess.Status, &sess.Progress, &sess.CurrentStage,
@@ -300,7 +304,7 @@ func scanSession(scanner interface{ Scan(dest ...any) error }) (*Session, error)
 
 func (s *Store) GetSession(ctx context.Context, id string) (*Session, error) {
 	row := s.db.QueryRowContext(ctx, `
-		SELECT id, name, filename, text_column, date_column, headers_json, preview_json,
+		SELECT id, user_id, name, filename, text_column, date_column, headers_json, preview_json,
 		       total_rows, valid_rows, skipped_rows, status, progress, current_stage,
 		       error_message, model_info_json, created_at, updated_at
 		FROM sessions WHERE id = ?
@@ -309,12 +313,29 @@ func (s *Store) GetSession(ctx context.Context, id string) (*Session, error) {
 }
 
 func (s *Store) ListSessions(ctx context.Context) ([]Session, error) {
-	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, name, filename, text_column, date_column, headers_json, preview_json,
-		       total_rows, valid_rows, skipped_rows, status, progress, current_stage,
-		       error_message, model_info_json, created_at, updated_at
-		FROM sessions ORDER BY created_at DESC
-	`)
+	return s.ListSessionsByUser(ctx, "")
+}
+
+func (s *Store) ListSessionsByUser(ctx context.Context, userID string) ([]Session, error) {
+	var (
+		rows *sql.Rows
+		err  error
+	)
+	if strings.TrimSpace(userID) == "" {
+		rows, err = s.db.QueryContext(ctx, `
+			SELECT id, user_id, name, filename, text_column, date_column, headers_json, preview_json,
+			       total_rows, valid_rows, skipped_rows, status, progress, current_stage,
+			       error_message, model_info_json, created_at, updated_at
+			FROM sessions ORDER BY created_at DESC
+		`)
+	} else {
+		rows, err = s.db.QueryContext(ctx, `
+			SELECT id, user_id, name, filename, text_column, date_column, headers_json, preview_json,
+			       total_rows, valid_rows, skipped_rows, status, progress, current_stage,
+			       error_message, model_info_json, created_at, updated_at
+			FROM sessions WHERE user_id = ? ORDER BY created_at DESC
+		`, userID)
+	}
 	if err != nil {
 		return nil, err
 	}

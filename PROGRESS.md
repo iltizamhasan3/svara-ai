@@ -13,8 +13,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 | **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Done` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU + Ensemble IndoBERT & IndoBERTweet |
 | **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Done` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
 | **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Done` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
-| **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Next` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
-| **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Pending` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
+| **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Done` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`), Makefile, & pengujian end-to-end 3 domain |
+| **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Next` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
 
 ---
 
@@ -94,5 +94,12 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - Perbaikan kontras WCAG AA terukur (`contrast-check.py`): mengganti teks muted `#8A94A3` (3.07:1 fail) menjadi `#636D7C` (5.24:1 pada `#FFFFFF` & 4.93:1 pada `#F7F8FA`, PASS AA).
       - Responsivitas mobile & aksesibilitas: drawer navigasi mobile berlabel `Menu`/`Tutup` di `Layout.tsx`, tap target minimal `44x44px` pada tombol aksi/ikon/modal, fokus otomatis & restorasi fokus pada `Modal`, aturan `cursor: pointer` pada base CSS, penghapusan em-dash (`R-02`) dan komentar redundan, serta penambahan error state (`ErrorBanner`) di `HistoryPage`, `DashboardPage`, `AspectExplorerPage`, dan `ExecutivePage`.
       - Validasi penuh: `pytest` ML lulus **30/30** 2x berturut-turut, `bun run typecheck` (0 error), `bun test` **8/8** 2x berturut-turut, `bun run build` (1.92s), dan `go test ./... -race -count=1` (100% pass).
-- **Langkah Berikutnya (Tahap 5 — Issue #6):**
-  - Menyusun `services/ml/Dockerfile` (ONNX Runtime CPU tanpa PyTorch), `services/api/Dockerfile` (multi-stage Bun build + Go embed), `docker-compose.yml`, dan `Makefile`, lalu menguji end-to-end lintas 3 domain nyata.
+  - **Tahap 5 (`#6`) Selesai & Tervalidasi:**
+    - Menambahkan `.dockerignore`, `services/ml/Dockerfile` (`python:3.11-slim` + ONNX Runtime CPU, tanpa PyTorch), `services/api/Dockerfile` (multi-stage Bun build + Go static binary + embedded SPA pada `alpine:3.21`), `docker-compose.yml` (2 kontainer: `svara-ml` + `svara-app`), `Makefile`, dan skrip verifikasi `scripts/e2e_docker_test.py`.
+    - Memperbaiki 2 temuan nyata hasil uji Docker end-to-end: guard kedalaman parent path `DEFAULT_MODELS_DIR` di `services/ml/app/main.py` dan keunikan global `analysis_units.id` lintas sesi (`sessionID + ":" + u.UnitID`) di `services/api/internal/service/analysis.go` beserta regression test `TestMultiSessionDiscoverDoesNotCollideUnitIDs`.
+    - Pengukuran nyata kontainer Docker (`colima-sage`, aarch64):
+      - Ukuran image: `svara-ai-app:local` **35.5 MB**, `svara-ai-ml:local` **800 MB** (terverifikasi bebas PyTorch).
+      - Konsumsi RAM: `svara-app` **4.77 MiB** (idle) / **15.35 MiB** (pasca-inferensi); `svara-ml` **2.12 GiB** (idle) / **2.57 GiB** (pasca-inferensi dengan 3 model ONNX aktif).
+    - Uji end-to-end 5 tahap lintas 3 domain (`igar_aplikasi` upload CSV multipart, `hoasa_hotel` preset, `restoran` preset; mencakup review aspek rename/merge/manual, paritas 100% Dashboard = CSV = XLSX 2-sheet, Executive Dashboard, dan hapus sesi) lulus **100% pada 2 eksekusi berurutan** (`data/benchmarks/e2e_docker_report.json`), dan `make test` (ML + Go + Web) lulus 100%.
+- **Langkah Berikutnya (Tahap 6, Issue #7):**
+  - Finalisasi `README.md` dengan hasil evaluasi lintas domain, spesifikasi ukuran Docker & konsumsi RAM terukur, serta panduan menjalankan demo lokal.

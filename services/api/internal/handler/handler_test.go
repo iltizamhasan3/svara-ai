@@ -303,3 +303,27 @@ func TestFullEndToEndAPIFlowWithSSEAndExport(t *testing.T) {
 	}
 	_ = resp.Body.Close()
 }
+
+func TestMultiSessionDiscoverDoesNotCollideUnitIDs(t *testing.T) {
+	srv, cleanup := setupTestServer(t)
+	defer cleanup()
+
+	for _, name := range []string{"Sesi Pertama", "Sesi Kedua"} {
+		body := `{"preset":"demo_taman_kota.csv","name":"` + name + `"}`
+		resp, err := http.Post(srv.URL+"/api/v1/sessions", "application/json", strings.NewReader(body))
+		if err != nil || resp.StatusCode != http.StatusCreated {
+			t.Fatalf("create %s failed: %v", name, err)
+		}
+		var sess db.Session
+		_ = json.NewDecoder(resp.Body).Decode(&sess)
+		_ = resp.Body.Close()
+
+		resp, err = http.Post(srv.URL+"/api/v1/sessions/"+sess.ID+"/discover-aspects", "", nil)
+		if err != nil || resp.StatusCode != http.StatusAccepted {
+			t.Fatalf("discover %s failed: %v", name, err)
+		}
+		_ = resp.Body.Close()
+
+		waitForStatus(t, srv.URL, sess.ID, "review_aspects")
+	}
+}

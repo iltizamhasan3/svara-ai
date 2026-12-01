@@ -1,0 +1,62 @@
+{
+  "base_url": "http://127.0.0.1:8080",
+  "ml_detail": {
+    "status": "ok",
+    "models_loaded": true,
+    "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "sentiment_mode": "ensemble",
+    "sentiment_models": [
+      "mdhugol/indonesia-bert-sentiment-classification",
+      "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis"
+    ]
+  },
+  "domains": [
+    {
+      "key": "igar_aplikasi",
+      "session_id": "4eec7a9a-d854-4324-8bdd-1cba522452db",
+      "ingestion_mode": "upload",
+      "valid_rows": 120,
+      "total_units": 187,
+      "aspects_discovered": 5,
+      "aspects_confirmed": 5,
+      "positive_count": 29,
+      "neutral_count": 81,
+      "negative_count": 77,
+      "discover_seconds": 2.58,
+      "analyze_seconds": 25.1,
+      "csv_xlsx_parity": "pass"
+    },
+    {
+      "key": "hoasa_hotel",
+      "session_id": "5b0633f5-8a65-4535-b53c-b78639e89757",
+      "ingestion_mode": "preset",
+      "valid_rows": 120,
+      "total_units": 283,
+      "aspects_discovered": 3,
+      "aspects_confirmed": 3,
+      "positive_count": 85,
+      "neutral_count": 35,
+      "negative_count": 163,
+      "discover_seconds": 5.56,
+      "analyze_seconds": 42.7,
+      "csv_xlsx_parity": "pass"
+    },
+    {
+      "key": "restoran",
+      "session_id": "7bccd46d-5d23-4b05-9118-422b8ee2dab0",
+      "ingestion_mode": "preset",
+      "valid_rows": 60,
+      "total_units": 70,
+      "aspects_discovered": 2,
+      "aspects_confirmed": 3,
+      "positive_count": 37,
+      "neutral_count": 7,
+      "negative_count": 26,
+      "discover_seconds": 1.03,
+      "analyze_seconds": 4.08,
+      "csv_xlsx_parity": "pass"
+    }
+  ],
+  "executive_verified": true,
+  "cleanup_verified": true
+}

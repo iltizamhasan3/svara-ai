@@ -383,7 +383,7 @@ func (s *AnalysisService) StartDiscoverAspects(ctx context.Context, sessionID st
 		units := make([]db.AnalysisUnit, 0, len(resp.Units))
 		for _, u := range resp.Units {
 			units = append(units, db.AnalysisUnit{
-				ID:              u.UnitID,
+				ID:              sessionID + ":" + u.UnitID,
 				SessionID:       sessionID,
 				RowID:           rowIDByNum[u.SourceRowNumber],
 				SourceRowNumber: u.SourceRowNumber,

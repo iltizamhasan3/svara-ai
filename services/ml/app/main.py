@@ -21,7 +21,8 @@ from app.schemas import (
 )
 from app.sentiment_engine import OnnxSentimentEngine, SentimentPredictor
 
-DEFAULT_MODELS_DIR = Path(__file__).resolve().parents[3] / "models"
+_parents = Path(__file__).resolve().parents
+DEFAULT_MODELS_DIR = (_parents[3] if len(_parents) > 3 else Path("/")) / "models"
 
 
 def create_app(

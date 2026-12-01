@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+apps/web/dist
+services/api/bin
+models
+data/raw
+data/storage
+data/benchmarks
+docs
+scripts

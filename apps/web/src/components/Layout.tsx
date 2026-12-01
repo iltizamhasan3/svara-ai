@@ -28,7 +28,7 @@ const NAV_ITEMS = [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { openPreferences } = useCookieConsent();
-  const { user, authenticated, logout } = useAuth();
+  const { user, authenticated, authRequired, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -119,7 +119,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   <span>Sign Out</span>
                 </button>
               </div>
-            ) : (
+            ) : authRequired ? (
               <Link
                 to={`/login?next=${encodeURIComponent(location.pathname)}`}
                 className="hidden h-[40px] items-center gap-1.5 rounded-[10px] border border-[#D4D1C7] bg-white px-3.5 text-[13px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:inline-flex"
@@ -127,7 +127,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign In</span>
               </Link>
-            )}
+            ) : null}
 
             <Link
               to="/analyses/new"
@@ -199,7 +199,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     <span>Sign Out ({user.name || user.email})</span>
                   </button>
-                ) : (
+                ) : authRequired ? (
                   <Link
                     to={`/login?next=${encodeURIComponent(location.pathname)}`}
                     className="mt-2 flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F]"
@@ -207,7 +207,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     <LogIn className="h-4 w-4" aria-hidden="true" />
                     <span>Sign In with Google / GitHub</span>
                   </Link>
-                )}
+                ) : null}
               </div>
             </motion.nav>
           ) : null}

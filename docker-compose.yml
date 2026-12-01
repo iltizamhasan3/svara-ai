@@ -40,7 +40,7 @@ services:
       DEMO_DIR: /data/demo
       TEST_UPLOAD_DIR: /data/test_upload
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
-      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}

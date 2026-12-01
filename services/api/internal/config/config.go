@@ -34,9 +34,9 @@ func Load() Config {
 	publicBase := strings.TrimRight(getEnv("PUBLIC_BASE_URL", "http://localhost:8080"), "/")
 	frontendBase := strings.TrimRight(os.Getenv("FRONTEND_BASE_URL"), "/")
 
-	authRequired := true
+	authRequired := false
 	if v := strings.TrimSpace(strings.ToLower(os.Getenv("AUTH_REQUIRED"))); v != "" {
-		authRequired = v != "false" && v != "0" && v != "no"
+		authRequired = v == "true" || v == "1" || v == "yes"
 	}
 
 	cookieSecure := strings.HasPrefix(strings.ToLower(publicBase), "https://")

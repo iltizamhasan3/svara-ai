@@ -155,12 +155,10 @@ export function NewAnalysisPage() {
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mt-4 text-[19px] font-extrabold text-[#14181F]">
-                Sign in required to create an analysis
+                Sign in to start an analysis
               </h2>
-              <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#535B68]">
-                Mode tamu hanya dapat melihat hasil analisis dan mengunduh dataset uji. Login satu
-                klik dengan Google atau GitHub untuk mengunggah dataset dan menjalankan pipeline
-                ABSA.
+              <p className="mt-1.5 max-w-md text-[14px] text-[#535B68]">
+                Masuk dengan Google atau GitHub untuk mulai menganalisis dataset.
               </p>
 
               <div className="mt-6 flex w-full max-w-xs flex-col gap-2.5">

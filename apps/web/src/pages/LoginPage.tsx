@@ -1,5 +1,5 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../components/AuthContext";
 import { BrandMark } from "../components/BrandMark";
 import { Card, ErrorBanner, LoadingSpinner } from "../components/ui";
@@ -7,12 +7,11 @@ import { getOAuthStartUrl } from "../lib/api";
 import { PageTransition } from "../lib/motion";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  provider_not_configured:
-    "Kredensial OAuth untuk provider ini belum diatur di environment server (.env).",
-  invalid_state: "Sesi login kedaluwarsa atau tidak valid. Silakan coba login ulang.",
-  exchange_failed: "Gagal memverifikasi kode login dari provider OAuth. Coba lagi.",
-  access_denied: "Proses login dibatalkan di halaman provider.",
-  oauth_unavailable: "Layanan OAuth sedang tidak tersedia di server.",
+  provider_not_configured: "Login untuk provider ini belum aktif.",
+  invalid_state: "Sesi login kedaluwarsa. Silakan coba lagi.",
+  exchange_failed: "Gagal memverifikasi login. Silakan coba lagi.",
+  access_denied: "Login dibatalkan.",
+  oauth_unavailable: "Layanan login sedang tidak tersedia.",
 };
 
 export function GoogleMark() {
@@ -64,10 +63,8 @@ export function LoginPage() {
   if (loading) return <LoadingSpinner label="Checking authentication…" />;
   if (authenticated) return <Navigate to={nextPath} replace />;
 
-  const neitherConfigured = !providers.google && !providers.github;
-
   return (
-    <PageTransition className="mx-auto max-w-[460px] py-8 sm:py-12">
+    <PageTransition className="mx-auto max-w-[440px] py-10 sm:py-16">
       <Card className="space-y-6 p-6 sm:p-8">
         <div className="space-y-2 text-center">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F]">
@@ -76,9 +73,8 @@ export function LoginPage() {
           <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F]">
             Sign in to SVARA AI
           </h1>
-          <p className="text-[14px] leading-relaxed text-[#535B68]">
-            Login satu klik dengan Google atau GitHub untuk mengunggah dataset, melakukan Aspect
-            Review, dan menjalankan analisis sentimen.
+          <p className="text-[14px] text-[#535B68]">
+            Masuk untuk mengakses Workspace dan membuat analisis.
           </p>
         </div>
 
@@ -100,7 +96,7 @@ export function LoginPage() {
               className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] px-4 text-[14px] font-semibold text-[#636D7C]"
             >
               <GoogleMark />
-              <span>Google OAuth (belum dikonfigurasi)</span>
+              <span>Continue with Google (Belum Aktif)</span>
             </button>
           )}
 
@@ -119,41 +115,18 @@ export function LoginPage() {
               className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] px-4 text-[14px] font-semibold text-[#636D7C]"
             >
               <GitHubMark />
-              <span>GitHub OAuth (belum dikonfigurasi)</span>
+              <span>Continue with GitHub (Belum Aktif)</span>
             </button>
           )}
         </div>
 
-        {neitherConfigured ? (
-          <div className="rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] p-3.5 text-[12px] leading-relaxed text-[#535B68]">
-            <div className="mb-1 flex items-center gap-1.5 font-bold text-[#14181F]">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Setup Kredensial OAuth</span>
-            </div>
-            Isi{" "}
-            <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">
-              GOOGLE_CLIENT_ID
-            </code>{" "}
-            /{" "}
-            <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">
-              GITHUB_CLIENT_ID
-            </code>{" "}
-            beserta secret-nya pada file{" "}
-            <code className="rounded bg-white px-1 py-0.5 font-mono text-[11px]">.env</code> lalu
-            restart container untuk mengaktifkan tombol login.
-          </div>
-        ) : null}
-
         <div className="border-t border-[#E2E0D8] pt-4 text-center">
-          <p className="text-[12px] text-[#535B68]">
-            Ingin melihat hasil analisis terlebih dahulu?
-          </p>
           <Link
-            to="/workspace"
-            className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#2F5BEA] hover:text-[#2347B8] hover:underline"
+            to="/"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#535B68] hover:text-[#14181F]"
           >
-            <span>Continue as Guest</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to Home</span>
           </Link>
         </div>
       </Card>

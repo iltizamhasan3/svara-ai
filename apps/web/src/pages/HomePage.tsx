@@ -6,6 +6,7 @@ import { Download, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useAuth } from "../components/AuthContext";
 import { WORKSPACE_PREFS_KEY, useCookieConsent } from "../components/CookieConsent";
 import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
+import { GitHubMark, GoogleMark } from "./LoginPage";
 import {
   Card,
   DangerButton,
@@ -24,6 +25,7 @@ import {
   deleteSession,
   getExecutiveSummary,
   getExportUrl,
+  getOAuthStartUrl,
   listSessions,
   updateSessionMeta,
 } from "../lib/api";
@@ -35,7 +37,7 @@ export function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { consent } = useCookieConsent();
-  const { authenticated, authRequired, loading: authLoading } = useAuth();
+  const { authenticated, authRequired, providers, loading: authLoading } = useAuth();
   const isGuestLocked = !authLoading && authRequired && !authenticated;
   const activeTab = searchParams.get("tab") === "executive" ? "executive" : "sessions";
 
@@ -93,8 +95,13 @@ export function HomePage() {
   }
 
   useEffect(() => {
+    if (authLoading) return;
+    if (isGuestLocked) {
+      setLoading(false);
+      return;
+    }
     void refresh();
-  }, []);
+  }, [authLoading, isGuestLocked]);
 
   function handleTabChange(nextTab: string) {
     if (nextTab === "executive") {
@@ -104,7 +111,55 @@ export function HomePage() {
     }
   }
 
-  if (loading) return <LoadingSpinner label="Loading workspace…" />;
+  if (authLoading || loading) return <LoadingSpinner label="Loading workspace…" />;
+
+  if (isGuestLocked) {
+    return (
+      <PageTransition className="mx-auto max-w-[460px] py-10 sm:py-16">
+        <Card className="space-y-6 p-6 text-center sm:p-8">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F] text-white">
+            <Lock className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F]">
+              Sign in to access Workspace
+            </h1>
+            <p className="text-[14px] text-[#535B68]">
+              Masuk dengan Google atau GitHub untuk melihat riwayat sesi dan membuat analisis baru.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {providers.google ? (
+              <a
+                href={getOAuthStartUrl("google", "/workspace")}
+                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6]"
+              >
+                <GoogleMark />
+                <span>Continue with Google</span>
+              </a>
+            ) : null}
+            {providers.github ? (
+              <a
+                href={getOAuthStartUrl("github", "/workspace")}
+                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#14181F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+              >
+                <GitHubMark />
+                <span>Continue with GitHub</span>
+              </a>
+            ) : null}
+            {!providers.google && !providers.github ? (
+              <Link
+                to="/login?next=%2Fworkspace"
+                className="inline-flex h-[48px] w-full items-center justify-center rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white hover:bg-[#2347B8]"
+              >
+                Open Sign In Page
+              </Link>
+            ) : null}
+          </div>
+        </Card>
+      </PageTransition>
+    );
+  }
 
   const sessions = data?.sessions ?? [];
   const activeSession = sessions.find(

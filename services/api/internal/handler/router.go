@@ -57,7 +57,7 @@ func NewRouterWithAuth(
 		api.Get("/demo-presets", s.handleDemoPresets)
 		api.Get("/test-datasets", s.handleListTestDatasets)
 		api.Get("/test-datasets/{filename}", s.handleDownloadTestDataset)
-		api.Get("/executive", s.handleExecutive)
+		api.With(s.requireAuth).Get("/executive", s.handleExecutive)
 
 		api.Route("/auth", func(ar chi.Router) {
 			ar.Get("/me", s.handleAuthMe)
@@ -67,15 +67,16 @@ func NewRouterWithAuth(
 		})
 
 		api.Route("/sessions", func(sr chi.Router) {
+			sr.Use(s.requireAuth)
 			sr.Get("/", s.handleListSessions)
-			sr.With(s.requireAuth).Post("/", s.handleCreateSession)
+			sr.Post("/", s.handleCreateSession)
 			sr.Get("/{id}", s.handleGetSession)
-			sr.With(s.requireAuth).Patch("/{id}", s.handleUpdateSession)
-			sr.With(s.requireAuth).Delete("/{id}", s.handleDeleteSession)
+			sr.Patch("/{id}", s.handleUpdateSession)
+			sr.Delete("/{id}", s.handleDeleteSession)
 
-			sr.With(s.requireAuth).Post("/{id}/discover-aspects", s.handleDiscoverAspects)
-			sr.With(s.requireAuth).Put("/{id}/aspects", s.handleSaveAspects)
-			sr.With(s.requireAuth).Post("/{id}/analyze", s.handleAnalyzeSentiment)
+			sr.Post("/{id}/discover-aspects", s.handleDiscoverAspects)
+			sr.Put("/{id}/aspects", s.handleSaveAspects)
+			sr.Post("/{id}/analyze", s.handleAnalyzeSentiment)
 			sr.Get("/{id}/events", s.handleSSE)
 			sr.Get("/{id}/dashboard", s.handleDashboard)
 			sr.Get("/{id}/export", s.handleExport)

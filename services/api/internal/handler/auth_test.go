@@ -91,10 +91,16 @@ func TestOAuthGuestWriteBlockedAndFullLoginFlow(t *testing.T) {
 		},
 	}
 
-	// 1. Guest can read /api/v1/sessions and /api/v1/auth/me.
+	// 1. Guest CANNOT access /api/v1/sessions or /api/v1/executive (401), but CAN read /health & /auth/me.
 	resp, err := client.Get(appServer.URL + "/api/v1/sessions")
-	if err != nil || resp.StatusCode != http.StatusOK {
-		t.Fatalf("guest list sessions expected 200, got %v err=%v", resp, err)
+	if err != nil || resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("guest list sessions expected 401, got %v err=%v", resp, err)
+	}
+	_ = resp.Body.Close()
+
+	resp, err = client.Get(appServer.URL + "/api/v1/executive")
+	if err != nil || resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("guest executive expected 401, got %v err=%v", resp, err)
 	}
 	_ = resp.Body.Close()
 

@@ -248,6 +248,10 @@ def main() -> int:
         auth_me.raise_for_status()
         auth_info = auth_me.json()
         if auth_info.get("auth_required") and not auth_info.get("authenticated"):
+            guest_list = client.get("/api/v1/sessions")
+            assert guest_list.status_code == 401, (
+                f"Expected 401 for guest GET /api/v1/sessions, got {guest_list.status_code}"
+            )
             guest_post = client.post(
                 "/api/v1/sessions",
                 json={"preset": "demo_restoran.csv", "name": "Guest E2E Check"},
@@ -255,7 +259,7 @@ def main() -> int:
             assert guest_post.status_code == 401, (
                 f"Expected 401 for guest POST /api/v1/sessions, got {guest_post.status_code}"
             )
-            print("[PASS] auth_guard: guest read allowed, guest POST /api/v1/sessions blocked with 401")
+            print("[PASS] auth_guard: guest GET/POST /api/v1/sessions blocked with 401")
             return 0
 
         results: list[dict[str, Any]] = []

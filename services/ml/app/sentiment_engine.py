@@ -1,0 +1,160 @@
+"""Standalone ONNX Runtime sentiment engine supporting single or soft-voting ensemble models."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Protocol
+
+import numpy as np
+import onnxruntime as ort
+from tokenizers import Tokenizer
+
+from app.preprocessing import CANONICAL_LABELS, normalize_for_model, normalize_text
+
+
+class SentimentPredictor(Protocol):
+    @property
+    def mode(self) -> str: ...
+
+    @property
+    def model_ids(self) -> list[str]: ...
+
+    def model_info(self) -> dict[str, Any]: ...
+
+    def predict(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]: ...
+
+
+@dataclass
+class _OnnxMember:
+    name: str
+    model_id: str
+    weight: float
+    max_length: int
+    canonical_order: list[int]
+    tokenizer: Tokenizer
+    session: ort.InferenceSession
+
+
+def _softmax(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - np.max(logits, axis=-1, keepdims=True)
+    exp = np.exp(shifted)
+    return exp / np.sum(exp, axis=-1, keepdims=True)
+
+
+class OnnxSentimentEngine:
+    """CPU sentiment classifier supporting single IndoBERT or IndoBERT + IndoBERTweet ensemble."""
+
+    def __init__(self, models_dir: Path) -> None:
+        self.models_dir = Path(models_dir)
+        manifest_path = self.models_dir / "manifest.json"
+        if not manifest_path.exists():
+            raise FileNotFoundError(f"Model manifest not found at {manifest_path}")
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        sent_meta = manifest["sentiment"]
+        self._mode: str = str(sent_meta.get("mode", "single"))
+        self._members: list[_OnnxMember] = []
+
+        # Backward compatibility if an older v1 manifest has top-level onnx_file
+        raw_members = sent_meta.get("members") or [
+            {
+                "name": "primary",
+                "weight": 1.0,
+                **sent_meta,
+            }
+        ]
+
+        for m in raw_members:
+            onnx_path = self.models_dir / m["onnx_file"]
+            tok_path = self.models_dir / m["tokenizer_file"]
+            lmap_path = self.models_dir / m["label_map_file"]
+            if not onnx_path.exists():
+                raise FileNotFoundError(f"Sentiment ONNX model missing: {onnx_path}")
+            if not tok_path.exists():
+                raise FileNotFoundError(f"Sentiment tokenizer missing: {tok_path}")
+
+            label_map = json.loads(lmap_path.read_text(encoding="utf-8"))
+            label_to_col = {label: int(idx) for idx, label in label_map.items()}
+            canonical_order = [label_to_col[label] for label in CANONICAL_LABELS]
+
+            max_length = int(m.get("max_length", 128))
+            tok = Tokenizer.from_file(str(tok_path))
+            tok.enable_truncation(max_length=max_length)
+            tok.enable_padding(
+                pad_id=int(m.get("pad_id", 0)),
+                pad_token=str(m.get("pad_token", "[PAD]")),
+            )
+            sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            self._members.append(
+                _OnnxMember(
+                    name=str(m["name"]),
+                    model_id=str(m["model_id"]),
+                    weight=float(m.get("weight", 1.0)),
+                    max_length=max_length,
+                    canonical_order=canonical_order,
+                    tokenizer=tok,
+                    session=sess,
+                )
+            )
+
+        if not self._members:
+            raise ValueError("No sentiment ONNX members configured in manifest.json")
+
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    @property
+    def model_ids(self) -> list[str]:
+        return [m.model_id for m in self._members]
+
+    def model_info(self) -> dict[str, Any]:
+        return {
+            "mode": self._mode,
+            "members": [
+                {"name": m.name, "model_id": m.model_id, "weight": m.weight}
+                for m in self._members
+            ],
+        }
+
+    def _predict_member_probs(self, member: _OnnxMember, texts: list[str], batch_size: int) -> np.ndarray:
+        chunks: list[np.ndarray] = []
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
+            encs = member.tokenizer.encode_batch(batch)
+            ids = np.array([e.ids for e in encs], dtype=np.int64)
+            mask = np.array([e.attention_mask for e in encs], dtype=np.int64)
+            logits = member.session.run(None, {"input_ids": ids, "attention_mask": mask})[0]
+            probs = _softmax(logits)[:, member.canonical_order]
+            chunks.append(probs)
+        return np.vstack(chunks)
+
+    def predict(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]:
+        if not texts:
+            return []
+
+        cleaned = [normalize_for_model(t) or normalize_text(t) or "." for t in texts]
+        total_weight = sum(m.weight for m in self._members)
+        blended = np.zeros((len(cleaned), len(CANONICAL_LABELS)), dtype=np.float64)
+
+        for member in self._members:
+            member_probs = self._predict_member_probs(member, cleaned, batch_size=batch_size)
+            blended += (member.weight / total_weight) * member_probs
+
+        results: list[dict[str, Any]] = []
+        for row_probs in blended:
+            best_idx = int(np.argmax(row_probs))
+            sentiment = CANONICAL_LABELS[best_idx]
+            results.append(
+                {
+                    "sentiment": sentiment,
+                    "confidence": round(float(row_probs[best_idx]), 4),
+                    "probabilities": {
+                        label: round(float(row_probs[i]), 4)
+                        for i, label in enumerate(CANONICAL_LABELS)
+                    },
+                }
+            )
+        return results

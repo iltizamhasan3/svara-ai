@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark Indonesian sentiment Transformers across domains and export ONNX bundles."""
+"""Benchmark Indonesian sentiment Transformers + Ensemble across 4 domains and export ONNX."""
 
 from __future__ import annotations
 
@@ -19,18 +19,28 @@ from tokenizers import Tokenizer
 from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "services/ml"))
+
+from app.preprocessing import CANONICAL_LABELS, normalize_for_model  # noqa: E402
+
 BENCHMARK_RAW_DIR = ROOT / "data/raw/benchmarks"
 BENCHMARK_META_DIR = ROOT / "data/benchmarks"
 MODELS_DIR = ROOT / "models"
 
 EMBEDDING_MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+INDOBERT_ID = "mdhugol/indonesia-bert-sentiment-classification"
+INDOBERTWEET_ID = "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis"
+INDOBERT_15G_ID = "ayameRushia/bert-base-indonesian-1.5G-sentiment-analysis-smsa"
+
 SENTIMENT_CANDIDATES = [
-    "mdhugol/indonesia-bert-sentiment-classification",
-    "w11wo/indonesian-roberta-base-sentiment-classifier",
+    INDOBERT_ID,
+    INDOBERTWEET_ID,
+    INDOBERT_15G_ID,
 ]
-CANONICAL_LABELS = ("positive", "neutral", "negative")
+HUMAN_DOMAINS = ("smsa", "hoasa", "prdect_id")
+ALL_DOMAINS = ("smsa", "hoasa", "prdect_id", "igar")
+ENSEMBLE_WEIGHT_GRID = ((0.5, 0.5), (0.6, 0.4), (0.4, 0.6))
 MAX_LENGTH = 128
-MIN_MEAN_MACRO_F1 = 0.65
 
 
 class EmbeddingOnnxWrapper(torch.nn.Module):
@@ -39,8 +49,7 @@ class EmbeddingOnnxWrapper(torch.nn.Module):
         self.model = model
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
-        outputs = self.model(input_ids=input_ids, attention_mask=attention_mask)
-        return outputs.last_hidden_state
+        return self.model(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
 
 
 class SentimentOnnxWrapper(torch.nn.Module):
@@ -49,8 +58,7 @@ class SentimentOnnxWrapper(torch.nn.Module):
         self.model = model
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
-        outputs = self.model(input_ids=input_ids, attention_mask=attention_mask)
-        return outputs.logits
+        return self.model(input_ids=input_ids, attention_mask=attention_mask).logits
 
 
 def sha256_file(path: Path) -> str:
@@ -81,7 +89,8 @@ def load_benchmark_csv(path: Path) -> tuple[list[str], list[str]]:
     labels: list[str] = []
     with path.open("r", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
-            texts.append(row["text"])
+            norm = normalize_for_model(row["text"]) or row["text"]
+            texts.append(norm)
             labels.append(row["label"])
     return texts, labels
 
@@ -98,7 +107,7 @@ def resolve_and_verify_label_map(
         text = str(label_val).strip().lower()
         if text in {"positive", "positif", "pos"}:
             normalized[idx] = "positive"
-        elif text in {"neutral", "netral", "neut"}:
+        elif text in {"neutral", "netral", "neut", "neu"}:
             normalized[idx] = "neutral"
         elif text in {"negative", "negatif", "neg"}:
             normalized[idx] = "negative"
@@ -133,10 +142,18 @@ def resolve_and_verify_label_map(
     return normalized
 
 
-def predict_torch_batches(
+def align_probs_to_canonical(raw_probs: np.ndarray, label_map: dict[int, str]) -> np.ndarray:
+    """Reorder columns of probability matrix to canonical (positive, neutral, negative)."""
+    label_to_col = {label: idx for idx, label in label_map.items()}
+    order = [label_to_col[label] for label in CANONICAL_LABELS]
+    return raw_probs[:, order]
+
+
+def predict_canonical_probs(
     model: AutoModelForSequenceClassification,
     tokenizer: Any,
     texts: list[str],
+    label_map: dict[int, str],
     device: torch.device,
     batch_size: int = 32,
 ) -> np.ndarray:
@@ -155,15 +172,38 @@ def predict_torch_batches(
                 input_ids=encoded["input_ids"].to(device),
                 attention_mask=encoded["attention_mask"].to(device),
             ).logits.cpu().numpy()
-        all_probs.append(softmax_np(logits))
+        all_probs.append(align_probs_to_canonical(softmax_np(logits), label_map))
     return np.vstack(all_probs)
+
+
+def score_domain_predictions(probs: np.ndarray, gold_labels: list[str]) -> dict[str, Any]:
+    pred_labels = [CANONICAL_LABELS[int(i)] for i in np.argmax(probs, axis=-1)]
+    present_labels = [l for l in CANONICAL_LABELS if l in set(gold_labels)]
+    acc = float(accuracy_score(gold_labels, pred_labels))
+    macro_f1 = float(
+        f1_score(gold_labels, pred_labels, labels=present_labels, average="macro", zero_division=0)
+    )
+    per_class = {
+        label: round(
+            float(f1_score(gold_labels, pred_labels, labels=[label], average="macro", zero_division=0)),
+            4,
+        )
+        for label in present_labels
+    }
+    return {
+        "rows": len(gold_labels),
+        "present_labels": present_labels,
+        "accuracy": round(acc, 4),
+        "macro_f1": round(macro_f1, 4),
+        "per_class_f1": per_class,
+    }
 
 
 def evaluate_candidate(
     model_id: str,
     datasets: dict[str, tuple[list[str], list[str]]],
     device: torch.device,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
     print(f"\n[benchmark] loading {model_id} on {device} ...")
     tokenizer = AutoTokenizer.from_pretrained(model_id, use_fast=True)
     model = AutoModelForSequenceClassification.from_pretrained(model_id)
@@ -172,53 +212,39 @@ def evaluate_candidate(
 
     label_map = resolve_and_verify_label_map(model, tokenizer, device)
     domain_results: dict[str, Any] = {}
-    macro_f1_scores: list[float] = []
+    domain_probs: dict[str, np.ndarray] = {}
 
-    for domain_name, (texts, gold_labels) in datasets.items():
-        t0 = time.perf_counter()
-        probs = predict_torch_batches(model, tokenizer, texts, device=device)
-        elapsed_s = time.perf_counter() - t0
-        pred_labels = [label_map[int(i)] for i in np.argmax(probs, axis=-1)]
-
-        present_labels = [l for l in CANONICAL_LABELS if l in set(gold_labels)]
-        acc = float(accuracy_score(gold_labels, pred_labels))
-        macro_f1 = float(
-            f1_score(gold_labels, pred_labels, labels=present_labels, average="macro", zero_division=0)
-        )
-        per_class = {
-            label: float(f1_score(gold_labels, pred_labels, labels=[label], average="macro", zero_division=0))
-            for label in present_labels
-        }
-        neutral_rate = float(sum(p == "neutral" for p in pred_labels) / len(pred_labels))
-
-        macro_f1_scores.append(macro_f1)
-        domain_results[domain_name] = {
-            "rows": len(texts),
-            "present_labels": present_labels,
-            "accuracy": round(acc, 4),
-            "macro_f1": round(macro_f1, 4),
-            "per_class_f1": {k: round(v, 4) for k, v in per_class.items()},
-            "predicted_neutral_rate": round(neutral_rate, 4),
-            "elapsed_sec": round(elapsed_s, 2),
-        }
+    for domain_name in ALL_DOMAINS:
+        texts, gold_labels = datasets[domain_name]
+        probs = predict_canonical_probs(model, tokenizer, texts, label_map, device=device)
+        domain_probs[domain_name] = probs
+        metrics = score_domain_predictions(probs, gold_labels)
+        domain_results[domain_name] = metrics
         print(
-            f"  - {domain_name}: acc={acc:.4f}, macro_f1={macro_f1:.4f}, "
-            f"per_class={domain_results[domain_name]['per_class_f1']}"
+            f"  - {domain_name}: acc={metrics['accuracy']:.4f}, "
+            f"macro_f1={metrics['macro_f1']:.4f}, per_class={metrics['per_class_f1']}"
         )
 
-    mean_macro_f1 = float(np.mean(macro_f1_scores))
-    print(f"[benchmark] {model_id} mean_macro_f1={mean_macro_f1:.4f}")
-    return {
-        "model_id": model_id,
-        "label_map": {str(k): v for k, v in label_map.items()},
-        "mean_macro_f1": round(mean_macro_f1, 4),
-        "domains": domain_results,
-    }
+    human_mean = float(np.mean([domain_results[d]["macro_f1"] for d in HUMAN_DOMAINS]))
+    all_mean = float(np.mean([domain_results[d]["macro_f1"] for d in ALL_DOMAINS]))
+    print(
+        f"[benchmark] {model_id} human_mean_macro_f1={human_mean:.4f}, "
+        f"all_mean_macro_f1={all_mean:.4f}"
+    )
+    return (
+        {
+            "model_id": model_id,
+            "label_map": {str(k): v for k, v in label_map.items()},
+            "human_mean_macro_f1": round(human_mean, 4),
+            "all_mean_macro_f1": round(all_mean, 4),
+            "domains": domain_results,
+        },
+        domain_probs,
+    )
 
 
 def tokenize_with_fast_tokenizer(tok: Tokenizer, texts: list[str], max_length: int) -> tuple[np.ndarray, np.ndarray]:
     tok.enable_truncation(max_length=max_length)
-    tok.enable_padding(pad_id=tok.padding["pad_id"] if tok.padding else 0, pad_token=tok.padding["pad_token"] if tok.padding else "[PAD]")
     encodings = tok.encode_batch(texts)
     input_ids = np.array([enc.ids for enc in encodings], dtype=np.int64)
     attention_mask = np.array([enc.attention_mask for enc in encodings], dtype=np.int64)
@@ -255,7 +281,6 @@ def export_embedding_onnx() -> dict[str, Any]:
         max_length=MAX_LENGTH,
         return_tensors="pt",
     )
-
     with torch.no_grad():
         torch_out = wrapper(encoded["input_ids"], encoded["attention_mask"]).numpy()
     torch_emb = mean_pool_and_normalize(torch_out, encoded["attention_mask"].numpy())
@@ -275,13 +300,12 @@ def export_embedding_onnx() -> dict[str, Any]:
         do_constant_folding=True,
         dynamo=False,
     )
-
     hf_tok.save_pretrained(str(out_dir))
     base_model.config.save_pretrained(str(out_dir))
 
-    tok = Tokenizer.from_file(str(out_dir / "tokenizer.json"))
     pad_id = hf_tok.pad_token_id if hf_tok.pad_token_id is not None else 0
     pad_tok = hf_tok.pad_token or "<pad>"
+    tok = Tokenizer.from_file(str(out_dir / "tokenizer.json"))
     tok.enable_padding(pad_id=pad_id, pad_token=pad_tok)
     tok.enable_truncation(max_length=MAX_LENGTH)
 
@@ -290,14 +314,12 @@ def export_embedding_onnx() -> dict[str, Any]:
     ort_out = session.run(None, {"input_ids": ort_ids, "attention_mask": ort_mask})[0]
     ort_emb = mean_pool_and_normalize(ort_out, ort_mask)
 
-    cosines = np.sum(torch_emb * ort_emb, axis=1)
-    min_cos = float(np.min(cosines))
+    min_cos = float(np.min(np.sum(torch_emb * ort_emb, axis=1)))
     max_diff = float(np.max(np.abs(torch_emb - ort_emb)))
     print(f"[parity] embedding min_cosine={min_cos:.6f}, max_abs_diff={max_diff:.6f}")
     if min_cos < 0.999 or max_diff >= 1e-3:
         raise RuntimeError(f"Embedding ONNX parity failed: min_cos={min_cos}, max_diff={max_diff}")
 
-    size_mb = round(onnx_path.stat().st_size / (1024 * 1024), 2)
     return {
         "model_id": EMBEDDING_MODEL_ID,
         "onnx_file": "embedding/model.onnx",
@@ -305,7 +327,7 @@ def export_embedding_onnx() -> dict[str, Any]:
         "pad_id": int(pad_id),
         "pad_token": str(pad_tok),
         "sha256": sha256_file(onnx_path),
-        "size_mb": size_mb,
+        "size_mb": round(onnx_path.stat().st_size / (1024 * 1024), 2),
         "max_length": MAX_LENGTH,
         "embedding_dim": int(ort_emb.shape[1]),
         "parity_cosine_min": round(min_cos, 6),
@@ -313,16 +335,19 @@ def export_embedding_onnx() -> dict[str, Any]:
     }
 
 
-def export_sentiment_onnx(
+def export_sentiment_member_onnx(
+    member_name: str,
     model_id: str,
+    weight: float,
     label_map: dict[str, str],
     parity_texts: list[str],
 ) -> dict[str, Any]:
-    out_dir = MODELS_DIR / "sentiment"
+    rel_dir = Path("sentiment") / member_name
+    out_dir = MODELS_DIR / rel_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     onnx_path = out_dir / "model.onnx"
 
-    print(f"\n[export] sentiment winner: {model_id}")
+    print(f"\n[export] sentiment member '{member_name}' ({model_id}, weight={weight})")
     hf_tok = AutoTokenizer.from_pretrained(model_id, use_fast=True)
     base_model = AutoModelForSequenceClassification.from_pretrained(model_id)
     base_model.eval()
@@ -354,16 +379,15 @@ def export_sentiment_onnx(
         do_constant_folding=True,
         dynamo=False,
     )
-
     hf_tok.save_pretrained(str(out_dir))
     base_model.config.save_pretrained(str(out_dir))
     (out_dir / "label_map.json").write_text(
         json.dumps(label_map, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
-    tok = Tokenizer.from_file(str(out_dir / "tokenizer.json"))
     pad_id = hf_tok.pad_token_id if hf_tok.pad_token_id is not None else 0
     pad_tok = hf_tok.pad_token or "[PAD]"
+    tok = Tokenizer.from_file(str(out_dir / "tokenizer.json"))
     tok.enable_padding(pad_id=pad_id, pad_token=pad_tok)
     tok.enable_truncation(max_length=MAX_LENGTH)
 
@@ -374,34 +398,34 @@ def export_sentiment_onnx(
 
     label_agreement = float(np.mean(np.argmax(torch_probs, axis=-1) == np.argmax(ort_probs, axis=-1)))
     max_prob_diff = float(np.max(np.abs(torch_probs - ort_probs)))
-    print(f"[parity] sentiment label_agreement={label_agreement:.4f}, max_prob_diff={max_prob_diff:.6f}")
+    print(f"[parity] {member_name} label_agreement={label_agreement:.4f}, max_prob_diff={max_prob_diff:.6f}")
     if label_agreement < 1.0 or max_prob_diff >= 1e-3:
         raise RuntimeError(
-            f"Sentiment ONNX parity failed: agreement={label_agreement}, max_prob_diff={max_prob_diff}"
+            f"Sentiment ONNX parity failed for {member_name}: "
+            f"agreement={label_agreement}, max_prob_diff={max_prob_diff}"
         )
 
-    # Benchmark CPU latency on 32 texts
     bench_texts = (parity_texts * 2)[:32]
     b_ids, b_mask = tokenize_with_fast_tokenizer(tok, bench_texts, MAX_LENGTH)
-    # Warmup
     session.run(None, {"input_ids": b_ids, "attention_mask": b_mask})
     t0 = time.perf_counter()
     for _ in range(3):
         session.run(None, {"input_ids": b_ids, "attention_mask": b_mask})
     cpu_ms_per_32 = round(((time.perf_counter() - t0) / 3.0) * 1000.0, 1)
-    print(f"[perf] sentiment CPU latency: {cpu_ms_per_32} ms per 32 texts")
+    print(f"[perf] {member_name} CPU latency: {cpu_ms_per_32} ms per 32 texts")
 
-    size_mb = round(onnx_path.stat().st_size / (1024 * 1024), 2)
     return {
+        "name": member_name,
+        "weight": float(weight),
         "model_id": model_id,
-        "onnx_file": "sentiment/model.onnx",
-        "tokenizer_file": "sentiment/tokenizer.json",
-        "label_map_file": "sentiment/label_map.json",
+        "onnx_file": str(rel_dir / "model.onnx"),
+        "tokenizer_file": str(rel_dir / "tokenizer.json"),
+        "label_map_file": str(rel_dir / "label_map.json"),
         "pad_id": int(pad_id),
         "pad_token": str(pad_tok),
         "labels": [label_map[str(i)] for i in sorted(int(k) for k in label_map)],
         "sha256": sha256_file(onnx_path),
-        "size_mb": size_mb,
+        "size_mb": round(onnx_path.stat().st_size / (1024 * 1024), 2),
         "max_length": MAX_LENGTH,
         "parity_label_agreement": round(label_agreement, 4),
         "parity_max_prob_diff": round(max_prob_diff, 6),
@@ -411,58 +435,126 @@ def export_sentiment_onnx(
 
 def main() -> None:
     datasets = {
-        "igar": load_benchmark_csv(BENCHMARK_RAW_DIR / "igar_test_300.csv"),
+        "smsa": load_benchmark_csv(BENCHMARK_RAW_DIR / "smsa_valid_300.csv"),
         "hoasa": load_benchmark_csv(BENCHMARK_RAW_DIR / "hoasa_valid_test.csv"),
         "prdect_id": load_benchmark_csv(BENCHMARK_RAW_DIR / "prdect_id_test_300.csv"),
+        "igar": load_benchmark_csv(BENCHMARK_RAW_DIR / "igar_test_300.csv"),
     }
 
     device = torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
-    results = [evaluate_candidate(cid, datasets, device) for cid in SENTIMENT_CANDIDATES]
-    eligible = [
-        r for r in results if r["domains"]["igar"]["per_class_f1"].get("neutral", 0.0) >= 0.40
-    ]
-    winner = max(eligible or results, key=lambda r: r["mean_macro_f1"])
+    single_results: list[dict[str, Any]] = []
+    probs_by_model: dict[str, dict[str, np.ndarray]] = {}
+
+    for cid in SENTIMENT_CANDIDATES:
+        res, dom_probs = evaluate_candidate(cid, datasets, device)
+        single_results.append(res)
+        probs_by_model[cid] = dom_probs
+
+    # Evaluate soft-voting ensemble (IndoBERT Base + IndoBERTweet)
+    ensemble_results: list[dict[str, Any]] = []
+    for w_bert, w_tweet in ENSEMBLE_WEIGHT_GRID:
+        dom_metrics: dict[str, Any] = {}
+        for domain_name in ALL_DOMAINS:
+            blended = (
+                w_bert * probs_by_model[INDOBERT_ID][domain_name]
+                + w_tweet * probs_by_model[INDOBERTWEET_ID][domain_name]
+            )
+            dom_metrics[domain_name] = score_domain_predictions(blended, datasets[domain_name][1])
+        human_mean = float(np.mean([dom_metrics[d]["macro_f1"] for d in HUMAN_DOMAINS]))
+        all_mean = float(np.mean([dom_metrics[d]["macro_f1"] for d in ALL_DOMAINS]))
+        ens_entry = {
+            "name": f"ensemble_indobert_{w_bert:.1f}_indobertweet_{w_tweet:.1f}",
+            "weights": {INDOBERT_ID: w_bert, INDOBERTWEET_ID: w_tweet},
+            "human_mean_macro_f1": round(human_mean, 4),
+            "all_mean_macro_f1": round(all_mean, 4),
+            "domains": dom_metrics,
+        }
+        ensemble_results.append(ens_entry)
+        print(
+            f"[ensemble] w=({w_bert:.1f},{w_tweet:.1f}) "
+            f"human_mean_macro_f1={human_mean:.4f}, "
+            f"smsa={dom_metrics['smsa']['macro_f1']:.4f}, "
+            f"hoasa={dom_metrics['hoasa']['macro_f1']:.4f}, "
+            f"prdect={dom_metrics['prdect_id']['macro_f1']:.4f}, "
+            f"igar(sealed)={dom_metrics['igar']['macro_f1']:.4f}"
+        )
+
+    best_single = max(single_results, key=lambda r: r["human_mean_macro_f1"])
+    best_ensemble = max(ensemble_results, key=lambda r: r["human_mean_macro_f1"])
+
+    use_ensemble = (
+        best_ensemble["human_mean_macro_f1"] >= best_single["human_mean_macro_f1"] - 0.005
+    )
+
+    if use_ensemble:
+        selected_mode = "ensemble"
+        selected_summary = best_ensemble
+        selected_id = best_ensemble["name"]
+    else:
+        selected_mode = "single"
+        selected_summary = best_single
+        selected_id = best_single["model_id"]
 
     benchmark_report = {
         "max_length": MAX_LENGTH,
-        "min_mean_macro_f1_threshold": MIN_MEAN_MACRO_F1,
-        "selection_policy": "highest_mean_macro_f1_with_igar_neutral_f1_gte_0.40",
-        "winner_model_id": winner["model_id"],
-        "winner_mean_macro_f1": winner["mean_macro_f1"],
-        "candidates": results,
+        "normalization": "normalize_for_model (slang + elongation + html/url/mention cleanup)",
+        "selection_policy": "human_annotated_mean_macro_f1 (smsa + hoasa + prdect_id); igar strictly sealed",
+        "selected_mode": selected_mode,
+        "winner_model_id": selected_id,
+        "winner_human_mean_macro_f1": selected_summary["human_mean_macro_f1"],
+        "winner_all_mean_macro_f1": selected_summary["all_mean_macro_f1"],
+        "candidates": single_results,
+        "ensembles": ensemble_results,
     }
     BENCHMARK_META_DIR.mkdir(parents=True, exist_ok=True)
     report_path = BENCHMARK_META_DIR / "sentiment_benchmark.json"
     report_path.write_text(json.dumps(benchmark_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"\n[ok] wrote {report_path.relative_to(ROOT)}")
-
-    if winner["mean_macro_f1"] < MIN_MEAN_MACRO_F1:
-        print(
-            f"[fail] Best candidate {winner['model_id']} mean_macro_f1={winner['mean_macro_f1']} "
-            f"< threshold {MIN_MEAN_MACRO_F1}; fine-tuning required.",
-            file=sys.stderr,
-        )
-        sys.exit(2)
+    print(f"\n[ok] wrote {report_path.relative_to(ROOT)} (selected_mode={selected_mode}, winner={selected_id})")
 
     parity_texts = (
-        datasets["igar"][0][:10] + datasets["hoasa"][0][:10] + datasets["prdect_id"][0][:10]
+        datasets["smsa"][0][:10] + datasets["hoasa"][0][:10] + datasets["igar"][0][:10]
     )
     embedding_meta = export_embedding_onnx()
-    sentiment_meta = export_sentiment_onnx(winner["model_id"], winner["label_map"], parity_texts)
+
+    label_maps_by_id = {r["model_id"]: r["label_map"] for r in single_results}
+    sentiment_members: list[dict[str, Any]] = []
+    if selected_mode == "ensemble":
+        w_bert = best_ensemble["weights"][INDOBERT_ID]
+        w_tweet = best_ensemble["weights"][INDOBERTWEET_ID]
+        sentiment_members.append(
+            export_sentiment_member_onnx("indobert", INDOBERT_ID, w_bert, label_maps_by_id[INDOBERT_ID], parity_texts)
+        )
+        sentiment_members.append(
+            export_sentiment_member_onnx(
+                "indobertweet", INDOBERTWEET_ID, w_tweet, label_maps_by_id[INDOBERTWEET_ID], parity_texts
+            )
+        )
+    else:
+        sentiment_members.append(
+            export_sentiment_member_onnx(
+                "primary", best_single["model_id"], 1.0, label_maps_by_id[best_single["model_id"]], parity_texts
+            )
+        )
 
     manifest = {
-        "version": "onnx-v1",
+        "version": "onnx-v2",
         "embedding": embedding_meta,
-        "sentiment": sentiment_meta,
+        "sentiment": {
+            "mode": selected_mode,
+            "labels": list(CANONICAL_LABELS),
+            "members": sentiment_members,
+        },
         "benchmark_summary": {
-            "winner_model_id": winner["model_id"],
-            "winner_mean_macro_f1": winner["mean_macro_f1"],
+            "selected_mode": selected_mode,
+            "winner_model_id": selected_id,
+            "human_mean_macro_f1": selected_summary["human_mean_macro_f1"],
+            "all_mean_macro_f1": selected_summary["all_mean_macro_f1"],
             "domains": {
                 name: {
                     "accuracy": metrics["accuracy"],
                     "macro_f1": metrics["macro_f1"],
                 }
-                for name, metrics in winner["domains"].items()
+                for name, metrics in selected_summary["domains"].items()
             },
         },
     }

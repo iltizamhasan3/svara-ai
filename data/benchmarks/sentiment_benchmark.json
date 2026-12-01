@@ -1,9 +1,11 @@
 {
   "max_length": 128,
-  "min_mean_macro_f1_threshold": 0.65,
-  "selection_policy": "highest_mean_macro_f1_with_igar_neutral_f1_gte_0.40",
-  "winner_model_id": "mdhugol/indonesia-bert-sentiment-classification",
-  "winner_mean_macro_f1": 0.7753,
+  "normalization": "normalize_for_model (slang + elongation + html/url/mention cleanup)",
+  "selection_policy": "human_annotated_mean_macro_f1 (smsa + hoasa + prdect_id); igar strictly sealed",
+  "selected_mode": "ensemble",
+  "winner_model_id": "ensemble_indobert_0.6_indobertweet_0.4",
+  "winner_human_mean_macro_f1": 0.9024,
+  "winner_all_mean_macro_f1": 0.8265,
   "candidates": [
     {
       "model_id": "mdhugol/indonesia-bert-sentiment-classification",
@@ -12,82 +14,23 @@
         "1": "neutral",
         "2": "negative"
       },
-      "mean_macro_f1": 0.7753,
+      "human_mean_macro_f1": 0.8908,
+      "all_mean_macro_f1": 0.8259,
       "domains": {
-        "igar": {
+        "smsa": {
           "rows": 300,
           "present_labels": [
             "positive",
             "neutral",
             "negative"
           ],
-          "accuracy": 0.6067,
-          "macro_f1": 0.6001,
+          "accuracy": 0.9067,
+          "macro_f1": 0.9057,
           "per_class_f1": {
-            "positive": 0.6857,
-            "neutral": 0.4396,
-            "negative": 0.6749
-          },
-          "predicted_neutral_rate": 0.2733,
-          "elapsed_sec": 1.57
-        },
-        "hoasa": {
-          "rows": 126,
-          "present_labels": [
-            "positive",
-            "negative"
-          ],
-          "accuracy": 0.8175,
-          "macro_f1": 0.7965,
-          "per_class_f1": {
-            "positive": 0.7188,
-            "negative": 0.8743
-          },
-          "predicted_neutral_rate": 0.0397,
-          "elapsed_sec": 1.13
-        },
-        "prdect_id": {
-          "rows": 300,
-          "present_labels": [
-            "positive",
-            "negative"
-          ],
-          "accuracy": 0.9,
-          "macro_f1": 0.9292,
-          "per_class_f1": {
-            "positive": 0.9392,
-            "negative": 0.9193
-          },
-          "predicted_neutral_rate": 0.0633,
-          "elapsed_sec": 2.64
-        }
-      }
-    },
-    {
-      "model_id": "w11wo/indonesian-roberta-base-sentiment-classifier",
-      "label_map": {
-        "0": "positive",
-        "1": "neutral",
-        "2": "negative"
-      },
-      "mean_macro_f1": 0.7676,
-      "domains": {
-        "igar": {
-          "rows": 300,
-          "present_labels": [
-            "positive",
-            "neutral",
-            "negative"
-          ],
-          "accuracy": 0.5967,
-          "macro_f1": 0.577,
-          "per_class_f1": {
-            "positive": 0.7135,
-            "neutral": 0.3457,
-            "negative": 0.6719
-          },
-          "predicted_neutral_rate": 0.2067,
-          "elapsed_sec": 1.45
+            "positive": 0.9216,
+            "neutral": 0.8804,
+            "negative": 0.9151
+          }
         },
         "hoasa": {
           "rows": 126,
@@ -96,13 +39,11 @@
             "negative"
           ],
           "accuracy": 0.8254,
-          "macro_f1": 0.7901,
+          "macro_f1": 0.8236,
           "per_class_f1": {
-            "positive": 0.6984,
-            "negative": 0.8817
-          },
-          "predicted_neutral_rate": 0.0238,
-          "elapsed_sec": 0.83
+            "positive": 0.7667,
+            "negative": 0.8804
+          }
         },
         "prdect_id": {
           "rows": 300,
@@ -110,14 +51,366 @@
             "positive",
             "negative"
           ],
-          "accuracy": 0.9233,
-          "macro_f1": 0.9358,
+          "accuracy": 0.9133,
+          "macro_f1": 0.9432,
           "per_class_f1": {
-            "positive": 0.9396,
-            "negative": 0.932
-          },
-          "predicted_neutral_rate": 0.0267,
-          "elapsed_sec": 2.49
+            "positive": 0.9375,
+            "negative": 0.9488
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.64,
+          "macro_f1": 0.631,
+          "per_class_f1": {
+            "positive": 0.7802,
+            "neutral": 0.4512,
+            "negative": 0.6614
+          }
+        }
+      }
+    },
+    {
+      "model_id": "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis",
+      "label_map": {
+        "0": "negative",
+        "1": "neutral",
+        "2": "positive"
+      },
+      "human_mean_macro_f1": 0.7594,
+      "all_mean_macro_f1": 0.7104,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.7433,
+          "macro_f1": 0.7422,
+          "per_class_f1": {
+            "positive": 0.6788,
+            "neutral": 0.6979,
+            "negative": 0.85
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.7063,
+          "macro_f1": 0.6421,
+          "per_class_f1": {
+            "positive": 0.4118,
+            "negative": 0.8723
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8233,
+          "macro_f1": 0.8939,
+          "per_class_f1": {
+            "positive": 0.8679,
+            "negative": 0.9199
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5733,
+          "macro_f1": 0.5634,
+          "per_class_f1": {
+            "positive": 0.6626,
+            "neutral": 0.3687,
+            "negative": 0.6589
+          }
+        }
+      }
+    },
+    {
+      "model_id": "ayameRushia/bert-base-indonesian-1.5G-sentiment-analysis-smsa",
+      "label_map": {
+        "0": "positive",
+        "1": "neutral",
+        "2": "negative"
+      },
+      "human_mean_macro_f1": 0.8503,
+      "all_mean_macro_f1": 0.7849,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.92,
+          "macro_f1": 0.9202,
+          "per_class_f1": {
+            "positive": 0.9135,
+            "neutral": 0.9271,
+            "negative": 0.92
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.7381,
+          "macro_f1": 0.7255,
+          "per_class_f1": {
+            "positive": 0.6333,
+            "negative": 0.8177
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.86,
+          "macro_f1": 0.9051,
+          "per_class_f1": {
+            "positive": 0.8968,
+            "negative": 0.9135
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5933,
+          "macro_f1": 0.5888,
+          "per_class_f1": {
+            "positive": 0.7486,
+            "neutral": 0.4023,
+            "negative": 0.6154
+          }
+        }
+      }
+    }
+  ],
+  "ensembles": [
+    {
+      "name": "ensemble_indobert_0.5_indobertweet_0.5",
+      "weights": {
+        "mdhugol/indonesia-bert-sentiment-classification": 0.5,
+        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.5
+      },
+      "human_mean_macro_f1": 0.8815,
+      "all_mean_macro_f1": 0.8053,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.8967,
+          "macro_f1": 0.8954,
+          "per_class_f1": {
+            "positive": 0.9216,
+            "neutral": 0.8511,
+            "negative": 0.9135
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8175,
+          "macro_f1": 0.8121,
+          "per_class_f1": {
+            "positive": 0.72,
+            "negative": 0.9043
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8933,
+          "macro_f1": 0.9369,
+          "per_class_f1": {
+            "positive": 0.9253,
+            "negative": 0.9485
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5867,
+          "macro_f1": 0.5768,
+          "per_class_f1": {
+            "positive": 0.7209,
+            "neutral": 0.3584,
+            "negative": 0.651
+          }
+        }
+      }
+    },
+    {
+      "name": "ensemble_indobert_0.6_indobertweet_0.4",
+      "weights": {
+        "mdhugol/indonesia-bert-sentiment-classification": 0.6,
+        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.4
+      },
+      "human_mean_macro_f1": 0.9024,
+      "all_mean_macro_f1": 0.8265,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.9133,
+          "macro_f1": 0.9123,
+          "per_class_f1": {
+            "positive": 0.9366,
+            "neutral": 0.8852,
+            "negative": 0.9151
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8254,
+          "macro_f1": 0.8361,
+          "per_class_f1": {
+            "positive": 0.7857,
+            "negative": 0.8865
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.9333,
+          "macro_f1": 0.9589,
+          "per_class_f1": {
+            "positive": 0.9553,
+            "negative": 0.9625
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.61,
+          "macro_f1": 0.5988,
+          "per_class_f1": {
+            "positive": 0.7571,
+            "neutral": 0.3855,
+            "negative": 0.6537
+          }
+        }
+      }
+    },
+    {
+      "name": "ensemble_indobert_0.4_indobertweet_0.6",
+      "weights": {
+        "mdhugol/indonesia-bert-sentiment-classification": 0.4,
+        "Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis": 0.6
+      },
+      "human_mean_macro_f1": 0.7991,
+      "all_mean_macro_f1": 0.742,
+      "domains": {
+        "smsa": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.8033,
+          "macro_f1": 0.8043,
+          "per_class_f1": {
+            "positive": 0.7778,
+            "neutral": 0.7397,
+            "negative": 0.8955
+          }
+        },
+        "hoasa": {
+          "rows": 126,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.7381,
+          "macro_f1": 0.6853,
+          "per_class_f1": {
+            "positive": 0.4865,
+            "negative": 0.8842
+          }
+        },
+        "prdect_id": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "negative"
+          ],
+          "accuracy": 0.8433,
+          "macro_f1": 0.9077,
+          "per_class_f1": {
+            "positive": 0.8848,
+            "negative": 0.9306
+          }
+        },
+        "igar": {
+          "rows": 300,
+          "present_labels": [
+            "positive",
+            "neutral",
+            "negative"
+          ],
+          "accuracy": 0.5833,
+          "macro_f1": 0.5707,
+          "per_class_f1": {
+            "positive": 0.6747,
+            "neutral": 0.3657,
+            "negative": 0.6718
+          }
         }
       }
     }

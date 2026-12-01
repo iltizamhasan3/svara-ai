@@ -26,6 +26,10 @@ DEMO_DIR = ROOT / "data/demo"
 SEED = 42
 
 SOURCES = {
+    "smsa_valid": {
+        "url": "https://raw.githubusercontent.com/IndoNLP/indonlu/master/dataset/smsa_doc-sentiment-prosa/valid_preprocess.tsv",
+        "dest": RAW_DIR / "smsa/valid_preprocess.tsv",
+    },
     "hoasa_valid": {
         "url": "https://raw.githubusercontent.com/IndoNLP/indonlu/master/dataset/hoasa_absa-airy/valid_preprocess.csv",
         "dest": RAW_DIR / "hoasa/valid_preprocess.csv",
@@ -348,6 +352,47 @@ def build_hoasa_benchmark_and_demo(rng: random.Random) -> dict[str, object]:
     }
 
 
+def build_smsa_benchmark(rng: random.Random) -> dict[str, object]:
+    smsa_path = SOURCES["smsa_valid"]["dest"]
+    by_label: dict[str, list[str]] = {label: [] for label in CANONICAL_LABELS}
+    seen: set[str] = set()
+
+    with smsa_path.open("r", encoding="utf-8-sig", newline="") as handle:
+        for line in handle:
+            parts = line.rstrip("\r\n").split("\t")
+            if len(parts) < 2:
+                continue
+            text = normalize_text(parts[0])
+            if len(text) < 8:
+                continue
+            key = text.casefold()
+            if key in seen:
+                continue
+            try:
+                label = normalize_label(parts[1])
+            except ValueError:
+                continue
+            seen.add(key)
+            by_label[label].append(text)
+
+    benchmark_rows: list[dict[str, object]] = []
+    for label in CANONICAL_LABELS:
+        pool = list(by_label[label])
+        rng.shuffle(pool)
+        for text in pool[:100]:
+            benchmark_rows.append({"text": text, "label": label})
+    rng.shuffle(benchmark_rows)
+
+    bench_path = BENCHMARK_RAW_DIR / "smsa_valid_300.csv"
+    write_csv(bench_path, ["text", "label"], benchmark_rows)
+
+    return {
+        "benchmark_file": str(bench_path.relative_to(ROOT)),
+        "benchmark_rows": len(benchmark_rows),
+        "benchmark_labels": dict(Counter(r["label"] for r in benchmark_rows)),
+    }
+
+
 def build_prdect_benchmark(rng: random.Random) -> dict[str, object]:
     prdect_path = SOURCES["prdect_id"]["dest"]
     by_label: dict[str, list[str]] = {"positive": [], "negative": []}
@@ -429,6 +474,7 @@ def main() -> None:
         "seed": SEED,
         "igar_policy": "sealed_testing_and_demo_only",
         "datasets": {
+            "smsa": build_smsa_benchmark(rng),
             "igar": build_igar_benchmark_and_demo(rng),
             "hoasa": build_hoasa_benchmark_and_demo(rng),
             "prdect_id": build_prdect_benchmark(rng),

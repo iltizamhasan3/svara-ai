@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "SVARA AI local ONNX ML microservice"
 requires-python = ">=3.11,<3.14"
 dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.34,<1.0",
+  "pydantic>=2.9,<3.0",
   "numpy>=1.26,<3.0",
   "onnxruntime>=1.19,<2.0",
   "tokenizers>=0.20,<1.0",
@@ -17,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.3,<9.0",
+  "httpx>=0.28,<1.0",
 ]
 export = [
   "torch>=2.4,<3.0",

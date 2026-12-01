@@ -2,13 +2,22 @@
   "seed": 42,
   "igar_policy": "sealed_testing_and_demo_only",
   "datasets": {
-    "igar": {
-      "benchmark_file": "data/raw/benchmarks/igar_test_300.csv",
+    "smsa": {
+      "benchmark_file": "data/raw/benchmarks/smsa_valid_300.csv",
       "benchmark_rows": 300,
       "benchmark_labels": {
         "positive": 100,
         "neutral": 100,
         "negative": 100
+      }
+    },
+    "igar": {
+      "benchmark_file": "data/raw/benchmarks/igar_test_300.csv",
+      "benchmark_rows": 300,
+      "benchmark_labels": {
+        "neutral": 100,
+        "negative": 100,
+        "positive": 100
       },
       "demo_file": "data/demo/demo_igar_aplikasi.csv",
       "demo_rows": 120
@@ -55,8 +64,8 @@
     }
   },
   "demo_checksums": {
-    "demo_hoasa_hotel.csv": "4a244963f7cf30a24cb8b1a172ddc57c129e2f423b86816b2bdd1c224645f361",
-    "demo_igar_aplikasi.csv": "32805389ae7ea55c8745d2f067d3c3b4cbe373e8ac4d24e9b74ab88fec62ba27",
+    "demo_hoasa_hotel.csv": "0e0821b563afcb749e4b03be897755d16aceec7ead88a5538def467d85f1f122",
+    "demo_igar_aplikasi.csv": "ca1c0dd0bbb8fcf3de721194fc35ae787522049b78525a6c4f1b2b85eb2ac579",
     "demo_restoran.csv": "abc5c7a403a66852a7bfd83d328e4d1143cace0131aa3aca851925d96f0c6fca",
     "demo_taman_kota.csv": "fd31eff035f06b66366f5440f14fbabcf9d5bcc3ae09c4956552cf9e17b03d30"
   }

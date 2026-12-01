@@ -7,6 +7,7 @@ slang because those signals may be useful to the sentiment model.
 
 from __future__ import annotations
 
+import html
 import math
 import re
 import unicodedata
@@ -15,9 +16,205 @@ from dataclasses import dataclass
 
 
 PREPROCESSING_VERSION = "preprocessing-v1"
+MODEL_NORMALIZATION_VERSION = "norm-v2"
 CANONICAL_LABELS = ("positive", "neutral", "negative")
 
 _WHITESPACE_RE = re.compile(r"\s+")
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_URL_RE = re.compile(r"(?:https?://\S+|www\.\S+)", re.IGNORECASE)
+_EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
+_MENTION_RE = re.compile(r"@\w+")
+_HASHTAG_RE = re.compile(r"#(\w+)")
+_ELONGATION_RE = re.compile(r"([a-zA-Z])\1{2,}")
+_BANG_RE = re.compile(r"!{2,}")
+_QUESTION_RE = re.compile(r"\?{2,}")
+_DOTS_RE = re.compile(r"\.{3,}")
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_WORD_TOKEN_RE = re.compile(r"\b[a-zA-Z]+\b")
+
+SLANG_MAP: dict[str, str] = {
+    "gk": "tidak",
+    "ga": "tidak",
+    "gak": "tidak",
+    "ngga": "tidak",
+    "nggak": "tidak",
+    "enggak": "tidak",
+    "tdk": "tidak",
+    "tak": "tidak",
+    "ndak": "tidak",
+    "kagak": "tidak",
+    "g": "tidak",
+    "gbs": "tidak bisa",
+    "gbsa": "tidak bisa",
+    "gabisa": "tidak bisa",
+    "gaboleh": "tidak boleh",
+    "gatau": "tidak tahu",
+    "gtau": "tidak tahu",
+    "gada": "tidak ada",
+    "gda": "tidak ada",
+    "gaada": "tidak ada",
+    "gjelas": "tidak jelas",
+    "gajelas": "tidak jelas",
+    "yg": "yang",
+    "yng": "yang",
+    "bgt": "banget",
+    "bgtt": "banget",
+    "bngt": "banget",
+    "bangett": "banget",
+    "udh": "sudah",
+    "udah": "sudah",
+    "sdh": "sudah",
+    "dah": "sudah",
+    "blm": "belum",
+    "blom": "belum",
+    "belom": "belum",
+    "klo": "kalau",
+    "kl": "kalau",
+    "klu": "kalau",
+    "kalo": "kalau",
+    "klau": "kalau",
+    "bkn": "bukan",
+    "dgn": "dengan",
+    "dg": "dengan",
+    "utk": "untuk",
+    "tuk": "untuk",
+    "buat": "untuk",
+    "dr": "dari",
+    "dri": "dari",
+    "dlm": "dalam",
+    "krn": "karena",
+    "krna": "karena",
+    "karna": "karena",
+    "tp": "tapi",
+    "tpi": "tapi",
+    "jg": "juga",
+    "jga": "juga",
+    "sy": "saya",
+    "sya": "saya",
+    "gw": "saya",
+    "gue": "saya",
+    "aq": "saya",
+    "ak": "saya",
+    "bs": "bisa",
+    "bsa": "bisa",
+    "trs": "terus",
+    "trus": "terus",
+    "mulu": "terus",
+    "melulu": "terus",
+    "skrg": "sekarang",
+    "skg": "sekarang",
+    "skrang": "sekarang",
+    "pdhl": "padahal",
+    "pdhal": "padahal",
+    "knp": "kenapa",
+    "knpa": "kenapa",
+    "gmn": "bagaimana",
+    "gmna": "bagaimana",
+    "gimana": "bagaimana",
+    "smpe": "sampai",
+    "sampe": "sampai",
+    "smpai": "sampai",
+    "sm": "sama",
+    "sma": "sama",
+    "bbrp": "beberapa",
+    "dpt": "dapat",
+    "dapet": "dapat",
+    "cm": "cuma",
+    "cma": "cuma",
+    "cuman": "cuma",
+    "aja": "saja",
+    "aj": "saja",
+    "org": "orang",
+    "orng": "orang",
+    "tmpt": "tempat",
+    "bnyk": "banyak",
+    "byk": "banyak",
+    "sdkt": "sedikit",
+    "dikit": "sedikit",
+    "kcl": "kecil",
+    "bsr": "besar",
+    "lmyn": "lumayan",
+    "bgs": "bagus",
+    "bgus": "bagus",
+    "jlk": "jelek",
+    "cpt": "cepat",
+    "cepet": "cepat",
+    "lma": "lama",
+    "lemot": "lambat",
+    "lelet": "lambat",
+    "lola": "lambat",
+    "loding": "loading",
+    "apk": "aplikasi",
+    "app": "aplikasi",
+    "apps": "aplikasi",
+    "eror": "error",
+    "hrg": "harga",
+    "hrga": "harga",
+    "brg": "barang",
+    "pke": "pakai",
+    "pkai": "pakai",
+    "pake": "pakai",
+    "bkin": "bikin",
+    "ksh": "kasih",
+    "blg": "bilang",
+    "dgr": "dengar",
+    "liat": "lihat",
+    "lht": "lihat",
+    "mantul": "mantap betul",
+    "mantab": "mantap",
+    "ok": "oke",
+    "bener": "benar",
+    "bnr": "benar",
+    "beneran": "benaran",
+    "kyk": "kayak",
+    "ky": "kayak",
+    "kek": "kayak",
+    "gt": "begitu",
+    "gtu": "begitu",
+    "gitu": "begitu",
+    "gini": "begini",
+    "gni": "begini",
+    "tgl": "tanggal",
+    "thn": "tahun",
+    "bln": "bulan",
+    "hr": "hari",
+    "jgn": "jangan",
+    "jngn": "jangan",
+    "hrs": "harus",
+    "hrus": "harus",
+    "emg": "memang",
+    "emng": "memang",
+    "mmg": "memang",
+    "lg": "lagi",
+    "lgi": "lagi",
+    "jd": "jadi",
+    "jdi": "jadi",
+    "tp": "tapi",
+    "smg": "semoga",
+    "smga": "semoga",
+    "moga": "semoga",
+    "makasih": "terima kasih",
+    "mksh": "terima kasih",
+    "trims": "terima kasih",
+    "tq": "terima kasih",
+    "thx": "terima kasih",
+    "plis": "tolong",
+    "pls": "tolong",
+    "tlg": "tolong",
+    "tlng": "tolong",
+    "bantuanya": "bantuannya",
+    "pelayananya": "pelayanannya",
+    "kebersihanya": "kebersihannya",
+    "makananya": "makanannya",
+    "hargaya": "harganya",
+    "parah": "parah",
+    "payah": "buruk",
+    "zonk": "buruk",
+    "kecewa": "kecewa",
+    "mengecewakan": "mengecewakan",
+    "rekomen": "rekomendasi",
+    "recommended": "rekomendasi",
+}
 _MISSING_TEXT_VALUES = {"", "na", "n/a", "nan", "none", "null"}
 _LABEL_ALIASES = {
     "positive": "positive",
@@ -73,6 +270,39 @@ def normalize_text(value: object) -> str:
 
     text = unicodedata.normalize("NFKC", str(value))
     text = text.replace("\ufeff", "").replace("\u200b", "")
+    return _WHITESPACE_RE.sub(" ", text).strip()
+
+
+def _replace_slang_token(match: re.Match[str]) -> str:
+    token = match.group(0)
+    mapped = SLANG_MAP.get(token.casefold())
+    return mapped if mapped is not None else token
+
+
+def normalize_for_model(value: object) -> str:
+    """Clean noisy CSV/social feedback text for Transformer & embedding models.
+
+    Strips HTML, URLs, emails, and @mentions; unfolds hashtags; reduces extreme
+    character/punctuation repetition; and maps common Indonesian slang/abbreviations
+    without aggressive stemming so Transformer subwords retain polarity context.
+    """
+
+    text = normalize_text(value)
+    if not text:
+        return ""
+
+    text = html.unescape(text)
+    text = _CONTROL_RE.sub(" ", text)
+    text = _HTML_TAG_RE.sub(" ", text)
+    text = _URL_RE.sub(" ", text)
+    text = _EMAIL_RE.sub(" ", text)
+    text = _MENTION_RE.sub(" ", text)
+    text = _HASHTAG_RE.sub(lambda m: m.group(1).replace("_", " "), text)
+    text = _BANG_RE.sub("!", text)
+    text = _QUESTION_RE.sub("?", text)
+    text = _DOTS_RE.sub(".", text)
+    text = _ELONGATION_RE.sub(r"\1", text)
+    text = _WORD_TOKEN_RE.sub(_replace_slang_token, text)
     return _WHITESPACE_RE.sub(" ", text).strip()
 
 

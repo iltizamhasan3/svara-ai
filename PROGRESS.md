@@ -10,8 +10,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 |---|---|---|---|
 | **Tahap 0** | [#1](https://github.com/iltizamhasan3/svara-ai/issues/1) | `Done` | Persiapan environment lokal (Go 1.27.4, Python 3.12.16), penataan struktur repo & dokumentasi |
 | **Tahap 1** | [#2](https://github.com/iltizamhasan3/svara-ai/issues/2) | `Done` | Dataset uji lintas domain (IGAR, HoASA, PRDECT-ID, 4 Demo Presets) & export model ONNX |
-| **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Next` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU |
-| **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Pending` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
+| **Tahap 2** | [#3](https://github.com/iltizamhasan3/svara-ai/issues/3) | `Done` | Python ML Microservice (`services/ml`) berbasis ONNX Runtime CPU + Ensemble IndoBERT & IndoBERTweet |
+| **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Next` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
 | **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Pending` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
 | **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Pending` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`) & pengujian end-to-end |
 | **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Pending` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
@@ -57,5 +57,13 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - Embedding `paraphrase-multilingual-MiniLM-L12-v2` (`448.5 MB`, 384-dim, paritas cosine `1.000000`, `max_abs_diff = 0.0`).
       - Sentimen IndoBERT (`474.99 MB`, paritas label `100%`, `max_prob_diff = 2e-6`, latency CPU `1278.3 ms / 32 teks`).
     - Seluruh unit test (`services/ml/tests/`, termasuk inferensi ONNX standalone tanpa PyTorch/Transformers) lulus **17/17 (100%)** pada dua eksekusi berurutan.
-- **Langkah Berikutnya (Tahap 2 — Issue #3):**
-  - Membangun Python ML Microservice (`services/ml`) berbasis FastAPI + ONNX Runtime CPU (`aspect_engine.py`, `sentiment_engine.py`, endpoint `/health`, `/ml/discover-aspects`, `/ml/analyze-sentiment`) beserta unit test lengkap.
+  - **Tahap 2 (`#3`) Selesai & Tervalidasi:**
+    - Menambahkan normalisasi noise & kamus 150+ slang kolokial Indonesia (`normalize_for_model` di `services/ml/app/preprocessing.py`: pembersihan HTML, URL, mention, hashtag, tanda baca/huruf berulang ekstrem, tanpa stemming agresif).
+    - Memperluas benchmark ke 4 domain (menambahkan **IndoNLU SmSA** 3-kelas berlabel manusia) serta mengevaluasi 3 model + **Soft-Voting Ensemble (`0.6 IndoBERT Base + 0.4 IndoBERTweet`)**:
+      - **Human-Annotated Mean Macro-F1:** **`0.9024`** (**SmSA** `0.9123` / `acc 91.33%`, **HoASA** `0.8361` / `acc 82.54%`, **PRDECT-ID** `0.9589` / `acc 93.33%`), mengungguli seluruh model tunggal.
+      - **IGAR (Sealed rating-proxy):** `0.6310` (IndoBERT setelah normalisasi slang, naik dari `0.6001`) dan `0.5988` (ensemble); rata-rata 4 domain `0.8265`.
+      - Ekspor ONNX v2 (`models/manifest.json`): `embedding` MiniLM (`448.5 MB`, cosine `1.0`), `indobert` (`474.99 MB`, agreement `100%`), `indobertweet` (`422.03 MB`, agreement `100%`).
+    - Membangun Python ML Microservice (`services/ml/app/`): `schemas.py`, `embedding_engine.py`, `aspect_engine.py` (clustering adaptif PCA+HDBSCAN / Agglomerative Cosine + c-TF-IDF stopword Indonesia + semantic reassignment pasca-review), `sentiment_engine.py` (ensemble ONNX CPU), dan `main.py` (`/health`, `/ml/discover-aspects`, `/ml/analyze-sentiment`).
+    - Seluruh **28/28 (100%)** unit & integration test `services/ml/tests/` (termasuk alur penuh lintas 3 domain nyata: IGAR, Restoran, Taman Kota) lulus pada **2 eksekusi berurutan**.
+- **Langkah Berikutnya (Tahap 3 — Issue #4):**
+  - Membangun Go Backend API (`services/api`) dengan parser CSV/XLSX tahan banting, SQLite embedded (`modernc.org/sqlite`), orkestrator job async + SSE, agregasi dashboard & executive, ekspor CSV/XLSX, serta unit & race test (`go test ./... -v -race`).

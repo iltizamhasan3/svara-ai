@@ -5,6 +5,7 @@ import pytest
 from app.preprocessing import (
     PREPROCESSING_VERSION,
     PreprocessingError,
+    normalize_for_model,
     normalize_label,
     normalize_text,
     prepare_inference_rows,
@@ -93,3 +94,24 @@ def test_prepare_inference_rows_validates_text_column():
 
     with pytest.raises(PreprocessingError, match="text column 'feedback' is missing"):
         prepare_inference_rows([{"other": "teks"}], text_column="feedback")
+
+
+def test_normalize_for_model_cleans_html_urls_mentions_slang_and_elongation():
+    raw = (
+        "<p>Aplikasinya   lemottttt bgt!! @admin cek https://example.com/bug "
+        "#pelayanan_buruk gk bs login mulu???? tp tampilannya bgs &amp; rapi...</p>"
+    )
+    cleaned = normalize_for_model(raw)
+    assert "<p>" not in cleaned
+    assert "https://" not in cleaned
+    assert "@admin" not in cleaned
+    assert "lambat banget!" in cleaned
+    assert "pelayanan buruk" in cleaned
+    assert "tidak bisa login terus?" in cleaned
+    assert "tapi tampilannya bagus & rapi." in cleaned
+
+
+def test_normalize_for_model_handles_empty_and_none_safely():
+    assert normalize_for_model(None) == ""
+    assert normalize_for_model(math.nan) == ""
+    assert normalize_for_model("   https://t.co/abc   ") == ""

@@ -1,4 +1,28 @@
-# Python
+# OS & Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Go
+*.exe
+*.out
+*.test
+coverage.out
+services/api/bin/
+services/api/dist/
+
+# Bun / Node / Vite
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+
+# Python / ML Engine
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -6,47 +30,15 @@ __pycache__/
 .coverage
 htmlcov/
 .venv/
-backend/.venv/
+venv/
 
-# Node / Next.js
-frontend/node_modules/
-frontend/.next/
-frontend/out/
-frontend/.turbo/
-*.tsbuildinfo
-npm-debug.log*
+# Local Models (mounted via Docker volume, downloaded/exported locally)
+models/*
+!models/.gitkeep
 
-# Local environment and secrets
-.env
-.env.*
-!.env.example
-backend/.env
-frontend/.env.local
-
-# Supabase local state
-.supabase/
-supabase/.branches/
-supabase/.temp/
-
-# OS/editor files
-.DS_Store
-.idea/
-.vscode/
-*.swp
-
-# Dataset payloads are reproducible downloads; only the small, reviewed sample is tracked.
+# Local Datasets & Runtime SQLite Storage
 data/raw/
-data/processed/
+data/storage/*
+!data/storage/.gitkeep
 data/**/*.part
 data/**/*.tmp
-
-# Local Week 3 model/checkpoint and evaluation outputs.
-artifacts/week3/model-v1/
-artifacts/week3/checkpoints/
-artifacts/week3/checkpoint-*/
-artifacts/week6/**/model-v1/
-artifacts/week6/**/checkpoints/
-artifacts/week6/**/checkpoint-*/
-# Week 6 candidate reports and model bundles remain local until a release is approved.
-artifacts/week6/*candidate*/
-artifacts/week6/*weighted*/

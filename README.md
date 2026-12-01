@@ -6,7 +6,7 @@
 
 **Sistem Visualisasi dan Analitik Respons Aspirasi berbasis Artificial Intelligence**
 
-*Domain-agnostic Indonesian Aspect-Based Sentiment Analysis (ABSA) with a Human-in-the-Loop workflow, calibrated IndoBERT ONNX ensemble, and 2-container Docker deployment.*
+*Cross-Domain Indonesian Aspect-Based Sentiment Analysis via Unsupervised Aspect Discovery and Calibrated Transformer Ensembles*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-1F7A4D?style=flat-square)](LICENSE)
 [![Go](https://img.shields.io/badge/Backend-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)

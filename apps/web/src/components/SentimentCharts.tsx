@@ -13,13 +13,13 @@ export function SentimentLegend() {
   return (
     <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#5B6573]">
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#1F7A4D]" /> Positif
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#1F7A4D]" /> Positif
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#8A94A3]" /> Netral
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#636D7C]" /> Netral
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#B3361F]" /> Negatif
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-[#B3361F]" /> Negatif
       </span>
     </div>
   );
@@ -34,7 +34,7 @@ export function AspectSentimentChart({
 }) {
   if (items.length === 0) {
     return (
-      <div className="py-8 text-center text-[13px] text-[#8A94A3]">
+      <div className="py-8 text-center text-[13px] text-[#636D7C]">
         Belum ada distribusi aspek untuk ditampilkan.
       </div>
     );
@@ -47,13 +47,13 @@ export function AspectSentimentChart({
           key={item.aspect_id}
           type="button"
           onClick={() => onSelectAspect?.(item.aspect_id)}
-          className="group block w-full rounded-[10px] border border-transparent p-2 text-left transition-colors hover:border-[#C9D7FA] hover:bg-[#EEF3FE]/50"
+          className="group block min-h-[44px] w-full rounded-[10px] border border-transparent p-2 text-left transition-colors hover:border-[#C9D7FA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
         >
-          <div className="mb-1.5 flex items-center justify-between text-[14px]">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[14px]">
             <span className="font-bold text-[#1B2430] group-hover:text-[#2F5BEA]">
               {item.name}
             </span>
-            <span className="text-[13px] text-[#5B6573]">
+            <span className="text-[13px] text-[#5B6573] tabular-nums">
               {item.total} klausa ·{" "}
               <span className="font-bold text-[#B3361F]">{item.negative_pct}% negatif</span>
             </span>
@@ -69,7 +69,7 @@ export function AspectSentimentChart({
             {item.neutral_pct > 0 ? (
               <div
                 style={{ width: `${item.neutral_pct}%` }}
-                className="bg-[#8A94A3]"
+                className="bg-[#636D7C]"
                 title={`Netral: ${item.neutral} (${item.neutral_pct}%)`}
               />
             ) : null}
@@ -104,7 +104,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
             }}
           />
           <Bar dataKey="positive" name="Positif" stackId="a" fill="#1F7A4D" />
-          <Bar dataKey="neutral" name="Netral" stackId="a" fill="#8A94A3" />
+          <Bar dataKey="neutral" name="Netral" stackId="a" fill="#636D7C" />
           <Bar dataKey="negative" name="Negatif" stackId="a" fill="#B3361F" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
@@ -121,7 +121,7 @@ export function ExecutiveSessionChart({
 }) {
   if (sessions.length === 0) {
     return (
-      <div className="py-8 text-center text-[13px] text-[#8A94A3]">
+      <div className="py-8 text-center text-[13px] text-[#636D7C]">
         Belum ada sesi analisis selesai untuk dibandingkan.
       </div>
     );
@@ -133,13 +133,13 @@ export function ExecutiveSessionChart({
           key={s.session_id}
           type="button"
           onClick={() => onSelectSession?.(s.session_id)}
-          className="group block w-full rounded-[10px] border border-transparent p-2 text-left transition-colors hover:border-[#C9D7FA] hover:bg-[#EEF3FE]/50"
+          className="group block min-h-[44px] w-full rounded-[10px] border border-transparent p-2 text-left transition-colors hover:border-[#C9D7FA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
         >
-          <div className="mb-1.5 flex items-center justify-between text-[14px]">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[14px]">
             <span className="font-bold text-[#1B2430] group-hover:text-[#2F5BEA]">
               {s.name}
             </span>
-            <span className="text-[13px] text-[#5B6573]">
+            <span className="text-[13px] text-[#5B6573] tabular-nums">
               {s.total_units} klausa ·{" "}
               <span className="font-bold text-[#1F7A4D]">{s.positive_pct}% pos</span> ·{" "}
               <span className="font-bold text-[#B3361F]">{s.negative_pct}% neg</span>
@@ -150,7 +150,7 @@ export function ExecutiveSessionChart({
               <div style={{ width: `${s.positive_pct}%` }} className="bg-[#1F7A4D]" />
             ) : null}
             {s.neutral_pct > 0 ? (
-              <div style={{ width: `${s.neutral_pct}%` }} className="bg-[#8A94A3]" />
+              <div style={{ width: `${s.neutral_pct}%` }} className="bg-[#636D7C]" />
             ) : null}
             {s.negative_pct > 0 ? (
               <div style={{ width: `${s.negative_pct}%` }} className="bg-[#B3361F]" />

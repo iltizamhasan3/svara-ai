@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, FileSpreadsheet, Sparkles, UploadCloud } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileSpreadsheet, UploadCloud } from "lucide-react";
 import {
   Card,
   ErrorBanner,
@@ -110,17 +110,16 @@ export function NewAnalysisPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[24px] font-bold text-[#1B2430]">Analisis Baru</h1>
+        <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Analisis Baru</h1>
         <p className="mt-0.5 text-[14px] text-[#5B6573]">
           Unggah dataset CSV/XLSX dari domain apa pun, periksa pratinjau, lalu deteksi aspek
           sebelum analisis sentimen IndoBERT.
         </p>
       </div>
 
-      {/* Stepper */}
       <div className="flex flex-wrap items-center gap-3 text-[13px] font-bold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4EA] px-3 py-1 text-[#14633B]">
-          {session ? <CheckCircle2 className="h-3.5 w-3.5" /> : null} 1 Unggah
+          {session ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : null} 1 Unggah
         </span>
         <span className="text-[#CBD2DC]">→</span>
         <span
@@ -207,7 +206,7 @@ export function NewAnalysisPage() {
             {presets.length > 0 ? (
               <div className="pt-2">
                 <div className="mb-2.5 flex items-center gap-2 text-[13px] font-bold text-[#5B6573]">
-                  <Sparkles className="h-4 w-4 text-[#2F5BEA]" />
+                  <FileSpreadsheet className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
                   <span>Atau coba cepat dengan Demo Preset Lintas Domain:</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -217,11 +216,11 @@ export function NewAnalysisPage() {
                       type="button"
                       disabled={uploading}
                       onClick={() => void handlePreset(p)}
-                      className="rounded-[10px] border border-[#E3E7ED] bg-white p-3.5 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/40 disabled:opacity-50"
+                      className="min-h-[44px] rounded-[10px] border border-[#E3E7ED] bg-white p-3.5 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] disabled:opacity-50"
                     >
                       <div className="text-[12px] font-bold text-[#2F5BEA]">{p.domain}</div>
                       <div className="mt-0.5 text-[14px] font-bold text-[#1B2430]">{p.label}</div>
-                      <div className="mt-1 text-[12px] text-[#5B6573]">
+                      <div className="mt-1 text-[12px] text-[#5B6573] tabular-nums">
                         {formatNumber(p.row_count)} baris
                       </div>
                     </button>
@@ -234,10 +233,10 @@ export function NewAnalysisPage() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#C9D7FA] bg-[#EEF3FE]/60 px-4 py-3">
               <div className="flex items-center gap-3">
-                <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" />
+                <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" aria-hidden="true" />
                 <div>
                   <div className="text-[14px] font-bold text-[#1B2430]">{session.filename}</div>
-                  <div className="text-[12px] text-[#5B6573]">
+                  <div className="text-[12px] text-[#5B6573] tabular-nums">
                     {formatNumber(session.valid_rows)} baris valid · {session.headers.length} kolom
                     {session.skipped_rows > 0
                       ? ` · ${session.skipped_rows} baris kosong dilewati`
@@ -331,7 +330,7 @@ export function NewAnalysisPage() {
                     </option>
                   ))}
                 </SelectInput>
-                <p className="mt-1 text-[12px] text-[#8A94A3]">
+                <p className="mt-1 text-[12px] text-[#636D7C]">
                   Tanpa kolom tanggal, grafik tren tidak ditampilkan.
                 </p>
               </div>

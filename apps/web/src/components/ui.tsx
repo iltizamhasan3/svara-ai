@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -48,11 +49,11 @@ export function KpiCard({
   return (
     <div className="rounded-[12px] border border-[#E3E7ED] bg-white px-5 py-4">
       <div className="text-[13px] text-[#5B6573]">{label}</div>
-      <div className={`mt-1 text-[28px] font-bold leading-tight tabular-nums ${toneClass}`}>
+      <div className={`mt-1 text-[22px] font-bold leading-tight tabular-nums sm:text-[28px] ${toneClass}`}>
         {value}
       </div>
       {sublabel ? (
-        <div className="mt-1 text-[12px] text-[#8A94A3] tabular-nums">{sublabel}</div>
+        <div className="mt-1 text-[12px] text-[#636D7C] tabular-nums">{sublabel}</div>
       ) : null}
     </div>
   );
@@ -66,7 +67,7 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#2347B8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#2F5BEA] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#2347B8] active:bg-[#1C3AA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -81,7 +82,7 @@ export function SecondaryButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF0F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -96,7 +97,7 @@ export function DangerButton({
   return (
     <button
       {...props}
-      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#B3361F] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#9A2B16] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3361F] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex h-[44px] items-center justify-center gap-2 rounded-[8px] bg-[#B3361F] px-4 text-[14px] font-bold text-white transition-colors hover:bg-[#9A2B16] active:bg-[#822211] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3361F] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {children}
     </button>
@@ -112,7 +113,7 @@ export function TextInput({
     <input
       autoComplete={autoComplete}
       {...props}
-      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] placeholder:text-[#8A94A3] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
+      className={`h-[44px] rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] text-[#1B2430] placeholder:text-[#636D7C] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/30 ${className}`}
     />
   );
 }
@@ -193,13 +194,20 @@ export function Modal({
   children: ReactNode;
   maxWidthClass?: string;
 }) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!open) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      prevFocused?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -219,10 +227,11 @@ export function Modal({
         <div className="mb-4 flex items-center justify-between gap-4">
           <h3 className="text-[16px] font-bold text-[#1B2430]">{title}</h3>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-[8px] p-1 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

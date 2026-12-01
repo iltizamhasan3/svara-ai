@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, Circle, Loader2, XCircle } from "lucide-react";
-import { Card, PrimaryButton, SecondaryButton } from "../components/ui";
+import { Card, PrimaryButton } from "../components/ui";
 import {
   getSessionDetail,
   startAnalyzeSentiment,
@@ -83,19 +83,24 @@ export function ProcessingPage() {
   async function handleRetry() {
     if (!id) return;
     setErrorMsg("");
-    if (progress < 50) {
-      await startDiscoverAspects(id);
-      setStatus("discovering");
-    } else {
-      await startAnalyzeSentiment(id);
-      setStatus("analyzing");
+    try {
+      if (progress < 50) {
+        await startDiscoverAspects(id);
+        setStatus("discovering");
+      } else {
+        await startAnalyzeSentiment(id);
+        setStatus("analyzing");
+      }
+    } catch (err) {
+      setStatus("failed");
+      setErrorMsg(err instanceof Error ? err.message : "Gagal menjalankan ulang analisis.");
     }
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-[24px] font-bold text-[#1B2430]">
+        <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">
           {session?.name || "Memproses Analisis"}
         </h1>
         <p className="mt-0.5 text-[14px] text-[#5B6573]">
@@ -109,7 +114,7 @@ export function ProcessingPage() {
             <div className="text-[13px] font-bold text-[#5B6573]">Progres saat ini</div>
             <div className="mt-1 text-[14px] text-[#1B2430]">{stageText}</div>
           </div>
-          <div className="text-[28px] font-bold text-[#2F5BEA] tabular-nums">{progress}%</div>
+          <div className="text-[24px] font-bold text-[#2F5BEA] tabular-nums sm:text-[28px]">{progress}%</div>
         </div>
 
         <div className="h-3 w-full overflow-hidden rounded-full bg-[#E4ECFD]">
@@ -127,20 +132,20 @@ export function ProcessingPage() {
             const isDone = progress >= nextThreshold || status === "completed";
             const isCurrent = !isDone && progress >= st.minProgress && status !== "failed";
             return (
-              <div key={st.key} className="flex items-center justify-between text-[14px]">
+              <div key={st.key} className="flex items-center justify-between gap-2 text-[14px]">
                 <div className="flex items-center gap-2.5">
                   {isDone ? (
-                    <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F7A4D]" aria-hidden="true" />
                   ) : isCurrent ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#2F5BEA]" />
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#2F5BEA]" aria-hidden="true" />
                   ) : (
-                    <Circle className="h-4 w-4 text-[#CBD2DC]" />
+                    <Circle className="h-4 w-4 shrink-0 text-[#CBD2DC]" aria-hidden="true" />
                   )}
-                  <span className={isDone || isCurrent ? "font-bold text-[#1B2430]" : "text-[#8A94A3]"}>
+                  <span className={isDone || isCurrent ? "font-bold text-[#1B2430]" : "text-[#636D7C]"}>
                     {st.label}
                   </span>
                 </div>
-                <span className="text-[12px] text-[#5B6573]">
+                <span className="shrink-0 text-[12px] text-[#5B6573]">
                   {isDone ? "Selesai" : isCurrent ? "Diproses" : "Menunggu"}
                 </span>
               </div>
@@ -149,8 +154,12 @@ export function ProcessingPage() {
         </div>
 
         {status === "failed" ? (
-          <div className="flex items-start gap-3 rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] p-4 text-[14px] text-[#9A2B16]">
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div
+            role="alert"
+            aria-live="polite"
+            className="flex items-start gap-3 rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] p-4 text-[14px] text-[#9A2B16]"
+          >
+            <XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
               <div className="font-bold">Analisis gagal dijalankan</div>
               <div className="mt-0.5 text-[13px]">{errorMsg || "Terjadi kesalahan pada ML Engine."}</div>
@@ -158,8 +167,13 @@ export function ProcessingPage() {
           </div>
         ) : null}
 
-        <div className="flex justify-between border-t border-[#E3E7ED] pt-4">
-          <SecondaryButton onClick={() => navigate("/")}>Kembali ke Beranda</SecondaryButton>
+        <div className="flex flex-wrap justify-between gap-3 border-t border-[#E3E7ED] pt-4">
+          <Link
+            to="/"
+            className="inline-flex h-[44px] items-center justify-center rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF0F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+          >
+            Kembali ke Beranda
+          </Link>
           {status === "failed" ? (
             <PrimaryButton onClick={() => void handleRetry()}>Coba Lagi</PrimaryButton>
           ) : null}

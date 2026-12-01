@@ -8,6 +8,7 @@ import {
 } from "../components/SentimentCharts";
 import {
   Card,
+  ErrorBanner,
   KpiCard,
   LoadingSpinner,
   Modal,
@@ -26,6 +27,7 @@ export function DashboardPage() {
   const sentimentFilter = searchParams.get("sentiment") || "";
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
 
   function setSentimentFilter(val: string) {
@@ -40,9 +42,13 @@ export function DashboardPage() {
     if (!id) return;
     let active = true;
     setLoading(true);
+    setError("");
     getDashboard(id, { sentiment: sentimentFilter || undefined })
       .then((res) => {
         if (active) setData(res);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Gagal memuat data dashboard.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -53,6 +59,19 @@ export function DashboardPage() {
   }, [id, sentimentFilter]);
 
   if (loading && !data) return <LoadingSpinner label="Memuat dashboard analisis…" />;
+  if (error && !data) {
+    return (
+      <div className="space-y-4">
+        <ErrorBanner message={error} />
+        <Link
+          to="/"
+          className="inline-flex h-[44px] items-center rounded-[8px] border border-[#CBD2DC] bg-white px-4 text-[14px] font-bold text-[#1B2430] hover:bg-[#F7F8FA]"
+        >
+          Kembali ke Beranda
+        </Link>
+      </div>
+    );
+  }
   if (!data || !id) {
     return (
       <div className="py-12 text-center text-[14px] text-[#5B6573]">
@@ -65,10 +84,11 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Tabs */}
+      {error ? <ErrorBanner message={error} /> : null}
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-bold text-[#1B2430]">{session.name}</h1>
+          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">{session.name}</h1>
           <p className="mt-0.5 text-[13px] text-[#5B6573] tabular-nums">
             {formatNumber(session.valid_rows)} feedback · {formatNumber(data.total_units)} klausa ·{" "}
             {formatDateShort(session.created_at)}
@@ -97,15 +117,14 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Sub-navigation Tabs + Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7ED] pb-3">
         <div className="inline-flex rounded-[8px] border border-[#E3E7ED] bg-white p-1">
-          <span className="rounded-[6px] bg-[#EEF3FE] px-4 py-1.5 text-[14px] font-bold text-[#2F5BEA]">
+          <span className="inline-flex min-h-[44px] items-center rounded-[6px] bg-[#EEF3FE] px-4 text-[14px] font-bold text-[#2F5BEA]">
             Dashboard
           </span>
           <Link
             to={`/analyses/${id}/aspects`}
-            className="rounded-[6px] px-4 py-1.5 text-[14px] font-bold text-[#5B6573] transition-colors hover:text-[#1B2430]"
+            className="inline-flex min-h-[44px] items-center rounded-[6px] px-4 text-[14px] font-bold text-[#5B6573] transition-colors hover:text-[#1B2430]"
           >
             Eksplorasi Aspek
           </Link>
@@ -119,7 +138,6 @@ export function DashboardPage() {
             id="dashboard-sentiment-filter"
             value={sentimentFilter}
             onChange={(e) => setSentimentFilter(e.target.value)}
-            className="!h-[40px]"
           >
             <option value="">Semua</option>
             <option value="positive">Positif</option>
@@ -129,7 +147,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Row */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <KpiCard
           label="Total klausa"
@@ -156,13 +173,12 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Main Grid: Aspect Matrix + Top Negative Issues */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-[18px] font-bold text-[#1B2430]">Sentimen per aspek</h2>
-              <p className="text-[12px] text-[#8A94A3]">
+              <p className="text-[12px] text-[#636D7C]">
                 Klik salah satu aspek untuk membuka Eksplorasi Aspek secara mendalam.
               </p>
             </div>
@@ -178,11 +194,11 @@ export function DashboardPage() {
 
         <Card className="lg:col-span-5">
           <h2 className="mb-1 text-[18px] font-bold text-[#1B2430]">Isu Negatif Teratas</h2>
-          <p className="mb-4 text-[12px] text-[#8A94A3]">
+          <p className="mb-4 text-[12px] text-[#636D7C]">
             Keluhan negatif dengan tingkat keyakinan IndoBERT tertinggi.
           </p>
           {data.top_negative_issues.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[#8A94A3]">
+            <div className="py-8 text-center text-[13px] text-[#636D7C]">
               Tidak ada keluhan negatif pada filter saat ini.
             </div>
           ) : (
@@ -208,7 +224,6 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Optional Trend Chart */}
       {data.trends.length > 1 ? (
         <Card>
           <div className="mb-4 flex items-center justify-between">
@@ -219,7 +234,6 @@ export function DashboardPage() {
         </Card>
       ) : null}
 
-      {/* Modal Info */}
       <Modal
         open={infoOpen}
         title="Tentang analisis ini"

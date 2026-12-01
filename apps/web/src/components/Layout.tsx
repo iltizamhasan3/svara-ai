@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { getHealth } from "../lib/api";
 import type { HealthResponse } from "../lib/types";
 
@@ -25,6 +26,11 @@ const NAV_ITEMS = [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     let active = true;
@@ -51,13 +57,13 @@ export function Layout({ children }: { children: ReactNode }) {
         Langsung ke konten utama
       </a>
 
-      <header className="sticky top-0 z-30 h-[61px] border-b border-[#E3E7ED] bg-white">
-        <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between px-6">
+      <header className="sticky top-0 z-30 border-b border-[#E3E7ED] bg-white">
+        <div className="mx-auto flex h-[61px] max-w-[1160px] items-center justify-between px-4 sm:px-6">
           <div className="flex h-full items-center gap-8">
             <Link
               to="/"
               translate="no"
-              className="flex items-center gap-2 text-[17px] font-bold tracking-tight text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2F5BEA]"
+              className="flex min-h-[44px] items-center gap-2 text-[17px] font-bold tracking-tight text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2F5BEA]"
             >
               <span
                 aria-hidden="true"
@@ -66,7 +72,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <span>SVARA&nbsp;AI</span>
             </Link>
 
-            <nav className="flex h-full items-center gap-6" aria-label="Navigasi utama">
+            <nav className="hidden h-full items-center gap-6 md:flex" aria-label="Navigasi utama">
               {NAV_ITEMS.map((item) => {
                 const isActive = item.match(location.pathname);
                 return (
@@ -96,7 +102,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div
             role="status"
             aria-live="polite"
-            className="hidden items-center gap-2 rounded-full border border-[#E3E7ED] bg-[#F7F8FA] px-3 py-1 text-[12px] text-[#4B5563] sm:flex"
+            className="hidden items-center gap-2 rounded-full border border-[#E3E7ED] bg-[#F7F8FA] px-3 py-1 text-[12px] text-[#4B5563] md:flex"
             title={
               mlReady
                 ? `ML Engine aktif (${health?.ml_detail?.sentiment_mode ?? "ONNX"})`
@@ -111,10 +117,66 @@ export function Layout({ children }: { children: ReactNode }) {
             />
             <span>{mlReady ? "ML Engine Siap · IndoBERT ONNX" : "ML Engine Offline"}</span>
           </div>
+
+          <button
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-[#CBD2DC] bg-white px-3 text-[14px] font-bold text-[#1B2430] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF0F3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] md:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{mobileMenuOpen ? "Tutup" : "Menu"}</span>
+          </button>
         </div>
+
+        {mobileMenuOpen ? (
+          <nav
+            id="mobile-nav"
+            aria-label="Navigasi mobile"
+            className="border-t border-[#E3E7ED] bg-white px-4 py-3 md:hidden"
+          >
+            <div className="space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const isActive = item.match(location.pathname);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex min-h-[44px] items-center rounded-[8px] px-3 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
+                      isActive
+                        ? "bg-[#EEF3FE] font-bold text-[#2F5BEA]"
+                        : "text-[#4B5563] hover:bg-[#F7F8FA] hover:text-[#1B2430]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3 flex items-center gap-2 border-t border-[#E3E7ED] pt-3 text-[12px] text-[#4B5563]"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  mlReady ? "bg-[#1F7A4D]" : "bg-[#B3361F]"
+                }`}
+              />
+              <span>{mlReady ? "ML Engine Siap · IndoBERT ONNX" : "ML Engine Offline"}</span>
+            </div>
+          </nav>
+        ) : null}
       </header>
 
-      <main id="main-content" className="mx-auto max-w-[1160px] px-6 py-7">
+      <main id="main-content" className="mx-auto max-w-[1160px] px-4 py-5 sm:px-6 sm:py-7">
         {children}
       </main>
     </div>

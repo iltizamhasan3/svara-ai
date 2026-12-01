@@ -93,7 +93,7 @@ export function HomePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-bold text-[#1B2430]">Beranda</h1>
+          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Beranda</h1>
           <p className="mt-0.5 text-[14px] text-[#5B6573]">
             Ringkasan aktivitas dan riwayat analisis feedback lokal Anda.
           </p>
@@ -145,11 +145,11 @@ export function HomePage() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[18px] font-bold text-[#1B2430]">Riwayat Analisis</h2>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            <div className="relative w-full sm:w-auto">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636D7C]"
               />
               <TextInput
                 name="search-analysis"
@@ -157,7 +157,7 @@ export function HomePage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari analisis…"
-                className="w-[220px] pl-9"
+                className="w-full pl-9 sm:w-[220px]"
               />
             </div>
             <SelectInput
@@ -203,7 +203,7 @@ export function HomePage() {
                   <tr key={s.id} className="hover:bg-[#F7F8FA]">
                     <td className="py-3.5 pr-4">
                       <div className="font-bold text-[#1B2430]">{s.name}</div>
-                      <div className="text-[12px] text-[#8A94A3]">{s.filename}</div>
+                      <div className="text-[12px] text-[#636D7C]">{s.filename}</div>
                     </td>
                     <td className="px-4 py-3.5 text-[#4B5563]">
                       {formatDateShort(s.created_at)}
@@ -218,7 +218,7 @@ export function HomePage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           to={getSessionActionRoute(s.id, s.status)}
-                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold text-[#1B2430] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                          className="inline-flex min-h-[44px] items-center rounded-[8px] border border-[#CBD2DC] px-3.5 text-[13px] font-bold text-[#1B2430] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
                           Buka
                         </Link>
@@ -230,7 +230,7 @@ export function HomePage() {
                           }}
                           aria-label={`Ganti nama analisis ${s.name}`}
                           title="Ganti nama analisis"
-                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
                           <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -239,7 +239,7 @@ export function HomePage() {
                           onClick={() => setDeleteTarget(s)}
                           aria-label={`Hapus analisis ${s.name}`}
                           title="Hapus analisis"
-                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>

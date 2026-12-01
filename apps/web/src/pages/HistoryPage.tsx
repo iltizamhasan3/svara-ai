@@ -5,6 +5,7 @@ import {
   Card,
   DangerButton,
   EmptyState,
+  ErrorBanner,
   LoadingSpinner,
   Modal,
   PrimaryButton,
@@ -21,6 +22,7 @@ export function HistoryPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<Session | null>(null);
@@ -28,8 +30,11 @@ export function HistoryPage() {
 
   async function load() {
     try {
+      setError("");
       const res = await listSessions();
       setSessions(res.sessions);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat riwayat analisis.");
     } finally {
       setLoading(false);
     }
@@ -54,7 +59,7 @@ export function HistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-bold text-[#1B2430]">Riwayat</h1>
+          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">Riwayat</h1>
           <p className="mt-0.5 text-[14px] text-[#5B6573]">
             Seluruh sesi analisis yang tersimpan secara persisten di SQLite lokal.
           </p>
@@ -62,12 +67,14 @@ export function HistoryPage() {
         <PrimaryButton onClick={() => navigate("/analyses/new")}>+ Analisis Baru</PrimaryButton>
       </div>
 
+      {error ? <ErrorBanner message={error} /> : null}
+
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A94A3]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636D7C]"
             />
             <TextInput
               name="history-search"
@@ -75,7 +82,7 @@ export function HistoryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama analisis atau file…"
-              className="w-[260px] pl-9"
+              className="w-full pl-9 sm:w-[260px]"
             />
           </div>
           <SelectInput
@@ -129,14 +136,14 @@ export function HistoryPage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           to={getSessionActionRoute(s.id, s.status)}
-                          className="rounded-[8px] border border-[#CBD2DC] px-3 py-1.5 text-[13px] font-bold transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                          className="inline-flex min-h-[44px] items-center rounded-[8px] border border-[#CBD2DC] px-3.5 text-[13px] font-bold transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                         >
                           Buka
                         </Link>
                         {s.status === "completed" ? (
                           <a
                             href={getExportUrl(s.id, "csv")}
-                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#CBD2DC] px-2.5 py-1.5 text-[13px] text-[#4B5563] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#CBD2DC] px-3 text-[13px] text-[#4B5563] transition-colors hover:bg-[#F7F8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                             title="Unduh CSV"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -147,7 +154,7 @@ export function HistoryPage() {
                           type="button"
                           onClick={() => setDeleteTarget(s)}
                           aria-label={`Hapus analisis ${s.name}`}
-                          className="rounded-[8px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>

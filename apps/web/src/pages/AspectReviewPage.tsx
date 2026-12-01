@@ -38,17 +38,14 @@ export function AspectReviewPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Edit modal
   const [editTarget, setEditTarget] = useState<AspectDraft | null>(null);
   const [editName, setEditName] = useState("");
   const [editKeywords, setEditKeywords] = useState("");
 
-  // Add manual modal
   const [addOpen, setAddOpen] = useState(false);
   const [manualName, setManualName] = useState("");
   const [manualKeywords, setManualKeywords] = useState("");
 
-  // Merge modal
   const [mergeOpen, setMergeOpen] = useState(false);
   const [mergeName, setMergeName] = useState("");
 
@@ -132,11 +129,8 @@ export function AspectReviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-[12px] font-bold uppercase tracking-wide text-[#2F5BEA]">
-            Human-in-the-Loop Checkpoint
-          </div>
-          <h1 className="mt-0.5 text-[24px] font-bold text-[#1B2430]">
-            Review Aspek Terdeteksi — {session?.name}
+          <h1 className="text-[20px] font-bold text-[#1B2430] sm:text-[24px]">
+            Review Aspek Terdeteksi: {session?.name}
           </h1>
           <p className="mt-0.5 text-[14px] text-[#5B6573]">
             Pilih, ubah nama/kata kunci, gabungkan aspek serupa, atau tambahkan aspek baru sebelum
@@ -174,7 +168,7 @@ export function AspectReviewPage() {
           Terpilih untuk analisis: <strong className="text-[#1B2430]">{includedCount}</strong> dari{" "}
           {drafts.length} aspek
         </span>
-        <span className="text-[#8A94A3]">
+        <span className="text-[#636D7C]">
           Tip: klik tombol &quot;Pilih Gabung&quot; pada ≥2 kartu untuk melebur topik yang mirip.
         </span>
       </div>
@@ -194,19 +188,23 @@ export function AspectReviewPage() {
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2">
                   <button
                     type="button"
                     aria-label={`Sertakan aspek ${aspect.name}`}
                     aria-pressed={aspect.included}
                     onClick={() => setDrafts((prev) => toggleAspectIncluded(prev, aspect.id))}
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
-                      aspect.included
-                        ? "border-[#2F5BEA] bg-[#2F5BEA] text-white"
-                        : "border-[#CBD2DC] bg-white"
-                    }`}
+                    className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                   >
-                    {aspect.included ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors ${
+                        aspect.included
+                          ? "border-[#2F5BEA] bg-[#2F5BEA] text-white"
+                          : "border-[#CBD2DC] bg-white"
+                      }`}
+                    >
+                      {aspect.included ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+                    </span>
                   </button>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -225,12 +223,12 @@ export function AspectReviewPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     aria-pressed={isMergePicked}
                     onClick={() => toggleMergeSelect(aspect.id)}
-                    className={`rounded-[6px] border px-2 py-1 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
+                    className={`min-h-[44px] rounded-[8px] border px-3 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
                       isMergePicked
                         ? "border-[#2F5BEA] bg-[#EEF3FE] text-[#2F5BEA]"
                         : "border-[#E3E7ED] text-[#5B6573] hover:border-[#CBD2DC]"
@@ -247,7 +245,7 @@ export function AspectReviewPage() {
                     }}
                     aria-label={`Ubah nama dan kata kunci aspek ${aspect.name}`}
                     title="Ubah nama & kata kunci"
-                    className="rounded-[6px] p-1.5 text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#5B6573] transition-colors hover:bg-[#EEF0F3] hover:text-[#1B2430] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -303,7 +301,6 @@ export function AspectReviewPage() {
         </PrimaryButton>
       </div>
 
-      {/* Modal Edit Aspect */}
       <Modal
         open={editTarget !== null}
         title="Ubah Aspek & Kata Kunci"
@@ -334,7 +331,7 @@ export function AspectReviewPage() {
               placeholder="toilet, bersih, bau, sampah…"
               className="w-full"
             />
-            <p className="mt-1 text-[12px] text-[#8A94A3]">
+            <p className="mt-1 text-[12px] text-[#636D7C]">
               Kata kunci membantu model embedding memetakan ulasan ke aspek ini secara semantik.
             </p>
           </div>
@@ -347,7 +344,6 @@ export function AspectReviewPage() {
         </div>
       </Modal>
 
-      {/* Modal Add Manual Aspect */}
       <Modal open={addOpen} title="Tambah Aspek Manual" onClose={() => setAddOpen(false)}>
         <div className="space-y-4">
           <div>
@@ -385,7 +381,6 @@ export function AspectReviewPage() {
         </div>
       </Modal>
 
-      {/* Modal Merge Aspects */}
       <Modal open={mergeOpen} title="Gabungkan Aspek Terpilih" onClose={() => setMergeOpen(false)}>
         <div className="space-y-4">
           <p className="text-[14px] text-[#4B5563]">

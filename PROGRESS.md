@@ -14,7 +14,7 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
 | **Tahap 3** | [#4](https://github.com/iltizamhasan3/svara-ai/issues/4) | `Done` | Go Backend API (`services/api`), SQLite, parser CSV/XLSX, SSE, dan ekspor |
 | **Tahap 4** | [#5](https://github.com/iltizamhasan3/svara-ai/issues/5) | `Done` | Web Frontend (`apps/web`) dengan Bun + React + Vite + Tailwind sesuai `docs/DESIGN.md` |
 | **Tahap 5** | [#6](https://github.com/iltizamhasan3/svara-ai/issues/6) | `Done` | Docker Compose 2 kontainer (`svara-app` + `svara-ml`), Makefile, & pengujian end-to-end 3 domain |
-| **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Next` | Finalisasi dokumentasi, hasil evaluasi lintas domain, dan kesiapan demo |
+| **Tahap 6** | [#7](https://github.com/iltizamhasan3/svara-ai/issues/7) | `Done` | Finalisasi dokumentasi `README.md`, hasil evaluasi lintas domain, metrik Docker, dan panduan demo |
 
 ---
 
@@ -101,5 +101,8 @@ Dokumen ini mencatat seluruh progres pengembangan, keputusan teknis, status GitH
       - Ukuran image: `svara-ai-app:local` **35.5 MB**, `svara-ai-ml:local` **800 MB** (terverifikasi bebas PyTorch).
       - Konsumsi RAM: `svara-app` **4.77 MiB** (idle) / **15.35 MiB** (pasca-inferensi); `svara-ml` **2.12 GiB** (idle) / **2.57 GiB** (pasca-inferensi dengan 3 model ONNX aktif).
     - Uji end-to-end 5 tahap lintas 3 domain (`igar_aplikasi` upload CSV multipart, `hoasa_hotel` preset, `restoran` preset; mencakup review aspek rename/merge/manual, paritas 100% Dashboard = CSV = XLSX 2-sheet, Executive Dashboard, dan hapus sesi) lulus **100% pada 2 eksekusi berurutan** (`data/benchmarks/e2e_docker_report.json`), dan `make test` (ML + Go + Web) lulus 100%.
-- **Langkah Berikutnya (Tahap 6, Issue #7):**
-  - Finalisasi `README.md` dengan hasil evaluasi lintas domain, spesifikasi ukuran Docker & konsumsi RAM terukur, serta panduan menjalankan demo lokal.
+  - **Tahap 6 (`#7`) Selesai & Tervalidasi:**
+    - Mengukur cold-start penuh Docker (`docker compose up -d --wait`: **110.7 detik** hingga kedua kontainer sehat dengan 3 model ONNX dimuat).
+    - Memverifikasi ulang seluruh test suite lulus 100%: `make test` (30/30 Python ML pytest, Go `-race -count=1`, 8/8 Bun Web test + `tsc --noEmit`) serta `make test-e2e` (3 domain nyata + Executive + cleanup).
+    - Memfinalisasi `README.md` dengan tabel hasil evaluasi lintas domain (`SmSA`, `HoASA`, `PRDECT-ID`, `IGAR` sealed), metrik ukuran/cold-start/RAM/durasi Docker terukur, dan panduan demo lokal `http://localhost:8080`.
+- **Status Akhir:** Seluruh tahapan redesign SVARA AI (`#1` hingga `#7`) selesai 100% dan siap untuk *human check* di `http://localhost:8080`.

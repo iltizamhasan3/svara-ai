@@ -13,7 +13,7 @@
   "domains": [
     {
       "key": "igar_aplikasi",
-      "session_id": "4eec7a9a-d854-4324-8bdd-1cba522452db",
+      "session_id": "82de0f25-8e0d-4119-9c9e-5e9291bd6a94",
       "ingestion_mode": "upload",
       "valid_rows": 120,
       "total_units": 187,
@@ -22,13 +22,13 @@
       "positive_count": 29,
       "neutral_count": 81,
       "negative_count": 77,
-      "discover_seconds": 2.58,
-      "analyze_seconds": 25.1,
+      "discover_seconds": 6.69,
+      "analyze_seconds": 28.99,
       "csv_xlsx_parity": "pass"
     },
     {
       "key": "hoasa_hotel",
-      "session_id": "5b0633f5-8a65-4535-b53c-b78639e89757",
+      "session_id": "a69033f4-af92-45c6-bf71-3fcdeba1a4eb",
       "ingestion_mode": "preset",
       "valid_rows": 120,
       "total_units": 283,
@@ -37,13 +37,13 @@
       "positive_count": 85,
       "neutral_count": 35,
       "negative_count": 163,
-      "discover_seconds": 5.56,
-      "analyze_seconds": 42.7,
+      "discover_seconds": 7.62,
+      "analyze_seconds": 38.04,
       "csv_xlsx_parity": "pass"
     },
     {
       "key": "restoran",
-      "session_id": "7bccd46d-5d23-4b05-9118-422b8ee2dab0",
+      "session_id": "e24bc861-cb27-4db0-adac-e197e1e40335",
       "ingestion_mode": "preset",
       "valid_rows": 60,
       "total_units": 70,
@@ -52,8 +52,8 @@
       "positive_count": 37,
       "neutral_count": 7,
       "negative_count": 26,
-      "discover_seconds": 1.03,
-      "analyze_seconds": 4.08,
+      "discover_seconds": 1.02,
+      "analyze_seconds": 3.55,
       "csv_xlsx_parity": "pass"
     }
   ],

@@ -88,5 +88,9 @@ class OnnxEmbeddingEngine:
                 None,
                 {"input_ids": input_ids, "attention_mask": attention_mask},
             )[0]
-            outputs.append(_mean_pool_and_normalize(hidden, attention_mask))
+            if hidden.ndim == 2:
+                norms = np.clip(np.linalg.norm(hidden, axis=1, keepdims=True), a_min=1e-9, a_max=None)
+                outputs.append((hidden / norms).astype(np.float32))
+            else:
+                outputs.append(_mean_pool_and_normalize(hidden, attention_mask))
         return np.vstack(outputs)

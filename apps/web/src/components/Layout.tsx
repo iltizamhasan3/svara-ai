@@ -6,6 +6,7 @@ import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
 import { useAuth } from "./AuthContext";
 import { BrandMark } from "./BrandMark";
 import { useCookieConsent } from "./CookieConsent";
+import { DangerButton, Modal, SecondaryButton } from "./ui";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", match: (p: string) => p === "/" },
@@ -30,6 +31,19 @@ export function Layout({ children }: { children: ReactNode }) {
   const { openPreferences } = useCookieConsent();
   const { user, authenticated, authRequired, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleConfirmSignOut() {
+    setSigningOut(true);
+    try {
+      await logout();
+      setSignOutConfirmOpen(false);
+      setMobileMenuOpen(false);
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -110,7 +124,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => void logout()}
+                  onClick={() => setSignOutConfirmOpen(true)}
                   aria-label="Sign out"
                   title="Sign out"
                   className="inline-flex h-[40px] items-center gap-1.5 rounded-[10px] border border-[#D4D1C7] bg-white px-3 text-[13px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
@@ -193,7 +207,10 @@ export function Layout({ children }: { children: ReactNode }) {
                 {authenticated && user ? (
                   <button
                     type="button"
-                    onClick={() => void logout()}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setSignOutConfirmOpen(true);
+                    }}
                     className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F]"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -272,6 +289,42 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </footer>
+      <Modal
+        open={signOutConfirmOpen}
+        onClose={() => {
+          if (!signingOut) setSignOutConfirmOpen(false);
+        }}
+        title="Keluar dari akun?"
+        maxWidthClass="max-w-[440px]"
+      >
+        <div className="space-y-4">
+          <p className="text-[14px] leading-relaxed text-[#4B5563]">
+            Anda sedang masuk sebagai{" "}
+            <span className="font-semibold text-[#14181F]">
+              {user?.name || user?.email || "Pengguna"}
+            </span>
+            . Seluruh riwayat sesi analisis Anda tetap tersimpan aman dan dapat diakses kembali saat
+            Anda masuk lagi.
+          </p>
+          <div className="flex items-center justify-end gap-2.5 pt-1">
+            <SecondaryButton
+              type="button"
+              disabled={signingOut}
+              onClick={() => setSignOutConfirmOpen(false)}
+            >
+              Batal
+            </SecondaryButton>
+            <DangerButton
+              type="button"
+              disabled={signingOut}
+              onClick={() => void handleConfirmSignOut()}
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>{signingOut ? "Keluar..." : "Ya, Sign Out"}</span>
+            </DangerButton>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

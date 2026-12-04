@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -156,14 +157,22 @@ type AnalysisService struct {
 	broker        *EventBroker
 	demoDir       string
 	testUploadDir string
+	mlSem         chan struct{}
 }
 
 func NewAnalysisService(store *db.Store, ml mlclient.Client, broker *EventBroker, demoDir string) *AnalysisService {
+	maxConc := 1
+	if raw := strings.TrimSpace(os.Getenv("MAX_CONCURRENT_ML_JOBS")); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
+			maxConc = parsed
+		}
+	}
 	return &AnalysisService{
 		store:   store,
 		ml:      ml,
 		broker:  broker,
 		demoDir: demoDir,
+		mlSem:   make(chan struct{}, maxConc),
 	}
 }
 
@@ -465,6 +474,14 @@ func (s *AnalysisService) StartDiscoverAspects(ctx context.Context, sessionID st
 
 	go func() {
 		bg := context.Background()
+		select {
+		case s.mlSem <- struct{}{}:
+		default:
+			s.emitProgress(bg, sessionID, "discovering", 12, "Menunggu antrean mesin AI", "", nil)
+			s.mlSem <- struct{}{}
+		}
+		defer func() { <-s.mlSem }()
+
 		rows, err := s.store.GetFeedbackRows(bg, sessionID)
 		if err != nil {
 			s.emitProgress(bg, sessionID, "failed", 10, "Gagal memuat data feedback", err.Error(), nil)
@@ -608,6 +625,14 @@ func (s *AnalysisService) StartAnalyzeSentiment(ctx context.Context, sessionID s
 
 	go func() {
 		bg := context.Background()
+		select {
+		case s.mlSem <- struct{}{}:
+		default:
+			s.emitProgress(bg, sessionID, "analyzing", 57, "Menunggu antrean mesin AI", "", nil)
+			s.mlSem <- struct{}{}
+		}
+		defer func() { <-s.mlSem }()
+
 		units, err := s.store.GetAnalysisUnits(bg, sessionID)
 		if err != nil || len(units) == 0 {
 			msg := "unit klausa belum tersedia"

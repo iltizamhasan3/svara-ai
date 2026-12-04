@@ -50,6 +50,7 @@ services:
       DEMO_DIR: /data/demo
       TEST_UPLOAD_DIR: /data/test_upload
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      MAX_CONCURRENT_ML_JOBS: ${MAX_CONCURRENT_ML_JOBS:-1}
       AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
       PUBLIC_BASE_URL: https://${DOMAIN}
       FRONTEND_BASE_URL: ""

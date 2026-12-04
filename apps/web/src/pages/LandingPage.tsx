@@ -152,11 +152,11 @@ const PIPELINE_STAGES = [
     step: "04",
     title: "IndoBERT Ensemble",
     icon: Sliders,
-    headline: "Multi-prototype mapping dan IndoBERT + IndoBERTweet",
+    headline: "Multi-prototype mapping dan IndoBERT-Large + IndoBERT INT8",
     summary:
-      "Setiap klausa dipetakan ke aspek terkonfirmasi menggunakan multi-prototype similarity (nama, keywords, sample centroid, lexical boost), lalu dinilai dengan ensemble terkalibrasi + High-Precision Neutral Gate.",
+      "Setiap klausa dipetakan ke aspek terkonfirmasi menggunakan multi-prototype similarity (nama, keywords, sample centroid, lexical boost), lalu dinilai dengan ensemble INT8 terkalibrasi + High-Precision Neutral Gate.",
     highlights: [
-      "0.8948 Human Mean Macro-F1 lintas SmSA, HoASA, dan PRDECT-ID",
+      "0.8994 Human Mean Macro-F1 lintas SmSA, HoASA, dan PRDECT-ID",
       "High-Precision Neutral Gate mencegah keluhan implisit masuk netral",
       "Probabilitas Positive, Neutral, dan Negative tercatat per klausa",
     ],
@@ -179,17 +179,17 @@ const PIPELINE_STAGES = [
 const BENCHMARK_BARS = [
   {
     name: "PRDECT-ID E-Commerce",
-    score: 95.59,
+    score: 96.13,
     note: "Macro-F1 pada ulasan produk e-commerce Indonesia lintas kategori",
   },
   {
     name: "IndoNLU SmSA (3-Class)",
-    score: 91.12,
+    score: 91.25,
     note: "Macro-F1 pada kalimat ulasan dan opini bahasa Indonesia berlabel manusia",
   },
   {
     name: "HoASA Hotel ABSA",
-    score: 81.72,
+    score: 82.44,
     note: "Macro-F1 pada ulasan hotel Indonesia berbasis aspek layanan, kamar, dan fasilitas",
   },
 ];
@@ -390,7 +390,7 @@ export function LandingPage() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
-                0.8948 Human Mean Macro-F1
+                0.8994 Human Mean Macro-F1
               </span>
             </div>
           </motion.div>
@@ -634,11 +634,11 @@ export function LandingPage() {
                 Verified Cross-Domain Benchmarks
               </div>
               <div className="font-mono text-[56px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[64px]">
-                0.8948
+                0.8994
               </div>
               <div className="text-[18px] font-bold text-white">Human Mean Macro-F1</div>
               <p className="text-[14px] leading-relaxed text-[#D1D5DB]">
-                Rata-rata skor evaluasi ensemble terkalibrasi (0.65 IndoBERT + 0.35 IndoBERTweet)
+                Rata-rata skor evaluasi ensemble INT8 terkalibrasi (0.55 IndoBERT-Large + 0.45 IndoBERT)
                 dengan High-Precision Neutral Gate pada tiga benchmark berlabel manusia.
               </p>
               <div className="pt-2">

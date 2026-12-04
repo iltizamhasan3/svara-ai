@@ -6,12 +6,12 @@ Panduan ini menjelaskan konfigurasi environment, autentikasi OAuth2 (Google & Gi
 
 ## 1. Spesifikasi Server Minimum (VPS / Cloud VM)
 
-Karena `svara-ml` memuat 3 model ONNX secara bersamaan di memori CPU (~2.5 GiB RAM saat inferensi), spesifikasi VPS yang disarankan:
+Karena `svara-ml` memuat 3 model ONNX v4 INT8 secara bersamaan di memori CPU (~1.09 GiB Peak RSS pasca-inferensi), spesifikasi VPS yang disarankan:
 
 | Level | CPU | RAM | Storage | OS & Runtime |
 |---|---|---|---|---|
-| **Minimal (Aman)** | 2 vCPU | **4 GB RAM** | 25 GB SSD | Ubuntu 24.04 LTS + Docker Compose v2 |
-| **Rekomendasi** | 4 vCPU | 4–8 GB RAM | 40 GB SSD | Ubuntu 24.04 LTS + Docker Compose v2 + Caddy (HTTPS) |
+| **Minimal (Aman)** | 2 vCPU | **2 GB RAM + 2–4 GB Swap** | 20 GB SSD | Ubuntu 24.04 LTS + Docker Compose v2 (tanpa panel berat) |
+| **Rekomendasi** | 2–4 vCPU | **4 GB RAM** | 25–40 GB SSD | Ubuntu 24.04 LTS + Docker Compose v2 + Caddy (HTTPS) |
 
 > **Catatan:** Deployment satu server (`docker compose up -d`) menyajikan frontend React dan Go API dari satu domain yang sama (*same-origin*), sehingga cookie sesi OAuth2 dan streaming SSE berjalan tanpa kendala CORS atau blokir third-party cookie.
 

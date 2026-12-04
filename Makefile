@@ -34,4 +34,4 @@ stats:
 	docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}" svara-app svara-ml
 
 export-models:
-	$(PYTHON) scripts/benchmark_and_export_onnx.py
+	$(PYTHON) scripts/export_models_int8_v4.py

@@ -15,10 +15,11 @@ Seluruh kandidat model diuji menggunakan [`scripts/benchmark_and_export_onnx.py`
 | `finetuned_indobert` *(rejected)* | `0.8999` (acc `90.00%`) | `0.5402` (acc `80.16%`) | `0.9184` (acc `89.00%`) | `0.5109` (acc `53.67%`) | `0.7862` |
 | `baseline_ensemble_prob` (`0.60 / 0.40`) | `0.9123` (acc `91.33%`) | `0.8069` (acc `81.75%`) | `0.9397` (acc `91.00%`) | `0.5946` (acc `60.33%`) | `0.8863` |
 | `baseline_ensemble_logit_temp_0.65` (ONNX v3) | `0.9187` (acc `92.00%`) | `0.8053` (acc `82.54%`) | `0.9434` (acc `91.67%`) | `0.5841` (acc `59.33%`) | `0.8891` |
-| **`baseline_ensemble_logit_temp_0.65` + Neutral Gate (Active)** | **`0.9112` (acc `91.33%`)** | **`0.8172` (acc `85.71%`)** | **`0.9559` (acc `94.00%`)** | **`0.5428` (acc `57.33%`)** | **`0.8948`** |
+| `baseline_ensemble_logit_temp_0.65` + Neutral Gate (FP32 v3) | `0.9112` (acc `91.33%`) | `0.8172` (acc `85.71%`) | `0.9559` (acc `94.00%`) | `0.5428` (acc `57.33%`) | `0.8948` |
+| **`int8_indobert_large_0.55_indobert_0.45` + Neutral Gate (Active v4 INT8)** | **`0.9125`** | **`0.8244`** | **`0.9613`** | **`0.5655`** | **`0.8994`** |
 
 ### Temuan Utama
-- **Ensemble Aktif + High-Precision Neutral Gate:** Menggabungkan `mdhugol/indonesia-bert-sentiment-classification` (bobot `0.65`, `T = 1.2699`) dan `Aardiiiiy/indobertweet-base-Indonesian-sentiment-analysis` (bobot `0.35`, `T = 2.6371`) dengan Neutral Gate (`neutral_min_prob = 0.68`, `polarity_min_prob = 0.28`). Menghasilkan **0.8948** Human Mean Macro-F1 dan mencegah keluhan ambigu terserap ke kelas `neutral`.
+- **Ensemble Aktif v4 INT8 + High-Precision Neutral Gate:** Menggabungkan `elidle/indobert-large-p2-sentiment` INT8 (bobot `0.55`, `T = 3.736`) dan `mdhugol/indonesia-bert-sentiment-classification` INT8 (bobot `0.45`, `T = 1.265`) dengan Neutral Gate (`neutral_min_prob = 0.68`, `polarity_min_prob = 0.28`). Menghasilkan **0.8994** Human Mean Macro-F1 (mengungguli baseline FP32 `0.8948` di seluruh 4 domain sekaligus), dengan ukuran disk 58% lebih kecil dan konsumsi RAM puncak `~1.09 GiB` (~55% lebih hemat).
 - **Paritas PyTorch vs ONNX:** Model ONNX v3 memiliki **100% kesepakatan label** terhadap PyTorch (`max_prob_diff <= 6e-6`) untuk kedua model sentimen dan cosine similarity **`1.000000`** untuk embedding `paraphrase-multilingual-MiniLM-L12-v2`.
 - **Alasan `finetuned_indobert` Ditolak:** Fine-tuning selektif pada split non-eval HoASA (`750 negative / 0 positive`) menimbulkan bias negatif berat pada ulasan hotel (`HoASA` positive F1 turun ke `0.1935`), sehingga automated A/B gate mempertahankan ensemble terkalibrasi.
 - **Kebijakan Sealed IGAR:** `data/raw/igar/Rating_labeled.csv` bersifat sealed (`sealed_testing_and_demo_only`, tidak pernah dipakai untuk training maupun kalibrasi). Karena label IGAR berasal dari proxy rating bintang, F1 single-label secara alami lebih rendah dibanding dataset beranotasi manusia (`SmSA`, `HoASA`, `PRDECT-ID`).
@@ -38,11 +39,11 @@ Diukur pada Apple Silicon (`colima-sage`, `aarch64`, 2 vCPU, 6 GiB VM) menggunak
 | `svara-app` (`svara-ai-app:local`) | **35.5 MB** | Alpine 3.21 + Go static binary + SQLite + embedded SPA | **~5 MiB** | **~15 MiB** | Termasuk di bawah |
 | `svara-ml` (`svara-ai-ml:local`) | **800 MB** | Python 3.11-slim + FastAPI + ONNX Runtime CPU (tanpa PyTorch) | **~2.12 GiB** | **~2.50 GiB** | **110.7 s** (keduanya sehat) |
 
-Model ONNX v3 lokal yang di-mount ke `./models` (di-gitignore, tidak ditanam di dalam image Docker):
-- `models/embedding/model.onnx` (`448.5 MB`)
-- `models/sentiment/indobert/model.onnx` (`475.0 MB`)
-- `models/sentiment/indobertweet/model.onnx` (`422.0 MB`)
-- **Total di disk:** `~1.35 GB`
+Model ONNX v4 INT8 lokal yang di-mount ke `./models` (di-gitignore, tidak ditanam di dalam image Docker):
+- `models/embedding/model.onnx` (`112.7 MB`, MiniLM INT8)
+- `models/sentiment/indobert_large/model.onnx` (`321.4 MB`, IndoBERT-Large INT8)
+- `models/sentiment/indobert/model.onnx` (`119.5 MB`, IndoBERT-Base INT8)
+- **Total di disk:** `~559 MB` (Peak RSS FastAPI pasca-inferensi `~1.09 GiB`)
 
 ---
 

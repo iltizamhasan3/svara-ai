@@ -54,12 +54,21 @@ const BENCHMARK_ROWS = [
     selected: false,
   },
   {
-    name: "baseline_ensemble_logit_temp_0.65 + Neutral Gate (Aktif)",
+    name: "baseline_ensemble_logit_temp_0.65 + Neutral Gate (FP32 v3)",
     smsa: "0.9112 (91.3%)",
     hoasa: "0.8172 (85.7%)",
     prdect: "0.9559 (94.0%)",
     igar: "0.5428 (57.3%)",
     mean: "0.8948",
+    selected: false,
+  },
+  {
+    name: "int8_indobert_large_0.55_indobert_0.45 + Neutral Gate (Aktif v4 INT8)",
+    smsa: "0.9125",
+    hoasa: "0.8244",
+    prdect: "0.9613",
+    igar: "0.5655",
+    mean: "0.8994",
     selected: true,
   },
 ];
@@ -78,7 +87,7 @@ const FAQ_ITEMS = [
   {
     id: "ram-usage",
     q: "Berapa konsumsi RAM saat dijalankan penuh di Docker lokal?",
-    a: "Pengukuran langsung dengan docker stats menunjukkan kontainer svara-app memakai 4.77 MiB (idle) hingga 15.35 MiB (pasca-inferensi), sementara svara-ml memakai 2.12 GiB (idle) hingga 2.57 GiB (pasca-inferensi) dengan 3 model ONNX dimuat di memori tanpa PyTorch.",
+    a: "Kontainer svara-app memakai sekitar 5 MiB (idle) hingga 15 MiB (pasca-inferensi), sementara svara-ml dengan 3 model ONNX v4 INT8 memakai sekitar 1.09 GiB Peak RSS tanpa PyTorch, sehingga cukup ringan untuk VPS 2 GB RAM (+ swap).",
   },
   {
     id: "data-location",
@@ -191,7 +200,7 @@ export function DocsPage() {
               <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
                 VITE_API_BASE_URL
               </code>{" "}
-              mengarah ke backend Docker (misalnya di Hugging Face Spaces atau VPS 4 GB RAM).
+              mengarah ke backend Docker (misalnya di Hugging Face Spaces atau VPS 2–4 GB RAM).
             </p>
             <CodeBlock
               code={`# 1. Jalankan 2 kontainer (API + Web + ONNX ML)\nmake up\n\n# 2. Jalankan seluruh unit test (Python, Go -race, Bun)\nmake test\n\n# 3. Jalankan uji end-to-end 3 domain\nmake test-e2e`}

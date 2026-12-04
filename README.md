@@ -43,7 +43,7 @@
 
 ## Key Highlights
 
-- **0.8948 Human Mean Macro-F1** across human-annotated Indonesian benchmarks (`PRDECT-ID 95.59%`, `SmSA 91.12%`, `HoASA 81.72%`) using a temperature-calibrated IndoBERT + IndoBERTweet ONNX ensemble with High-Precision Neutral Gate. *(See [Appendix A: Benchmarks](docs/BENCHMARKS.md))*
+- **0.8994 Human Mean Macro-F1** across human-annotated Indonesian benchmarks (`PRDECT-ID 96.13%`, `SmSA 91.25%`, `HoASA 82.44%`, `IGAR 56.55%`) using a temperature-calibrated INT8 ONNX ensemble (`0.55 IndoBERT-Large + 0.45 IndoBERT-Base`) with High-Precision Neutral Gate. *(See [Appendix A: Benchmarks](docs/BENCHMARKS.md))*
 - **Domain-Agnostic Aspect Discovery:** Splits compound Indonesian sentences on contrast markers (`tapi`, `namun`, `sayangnya`), clusters clauses with `MiniLM-L12-v2` ONNX + TF-IDF/SVD, and extracts clean c-TF-IDF keywords.
 - **Human-in-the-Loop Checkpoint:** Analysts review, rename, merge, or add custom domain aspects before sentiment scoring runs.
 - **Lightweight 2-Container Docker Stack:** `svara-app` (`35.5 MB`, Go + SQLite + embedded React SPA) and `svara-ml` (`800 MB`, Python 3.11 + ONNX Runtime CPU, zero PyTorch at runtime).
@@ -63,8 +63,8 @@ git clone https://github.com/iltizamhasan3/svara-ai.git
 cd svara-ai
 ```
 
-### 2. Export ONNX v3 Models (First Time Only)
-Model binaries (`~1.35 GB`) are excluded from Git and mounted into Docker from `./models`. Run once to download & export them locally:
+### 2. Export ONNX v4 INT8 Models (First Time Only)
+Model binaries (`~559 MB`, INT8 quantized) are excluded from Git and mounted into Docker from `./models`. Run once to download, export, and quantize them locally:
 ```bash
 python3 -m venv services/ml/.venv
 services/ml/.venv/bin/pip install -e "services/ml[dev,export]"

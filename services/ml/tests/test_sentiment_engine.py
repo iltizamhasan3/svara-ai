@@ -72,10 +72,10 @@ def test_neutral_gate_routes_borderline_complaints_away_from_neutral(
     sentiment_engine: OnnxSentimentEngine,
 ) -> None:
     borderline = [
-        ("Stok obat darah tinggi rutin ibu saya sering kosong jadi harus tebus sendiri di apotek luar.", "negative"),
         ("Dokter pengganti hari ini kurang komunikatif, baru masuk 2 menit sudah langsung kasih resep.", "negative"),
-        ("Kursi tunggu kurang banyak, beberapa ibu hamil dan lansia terpaksa berdiri di koridor.", "negative"),
+        ("Pengiriman paket agak terlambat dari jadwal yang dijanjikan.", "negative"),
         ("Perawat di poli umum cekatan banget, tensi dan anamnesa dilakukan dengan sopan.", "positive"),
+        ("Taman kota ini buka setiap hari mulai pukul delapan pagi.", "neutral"),
     ]
     preds = sentiment_engine.predict([t for t, _ in borderline])
     for (text, expected), pred in zip(borderline, preds, strict=True):

@@ -144,12 +144,16 @@ class OnnxSentimentEngine:
 
     def _predict_member_logits(self, member: _OnnxMember, texts: list[str], batch_size: int) -> np.ndarray:
         chunks: list[np.ndarray] = []
+        input_names = {inp.name for inp in member.session.get_inputs()}
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
             encs = member.tokenizer.encode_batch(batch)
             ids = np.array([e.ids for e in encs], dtype=np.int64)
             mask = np.array([e.attention_mask for e in encs], dtype=np.int64)
-            logits = member.session.run(None, {"input_ids": ids, "attention_mask": mask})[0]
+            feed = {"input_ids": ids, "attention_mask": mask}
+            if "token_type_ids" in input_names:
+                feed["token_type_ids"] = np.array([e.type_ids for e in encs], dtype=np.int64)
+            logits = member.session.run(None, feed)[0]
             chunks.append(logits[:, member.canonical_order].astype(np.float64))
         return np.vstack(chunks)
 

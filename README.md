@@ -8,6 +8,7 @@
 
 *Cross-Domain Indonesian Aspect-Based Sentiment Analysis via Unsupervised Aspect Discovery and Calibrated Transformer Ensembles*
 
+[![Live App](https://img.shields.io/badge/Live-svara--ai.web.id-2F5BEA?style=flat-square)](https://svara-ai.web.id)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1F7A4D?style=flat-square)](LICENSE)
 [![Go](https://img.shields.io/badge/Backend-Go-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![Bun](https://img.shields.io/badge/Frontend-Bun%20%2B%20React%20%2B%20Vite-FBF0DF?style=flat-square&logo=bun&logoColor=black)](https://bun.sh/)
@@ -35,7 +36,7 @@
 1. Upload CSV/XLSX (or Demo Presets)  -> Resilient parsing, delimiter & column auto-detection
 2. Automatic Aspect Discovery         -> Clause segmentation + MiniLM ONNX + Hybrid Ward Clustering
 3. Human-in-the-Loop Aspect Review    -> Approve, exclude, rename, edit keywords, merge, or add aspects
-4. Per-Aspect Sentiment Analysis      -> Semantic assignment + Calibrated IndoBERT/IndoBERTweet ONNX
+4. Per-Aspect Sentiment Analysis      -> Semantic assignment + Calibrated IndoBERT-Large + IndoBERT INT8 ONNX
 5. Interactive Dashboard & Export     -> Aspect matrix, Top Issues, Explorer, Executive tab, CSV/XLSX
 ```
 
@@ -47,7 +48,7 @@
 - **Domain-Agnostic Aspect Discovery:** Splits compound Indonesian sentences on contrast markers (`tapi`, `namun`, `sayangnya`), clusters clauses with `MiniLM-L12-v2` ONNX + TF-IDF/SVD, and extracts clean c-TF-IDF keywords.
 - **Human-in-the-Loop Checkpoint:** Analysts review, rename, merge, or add custom domain aspects before sentiment scoring runs.
 - **Lightweight 2-Container Docker Stack:** `svara-app` (`35.5 MB`, Go + SQLite + embedded React SPA) and `svara-ml` (`800 MB`, Python 3.11 + ONNX Runtime CPU, zero PyTorch at runtime).
-- **Production-Ready Auth (Optional):** Built-in native Go OAuth2 (Google & GitHub) with per-`user_id` session isolation; disabled by default (`AUTH_REQUIRED=false`) for zero-friction local demo. *(See [Appendix D: Deployment](docs/DEPLOYMENT.md))*
+- **Production-Ready Deployment & Auth:** Live at **[svara-ai.web.id](https://svara-ai.web.id)** on a 2 vCPU / 2 GiB RAM VPS (`docker-compose.vps.yml` + Caddy automatic HTTPS), featuring native Go OAuth2 (Google & GitHub), per-`user_id` session isolation, rate limiting, CSP/HSTS headers, and ML job queueing. *(See [Appendix D: Deployment](docs/DEPLOYMENT.md))*
 
 ---
 
@@ -55,7 +56,7 @@
 
 ### Prerequisites
 - [Docker](https://www.docker.com/) & Docker Compose (`v2+`)
-- Python 3.11+ *(only required once on first setup to export the ONNX v3 models)*
+- Python 3.11+ *(only required once on first setup to export the ONNX v4 INT8 models)*
 
 ### 1. Clone the Repository
 ```bash

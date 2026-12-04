@@ -6,7 +6,7 @@ Panduan ini menjelaskan konfigurasi environment, autentikasi OAuth2 (Google & Gi
 
 ## 1. Spesifikasi Server Minimum (VPS / Cloud VM)
 
-Karena `svara-ml` memuat 3 model ONNX v4 INT8 secara bersamaan di memori CPU (~1.09 GiB Peak RSS pasca-inferensi), spesifikasi VPS yang disarankan:
+Production live aktif di **[https://svara-ai.web.id](https://svara-ai.web.id)** menggunakan stack `docker-compose.vps.yml` + `Caddyfile` (HTTPS Let's Encrypt otomatis). Karena `svara-ml` memuat 3 model ONNX v4 INT8 (`~559 MB` di disk, `~1.09 GiB` Peak RSS pasca-inferensi), spesifikasi VPS yang disarankan:
 
 | Level | CPU | RAM | Storage | OS & Runtime |
 |---|---|---|---|---|
@@ -27,7 +27,10 @@ cp .env.example .env
 
 | Variabel | Default Lokal | Nilai Production | Fungsi |
 |---|---|---|---|
+| `DOMAIN` | *(kosong)* | `svara-ai.web.id` | Domain publik untuk HTTPS otomatis Caddy dan `PUBLIC_BASE_URL`. |
 | `AUTH_REQUIRED` | `false` | `true` | Mengaktifkan autentikasi wajib pada `/api/v1/sessions/*` dan `/api/v1/executive` serta isolasi sesi per `user_id`. |
+| `MAX_CONCURRENT_ML_JOBS` | `1` | `1` | Antrean konkuren job ML untuk mencegah lonjakan RAM pada VPS 2 GiB. |
+| `MAX_UPLOAD_MB` | `25` | `15` | Batas keras ukuran unggahan CSV/XLSX (`http.MaxBytesReader`). |
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | `https://svara.domainkamu.com` | Base URL publik backend untuk `redirect_uri` OAuth2. |
 | `FRONTEND_BASE_URL` | *(kosong)* | *(kosong jika 1 domain, atau URL Vercel)* | Tujuan redirect setelah login OAuth jika frontend di-host terpisah. |
 | `ALLOWED_ORIGINS` | *(kosong)* | `https://svara.vercel.app` | Daftar origin CORS dipisahkan koma (kosongkan jika 1 domain). |
@@ -57,8 +60,12 @@ docker compose up -d --no-deps svara-app
 
 ---
 
-## 4. Keamanan & Isolasi Multi-User
+## 4. Keamanan Produksi & Isolasi Multi-User
 
-- Token sesi autentikasi disimpan dalam bentuk hash **SHA-256** di tabel SQLite `auth_sessions` dan dikirim melalui cookie `HttpOnly` (`svara_session`) dengan proteksi CSRF state cookie (`svara_oauth_state`).
-- Setiap sesi analisis menyimpan kolom `user_id` pemiliknya. Pengguna yang login hanya dapat membaca, mengubah, mengekspor, atau menghapus sesi miliknya sendiri; akses lintas pengguna mengembalikan `404 Not Found`.
-- Jika frontend di-deploy terpisah ke **Vercel**, file [`apps/web/vercel.json`](../apps/web/vercel.json) sudah menyiapkan SPA rewrite (`/(.*) -> /index.html`) dan `apps/web/src/lib/api.ts` mendukung env `VITE_API_BASE_URL`.
+- **OAuth2 & Sesi:** Token sesi autentikasi disimpan dalam bentuk hash **SHA-256** di tabel SQLite `auth_sessions` dan dikirim melalui cookie `HttpOnly` + `Secure` + `SameSite=Lax` (`svara_session`) dengan proteksi CSRF state *constant-time* (`svara_oauth_state`).
+- **Isolasi Data:** Setiap sesi analisis menyimpan kolom `user_id` pemiliknya. Pengguna yang login hanya dapat membaca, mengubah, mengekspor, atau menghapus sesi miliknya sendiri; akses lintas pengguna mengembalikan `404 Not Found`.
+- **Hardening API & Edge:** Strict CORS (tanpa wildcard ber-kredensial), `http.MaxBytesReader` + batas body Caddy `20MB`, per-IP rate limiting pada endpoint auth & ML, antrean job ML (`MAX_CONCURRENT_ML_JOBS=1`), proteksi CSV Formula Injection, sanitasi Open Redirect & header filename, serta header keamanan penuh (`HSTS`, `CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `COOP`).
+- **Deploy Produksi Satu Perintah:**
+  ```bash
+  docker compose -f docker-compose.vps.yml up -d --build
+  ```

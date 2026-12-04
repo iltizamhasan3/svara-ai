@@ -1,16 +1,17 @@
 # SVARA AI — System Architecture
 
-Dokumen ini menjelaskan arsitektur teknis **SVARA AI** sebagai aplikasi web lokal (*local-first*) untuk analisis sentimen berbasis aspek (*Aspect-Based Sentiment Analysis*) berbahasa Indonesia lintas domain.
+Dokumen ini menjelaskan arsitektur teknis **SVARA AI** sebagai aplikasi web untuk analisis sentimen berbasis aspek (*Aspect-Based Sentiment Analysis*) berbahasa Indonesia lintas domain, baik untuk mode demo lokal maupun *production* (**[svara-ai.web.id](https://svara-ai.web.id)**).
 
 ---
 
 ## 1. Prinsip Arsitektur
 
-1. **Local-First & Privasi Penuh:** Seluruh pemrosesan data, penyimpanan riwayat, dan inferensi model AI berlangsung di perangkat lokal pengguna tanpa layanan cloud, API key eksternal, maupun autentikasi akun.
-2. **Hemat Resource Docker (2-Container Architecture):**
-   - `svara-app` (~30 MB): Binary tunggal Go + SQLite tertanam + static build frontend React/Vite (`//go:embed`). Tidak memerlukan kontainer database atau web server terpisah.
-   - `svara-ml` (~500–700 MB): Layanan Python FastAPI berbasis **ONNX Runtime (CPU)** tanpa dependency PyTorch di runtime. Bobot model di-mount sebagai *read-only volume* (`./models:/models:ro`).
-3. **Domain-Agnostic dengan Human-in-the-Loop:** Alur analisis memisahkan tahap **Penemuan Aspek Otomatis** dan **Analisis Sentimen IndoBERT** melalui checkpoint **Review Aspek** agar pengguna dapat memverifikasi, mengubah nama, menggabungkan, menghapus, atau menambah aspek sebelum klasifikasi utama berjalan.
+1. **Hemat Resource & Self-Hosted:** Seluruh pemrosesan data, penyimpanan riwayat SQLite, dan inferensi 3 model AI berjalan mandiri di CPU tanpa GPU maupun API LLM eksternal.
+2. **Arsitektur Kontainer Ringan:**
+   - `svara-app` (~35,5 MB): Binary tunggal Go + SQLite tertanam + static build frontend React/Vite (`//go:embed`) + native OAuth2 (Google & GitHub) + antrean job ML (`MAX_CONCURRENT_ML_JOBS=1`).
+   - `svara-ml` (~800 MB): Layanan Python FastAPI berbasis **ONNX Runtime CPU (INT8)** tanpa dependency PyTorch di runtime. Bobot model ONNX v4 INT8 (`~559 MB`) di-mount *read-only* (`./models:/models:ro`) dengan konsumsi Peak RSS `~1,09 GiB`.
+   - `caddy` (opsional di `docker-compose.vps.yml`, ~15 MiB RAM): *Reverse proxy* dengan HTTPS Let's Encrypt otomatis, header `HSTS`/`CSP`, dan dukungan *streaming* SSE tanpa buffering.
+3. **Domain-Agnostic dengan Human-in-the-Loop:** Alur analisis memisahkan tahap **Penemuan Aspek Otomatis** dan **Analisis Sentimen Ensemble INT8** melalui checkpoint **Review Aspek** agar pengguna dapat memverifikasi, mengubah nama, menggabungkan, menghapus, atau menambah aspek sebelum klasifikasi utama berjalan.
 4. **LLM Di-freeze:** Sistem inti tidak bergantung pada LLM. Slot integrasi ringkasan otomatis bersifat opsional untuk pengembangan masa depan.
 
 ---

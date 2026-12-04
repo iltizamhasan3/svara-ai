@@ -43,8 +43,17 @@ func randomStateToken() (string, error) {
 
 func sanitizeNextPath(raw string) string {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" || !strings.HasPrefix(trimmed, "/") || strings.HasPrefix(trimmed, "//") {
+	if trimmed == "" ||
+		!strings.HasPrefix(trimmed, "/") ||
+		strings.HasPrefix(trimmed, "//") ||
+		strings.Contains(trimmed, "\\") ||
+		strings.Contains(trimmed, "..") {
 		return "/workspace"
+	}
+	for _, r := range trimmed {
+		if r < 0x20 || r == 0x7f {
+			return "/workspace"
+		}
 	}
 	return trimmed
 }

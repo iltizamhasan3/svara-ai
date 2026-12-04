@@ -370,13 +370,30 @@ func TestListAndDownloadTestDatasets(t *testing.T) {
 }
 
 func TestCORSAllowedOrigins(t *testing.T) {
-	if !isOriginAllowed("https://svara.vercel.app", "") {
-		t.Fatal("empty ALLOWED_ORIGINS should allow origin")
+	if isOriginAllowed("https://evil.example.com", "") {
+		t.Fatal("empty ALLOWED_ORIGINS must reject cross-origin credentialed requests")
+	}
+	if isOriginAllowed("https://evil.example.com", "*") {
+		t.Fatal("wildcard ALLOWED_ORIGINS must be rejected with credentials")
 	}
 	if !isOriginAllowed("https://svara.vercel.app", "https://svara.vercel.app, http://localhost:5173") {
 		t.Fatal("listed origin should be allowed")
 	}
 	if isOriginAllowed("https://evil.example.com", "https://svara.vercel.app,http://localhost:5173") {
 		t.Fatal("unlisted origin should be rejected")
+	}
+}
+
+func TestSecuritySanitizers(t *testing.T) {
+	for _, bad := range []string{"", "//evil.com", `/\evil.com`, "/workspace/../admin", "/ok\r\nX-Injected: 1"} {
+		if got := sanitizeNextPath(bad); got != "/workspace" {
+			t.Fatalf("expected /workspace for %q, got %q", bad, got)
+		}
+	}
+	if got := sanitizeNextPath("/analyses/new"); got != "/analyses/new" {
+		t.Fatalf("valid relative path rejected: %q", got)
+	}
+	if got := safeHeaderFilename("bad\"file\r\n.csv"); strings.ContainsAny(got, "\"\r\n") {
+		t.Fatalf("unsafe header filename: %q", got)
 	}
 }

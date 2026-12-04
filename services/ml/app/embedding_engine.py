@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Protocol
 
@@ -17,7 +18,7 @@ class EmbeddingEncoder(Protocol):
     @property
     def model_id(self) -> str: ...
 
-    def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray: ...
+    def encode(self, texts: list[str], batch_size: int = 16) -> np.ndarray: ...
 
 
 def _mean_pool_and_normalize(last_hidden_state: np.ndarray, attention_mask: np.ndarray) -> np.ndarray:
@@ -57,13 +58,22 @@ class OnnxEmbeddingEngine:
             pad_id=int(meta.get("pad_id", 0)),
             pad_token=str(meta.get("pad_token", "<pad>")),
         )
-        self._session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+        sess_opts = ort.SessionOptions()
+        sess_opts.intra_op_num_threads = max(1, int(os.getenv("ORT_NUM_THREADS", "2")))
+        sess_opts.inter_op_num_threads = 1
+        sess_opts.enable_mem_pattern = True
+        sess_opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        self._session = ort.InferenceSession(
+            str(onnx_path),
+            sess_options=sess_opts,
+            providers=[("CPUExecutionProvider", {"arena_extend_strategy": "kSameAsRequested"})],
+        )
 
     @property
     def model_id(self) -> str:
         return self._model_id
 
-    def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray:
+    def encode(self, texts: list[str], batch_size: int = 16) -> np.ndarray:
         if not texts:
             return np.empty((0, self.embedding_dim), dtype=np.float32)
 

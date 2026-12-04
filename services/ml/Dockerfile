@@ -2,9 +2,10 @@ FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    MALLOC_ARENA_MAX=2 \
     SVARA_MODELS_DIR=/models \
-    OMP_NUM_THREADS=4 \
-    ORT_NUM_THREADS=4
+    OMP_NUM_THREADS=2 \
+    ORT_NUM_THREADS=2
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \

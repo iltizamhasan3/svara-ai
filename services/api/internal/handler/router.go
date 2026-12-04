@@ -49,8 +49,11 @@ func NewRouterWithAuth(
 
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
+	r.Use(securityHeadersMiddleware)
 	r.Use(corsMiddleware)
 	r.Use(s.authContextMiddleware)
+
+	sensitiveLimiter := newIPRateLimiter(20, 8)
 
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Get("/health", s.handleHealth)
@@ -61,22 +64,22 @@ func NewRouterWithAuth(
 
 		api.Route("/auth", func(ar chi.Router) {
 			ar.Get("/me", s.handleAuthMe)
-			ar.Get("/{provider}", s.handleOAuthStart)
-			ar.Get("/callback/{provider}", s.handleOAuthCallback)
+			ar.With(sensitiveLimiter.middleware).Get("/{provider}", s.handleOAuthStart)
+			ar.With(sensitiveLimiter.middleware).Get("/callback/{provider}", s.handleOAuthCallback)
 			ar.Post("/logout", s.handleAuthLogout)
 		})
 
 		api.Route("/sessions", func(sr chi.Router) {
 			sr.Use(s.requireAuth)
 			sr.Get("/", s.handleListSessions)
-			sr.Post("/", s.handleCreateSession)
+			sr.With(sensitiveLimiter.middleware).Post("/", s.handleCreateSession)
 			sr.Get("/{id}", s.handleGetSession)
 			sr.Patch("/{id}", s.handleUpdateSession)
 			sr.Delete("/{id}", s.handleDeleteSession)
 
-			sr.Post("/{id}/discover-aspects", s.handleDiscoverAspects)
+			sr.With(sensitiveLimiter.middleware).Post("/{id}/discover-aspects", s.handleDiscoverAspects)
 			sr.Put("/{id}/aspects", s.handleSaveAspects)
-			sr.Post("/{id}/analyze", s.handleAnalyzeSentiment)
+			sr.With(sensitiveLimiter.middleware).Post("/{id}/analyze", s.handleAnalyzeSentiment)
 			sr.Get("/{id}/events", s.handleSSE)
 			sr.Get("/{id}/dashboard", s.handleDashboard)
 			sr.Get("/{id}/export", s.handleExport)
@@ -88,14 +91,16 @@ func NewRouterWithAuth(
 	return r
 }
 
+// isOriginAllowed only allows explicit origins from ALLOWED_ORIGINS.
+// Empty or wildcard "*" is rejected to prevent credentialed cross-origin data theft.
 func isOriginAllowed(origin string, allowedRaw string) bool {
 	trimmed := strings.TrimSpace(allowedRaw)
 	if trimmed == "" || trimmed == "*" {
-		return true
+		return false
 	}
 	for _, part := range strings.Split(trimmed, ",") {
 		candidate := strings.TrimSpace(part)
-		if candidate == "*" || (candidate != "" && strings.EqualFold(candidate, origin)) {
+		if candidate != "" && candidate != "*" && strings.EqualFold(candidate, origin) {
 			return true
 		}
 	}
@@ -138,7 +143,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"ml_detail": mlHealth,
 	}
 	if err != nil {
-		resp["ml_error"] = err.Error()
+		resp["ml_status"] = "unavailable"
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
@@ -173,7 +178,7 @@ func (s *Server) handleDownloadTestDataset(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, safeHeaderFilename(filename)))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 }
@@ -203,6 +208,7 @@ func (s *Server) handleListSessions(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCreateSession(w http.ResponseWriter, r *http.Request) {
 	ct := strings.ToLower(r.Header.Get("Content-Type"))
 	if strings.HasPrefix(ct, "application/json") {
+		r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 		var body struct {
 			Preset string `json:"preset"`
 			Name   string `json:"name"`
@@ -224,8 +230,9 @@ func (s *Server) handleCreateSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	r.Body = http.MaxBytesReader(w, r.Body, (s.maxUploadMB<<20)+(1<<20))
 	if err := r.ParseMultipartForm(s.maxUploadMB << 20); err != nil {
-		writeError(w, http.StatusBadRequest, "gagal memproses unggahan file")
+		writeError(w, http.StatusBadRequest, "gagal memproses unggahan file atau ukuran file melebihi batas")
 		return
 	}
 	file, header, err := r.FormFile("file")
@@ -261,6 +268,7 @@ func (s *Server) handleGetSession(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleUpdateSession(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	id := chi.URLParam(r, "id")
 	var body struct {
 		Name       string `json:"name"`
@@ -310,6 +318,7 @@ func (s *Server) handleDiscoverAspects(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSaveAspects(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 	id := chi.URLParam(r, "id")
 	var body struct {
 		Aspects []service.ConfirmAspectPayload `json:"aspects"`
@@ -445,7 +454,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, safeHeaderFilename(filename)))
 		_, _ = w.Write(data)
 	case "xlsx":
 		data, filename, err := s.svc.ExportXLSX(r.Context(), id)
@@ -458,7 +467,7 @@ func (s *Server) handleExport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, safeHeaderFilename(filename)))
 		_, _ = w.Write(data)
 	default:
 		writeError(w, http.StatusBadRequest, "format ekspor harus 'csv' atau 'xlsx'")

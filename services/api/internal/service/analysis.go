@@ -892,6 +892,19 @@ func (s *AnalysisService) GetExecutiveSummary(ctx context.Context) (*ExecutiveSu
 	return summary, nil
 }
 
+// escapeCSVFormula mitigates spreadsheet formula injection (DDE/CSV injection).
+func escapeCSVFormula(val string) string {
+	if val == "" {
+		return val
+	}
+	switch val[0] {
+	case '=', '+', '-', '@', '\t', '\r':
+		return "'" + val
+	default:
+		return val
+	}
+}
+
 func (s *AnalysisService) ExportCSV(ctx context.Context, sessionID string) ([]byte, string, error) {
 	sess, err := s.requireSessionOwnership(ctx, sessionID)
 	if err != nil {
@@ -915,9 +928,9 @@ func (s *AnalysisService) ExportCSV(ctx context.Context, sessionID string) ([]by
 		_ = w.Write([]string{
 			fmt.Sprintf("%d", p.SourceRowNumber),
 			fmt.Sprintf("%d", p.UnitIndex),
-			p.FeedbackDate,
-			p.Text,
-			p.AspectName,
+			escapeCSVFormula(p.FeedbackDate),
+			escapeCSVFormula(p.Text),
+			escapeCSVFormula(p.AspectName),
 			fmt.Sprintf("%.4f", p.AspectSimilarity),
 			p.Sentiment,
 			fmt.Sprintf("%.4f", p.Confidence),

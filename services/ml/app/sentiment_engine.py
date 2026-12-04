@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -23,7 +24,7 @@ class SentimentPredictor(Protocol):
 
     def model_info(self) -> dict[str, Any]: ...
 
-    def predict(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]: ...
+    def predict(self, texts: list[str], batch_size: int = 16) -> list[dict[str, Any]]: ...
 
 
 @dataclass
@@ -92,7 +93,16 @@ class OnnxSentimentEngine:
                 pad_id=int(m.get("pad_id", 0)),
                 pad_token=str(m.get("pad_token", "[PAD]")),
             )
-            sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+            sess_opts = ort.SessionOptions()
+            sess_opts.intra_op_num_threads = max(1, int(os.getenv("ORT_NUM_THREADS", "2")))
+            sess_opts.inter_op_num_threads = 1
+            sess_opts.enable_mem_pattern = True
+            sess_opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+            sess = ort.InferenceSession(
+                str(onnx_path),
+                sess_options=sess_opts,
+                providers=[("CPUExecutionProvider", {"arena_extend_strategy": "kSameAsRequested"})],
+            )
             temperature = max(float(m.get("temperature", 1.0)), 1e-3)
             self._members.append(
                 _OnnxMember(
@@ -161,7 +171,7 @@ class OnnxSentimentEngine:
         logits = self._predict_member_logits(member, texts, batch_size=batch_size)
         return _softmax(logits / member.temperature)
 
-    def predict(self, texts: list[str], batch_size: int = 32) -> list[dict[str, Any]]:
+    def predict(self, texts: list[str], batch_size: int = 16) -> list[dict[str, Any]]:
         if not texts:
             return []
 

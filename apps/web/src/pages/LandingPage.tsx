@@ -128,7 +128,7 @@ const PIPELINE_STAGES = [
     summary:
       "Parser Go otomatis mendeteksi UTF-8 BOM, fallback Latin-1, pemisah koma/titik koma/tab, serta kolom feedback dan tanggal sebelum proses ML dimulai.",
     highlights: [
-      "Mendukung .csv dan .xlsx hingga 25 MB",
+      "Mendukung .csv dan .xlsx hingga 15 MB (25 MB jika dijalankan lokal)",
       "Auto-detect delimiter dan kolom feedback utama",
       "Preview baris langsung sebelum menjalankan pipeline",
     ],
@@ -263,6 +263,16 @@ const DOMAIN_ICONS: Record<string, LucideIcon> = {
   "Ekspedisi Kurir": Truck,
 };
 
+// Label kecil penanda angka contoh (bukan hasil benchmark).
+function IllustrationTag() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-0.5 font-sans text-[10px] font-semibold normal-case tracking-normal text-sand-ink ring-1 ring-sand">
+      <Sparkle twinkle={false} className="h-2 w-2 text-sand" />
+      contoh ilustrasi
+    </span>
+  );
+}
+
 function StageVisualPreview({ step }: { step: string }) {
   if (step === "01") {
     return (
@@ -288,9 +298,12 @@ function StageVisualPreview({ step }: { step: string }) {
   if (step === "02") {
     return (
       <div className="mt-5 rounded-[12px] border border-sand-line bg-cream p-4">
-        <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           <span>Discovered Topic Balance (demo_restoran.csv)</span>
-          <span className="font-mono">{STAGE2_TOPICS.length} aspects · 97% mapped</span>
+          <span className="flex items-center gap-2">
+            <span className="font-mono">{STAGE2_TOPICS.length} aspects · 97% mapped</span>
+            <IllustrationTag />
+          </span>
         </div>
         <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-sand-soft">
           {STAGE2_TOPICS.map((topic) => (
@@ -344,9 +357,12 @@ function StageVisualPreview({ step }: { step: string }) {
   if (step === "04") {
     return (
       <div className="mt-5 space-y-2 rounded-[12px] border border-sand-line bg-cream p-4">
-        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           <span>Calibrated Ensemble Probabilities</span>
-          <span className="font-mono text-sentiment-negText">Neutral Gate Active</span>
+          <span className="flex items-center gap-2">
+            <span className="font-mono text-sentiment-negText">Neutral Gate Active</span>
+            <IllustrationTag />
+          </span>
         </div>
         {[
           { label: "Negative", pct: 86, color: "bg-sentiment-neg" },
@@ -482,6 +498,7 @@ export function LandingPage() {
                     <Sparkle twinkle={false} className="h-3.5 w-3.5 text-sand" />
                   </span>
                   <span>Aspect &amp; Sentiment Inspector</span>
+                  <IllustrationTag />
                 </div>
                 <div className="relative rotate-2 rounded-[6px] border-l-2 border-dashed border-sand-edge bg-cream py-1 pl-3 pr-2.5 font-mono text-[11px] text-sand-ink shadow-[0_2px_6px_-2px_rgba(29,42,87,0.15)] before:absolute before:-left-[7px] before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rounded-full before:bg-white">
                   {activeSample.source}
@@ -775,7 +792,7 @@ export function LandingPage() {
                 <div className="mt-2 text-[18px] font-bold text-sand-ink">Human Mean Macro-F1</div>
               </StampFrame>
               <p className="max-w-[420px] text-[14px] leading-relaxed text-mist">
-                Rata-rata skor evaluasi ensemble INT8 terkalibrasi (0.55 IndoBERT-Large + 0.45 IndoBERT)
+                Rata-rata skor evaluasi ensemble INT8 terkalibrasi (0.55 IndoBERT-Large + 0.45 IndoBERT-Base)
                 dengan High-Precision Neutral Gate pada tiga benchmark berlabel manusia.
               </p>
               <div>

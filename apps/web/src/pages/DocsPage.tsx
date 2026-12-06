@@ -84,7 +84,7 @@ const FAQ_ITEMS = [
   {
     id: "igar-sealed",
     q: "Mengapa akurasi pada IGAR berbeda dengan SmSA, HoASA, dan PRDECT-ID?",
-    a: "Dataset IGAR berstatus sealed (tidak pernah dipakai untuk training maupun kalibrasi) dan labelnya berasal dari proxy rating bintang 1 sampai 5. Ulasan bintang 3 sering berisi pujian sekaligus keluhan sehingga label tunggalnya ambigu dibanding dataset berlabel manusia seperti SmSA (akurasi 92.0%).",
+    a: "Dataset IGAR berstatus sealed (tidak pernah dipakai untuk training maupun kalibrasi) dan labelnya berasal dari proxy rating bintang 1 sampai 5. Ulasan bintang 3 sering berisi pujian sekaligus keluhan sehingga label tunggalnya ambigu dibanding dataset berlabel manusia seperti SmSA (Macro-F1 0.9125).",
   },
   {
     id: "ram-usage",
@@ -221,8 +221,8 @@ export function DocsPage() {
           Documentation
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
-          Panduan arsitektur, deployment Docker &amp; hybrid cloud (Vercel + Hugging Face Spaces),
-          format dataset CSV/XLSX, evaluasi lintas domain, dan referensi API.
+          Panduan arsitektur, deployment Docker (VPS + Caddy HTTPS, opsional frontend terpisah di
+          Vercel), format dataset CSV/XLSX, evaluasi lintas domain, dan referensi API.
         </p>
         <WaveDivider className="mt-6" />
       </div>
@@ -296,7 +296,7 @@ export function DocsPage() {
                 <code className={CODE_IN_NOTE}>apps/web</code>) dapat di-deploy terpisah ke{" "}
                 <strong className="text-ink-primary">Vercel</strong> dengan mengatur environment
                 variable <code className={CODE_IN_NOTE}>VITE_API_BASE_URL</code> mengarah ke backend
-                Docker (misalnya di Hugging Face Spaces atau VPS 2–4 GB RAM).
+                Docker (misalnya VPS 2 vCPU / 2 GiB RAM seperti svara-ai.web.id).
               </Note>
             </div>
             <CodeBlock
@@ -383,7 +383,7 @@ export function DocsPage() {
                 },
                 {
                   title: "Penemuan Aspek Adaptif",
-                  desc: "Embedding Multilingual MiniLM 384-dim + PCA/HDBSCAN atau Agglomerative Cosine dan ekstraksi kata kunci c-TF-IDF.",
+                  desc: "Embedding MiniLM-L12-v2 ONNX (384-dim) digabung TF-IDF/SVD, lalu dikelompokkan dengan Hybrid Ward Clustering dan ekstraksi kata kunci c-TF-IDF.",
                 },
                 {
                   title: "Review Aspek Interaktif",
@@ -391,7 +391,7 @@ export function DocsPage() {
                 },
                 {
                   title: "Ensemble IndoBERT Terkalibrasi",
-                  desc: "Menggabungkan logit terkalibrasi temperatur 0.65 IndoBERT (T=1.2699) dan 0.35 IndoBERTweet (T=2.6371) di ONNX CPU.",
+                  desc: "Menggabungkan logit terkalibrasi temperatur 0.55 IndoBERT-Large INT8 (T=3.736) dan 0.45 IndoBERT-Base INT8 (T=1.265) di ONNX Runtime CPU, dilengkapi High-Precision Neutral Gate.",
                 },
               ].map((block) => (
                 <Card

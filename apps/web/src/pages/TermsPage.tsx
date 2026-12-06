@@ -31,7 +31,7 @@ export function TermsPage() {
           <h2 className="text-[16px] font-bold text-ink-primary">2. Automated NLP Limitations</h2>
           <p className="mt-1">
             Pemetaan aspek dan skor sentimen dihasilkan secara otomatis oleh model Transformer
-            (Multilingual MiniLM, IndoBERT, dan IndoBERTweet). Hasil analisis bersifat estimasi
+            (Multilingual MiniLM, IndoBERT-Large, dan IndoBERT-Base). Hasil analisis bersifat estimasi
             statistik dan disarankan tetap ditinjau oleh analis manusia sebelum digunakan untuk
             keputusan bisnis atau kebijakan kritis.
           </p>

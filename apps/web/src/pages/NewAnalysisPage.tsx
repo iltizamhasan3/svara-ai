@@ -243,7 +243,7 @@ export function NewAnalysisPage() {
                   : "Drag & drop CSV or XLSX here, or click to browse"}
               </div>
               <p className="mt-1.5 max-w-md text-[13px] text-[#5B6573]">
-                Otomatis mendukung CSV (koma, titik koma, tab) dan Excel (.xlsx) hingga 25 MB.
+                Otomatis mendukung CSV (koma, titik koma, tab) dan Excel (.xlsx) hingga 15 MB (25 MB jika dijalankan lokal).
               </p>
               <input
                 ref={fileInputRef}

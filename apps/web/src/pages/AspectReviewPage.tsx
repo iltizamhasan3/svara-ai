@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, GitMerge, Pencil, Plus } from "lucide-react";
 import {
   Card,
@@ -27,18 +27,19 @@ import {
   updateAspectDraft,
   type AspectDraft,
 } from "../lib/aspectReview";
+import { Sparkle } from "../components/decor";
 import { APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { Session } from "../lib/types";
 
 const SHARE_COLORS = [
-  "bg-[#14181F]",
-  "bg-[#2F5BEA]",
-  "bg-[#1F7A4D]",
-  "bg-[#B3361F]",
-  "bg-[#636D7C]",
-  "bg-[#0F766E]",
-  "bg-[#B45309]",
-  "bg-[#4338CA]",
+  "bg-navy",
+  "bg-sky",
+  "bg-sentiment-pos",
+  "bg-sand-ink",
+  "bg-sentiment-neg",
+  "bg-sky-deep",
+  "bg-sand",
+  "bg-ink-secondary",
 ];
 
 export function AspectReviewPage() {
@@ -146,18 +147,23 @@ export function AspectReviewPage() {
     <PageTransition className="space-y-6 pb-8">
       <WorkflowStepper currentStep={3} />
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
+      <div className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[28px] bg-mist-soft px-5 pb-6 pt-6 shadow-soft sm:px-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-white/50"
+        />
+        <Sparkle className="pointer-events-none absolute right-7 top-6 h-5 w-5 text-sand" />
+        <div className="relative min-w-0">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[26px]">
             Aspect Review: {session?.name}
           </h1>
-          <p className="mt-0.5 text-[14px] text-[#535B68]">
+          <p className="mt-1 max-w-[640px] text-[14px] leading-relaxed text-ink-secondary">
             Tinjau topik yang ditemukan model, ubah nama atau keywords, gabungkan aspek serupa, atau
             tambah aspek manual sebelum IndoBERT menghitung sentimen.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex flex-wrap items-center gap-2">
           <SecondaryButton
             disabled={mergeSelected.length < 2}
             onClick={() => {
@@ -183,23 +189,23 @@ export function AspectReviewPage() {
       {error ? <ErrorBanner message={error} /> : null}
 
       {/* Topic Coverage Bar (Law of Common Region + Visual Feedback) */}
-      <Card className="space-y-3">
+      <Card className="space-y-4 rounded-[24px] border-0">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-          <div className="font-semibold text-[#14181F] tabular-nums">
+          <div className="font-semibold text-ink-primary tabular-nums">
             Topic Coverage:{" "}
-            <span className="text-[#2F5BEA]">
+            <span className="text-sky-deep">
               {includedCount} / {drafts.length} aspects active
             </span>{" "}
             ({includedUnits} clauses)
           </div>
-          <span className="text-[#535B68]">
+          <span className="text-ink-muted">
             Tip: pilih minimal 2 kartu dengan tombol &quot;Select Merge&quot; untuk melebur topik
             serupa.
           </span>
         </div>
 
         {totalDiscoveredUnits > 0 ? (
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+          <div className="flex h-3 w-full gap-[3px]">
             {drafts.map((aspect, idx) => {
               if (!aspect.included || aspect.unitCount <= 0) return null;
               const widthPct = (aspect.unitCount / totalDiscoveredUnits) * 100;
@@ -208,7 +214,7 @@ export function AspectReviewPage() {
                   key={aspect.id}
                   style={{ width: `${widthPct}%` }}
                   title={`${aspect.name}: ${aspect.unitCount} clauses (${Math.round(widthPct)}%)`}
-                  className={`h-full transition-[width] duration-300 ${
+                  className={`h-full min-w-[6px] rounded-full transition-[width] duration-500 ${
                     SHARE_COLORS[idx % SHARE_COLORS.length]
                   }`}
                 />
@@ -230,12 +236,12 @@ export function AspectReviewPage() {
           return (
             <motion.div key={aspect.id} layout transition={APPLE_SPRING}>
               <Card
-                className={`flex h-full flex-col justify-between transition-colors ${
+                className={`flex h-full flex-col justify-between rounded-[24px] border-0 transition-[background-color,box-shadow,opacity,transform] duration-300 motion-safe:hover:-translate-y-0.5 ${
                   aspect.included
                     ? isMergePicked
-                      ? "border-[#2F5BEA] ring-2 ring-[#EEF3FE]"
-                      : "border-[#E2E0D8]"
-                    : "border-[#E2E0D8] bg-[#FAF9F6] opacity-60"
+                      ? "bg-mist-soft shadow-lift ring-2 ring-sky-ink"
+                      : "bg-white"
+                    : "bg-cream-soft opacity-60 shadow-none"
                 }`}
               >
                 <div>
@@ -246,13 +252,13 @@ export function AspectReviewPage() {
                         aria-label={`Include aspect ${aspect.name}`}
                         aria-pressed={aspect.included}
                         onClick={() => setDrafts((prev) => toggleAspectIncluded(prev, aspect.id))}
-                        className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                        className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                       >
                         <span
-                          className={`flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors ${
+                          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
                             aspect.included
-                              ? "border-[#14181F] bg-[#14181F] text-white"
-                              : "border-[#C5C2B8] bg-white"
+                              ? "border-navy bg-navy text-sand"
+                              : "border-sand-edge bg-white"
                           }`}
                         >
                           {aspect.included ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -260,14 +266,14 @@ export function AspectReviewPage() {
                       </button>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-[16px] font-bold text-[#14181F]">{aspect.name}</h2>
+                          <h2 className="text-[16px] font-bold leading-snug text-ink-primary">{aspect.name}</h2>
                           {aspect.isManual ? (
-                            <span className="rounded-full bg-[#E4ECFD] px-2 py-0.5 text-[11px] font-bold text-[#2347B8]">
+                            <span className="rounded-full bg-sand-soft px-2 py-0.5 text-[11px] font-bold text-sand-ink">
                               Manual
                             </span>
                           ) : null}
                         </div>
-                        <div className="mt-0.5 text-[12px] text-[#535B68] tabular-nums">
+                        <div className="mt-0.5 text-[12px] text-ink-muted tabular-nums">
                           {aspect.unitCount > 0
                             ? `${sharePct}% share · ${aspect.unitCount} clauses detected`
                             : "Akan dipetakan via multi-prototype similarity"}
@@ -280,10 +286,10 @@ export function AspectReviewPage() {
                         type="button"
                         aria-pressed={isMergePicked}
                         onClick={() => toggleMergeSelect(aspect.id)}
-                        className={`min-h-[44px] rounded-[8px] border px-3 text-[12px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
+                        className={`min-h-[44px] rounded-full px-3.5 text-[12px] font-bold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
                           isMergePicked
-                            ? "border-[#2F5BEA] bg-[#EEF3FE] text-[#2F5BEA]"
-                            : "border-[#E2E0D8] text-[#535B68] hover:border-[#14181F] hover:text-[#14181F]"
+                            ? "bg-navy text-white shadow-soft"
+                            : "bg-cream text-ink-secondary hover:bg-mist hover:text-ink-primary"
                         }`}
                       >
                         {isMergePicked ? "Selected" : "Select Merge"}
@@ -297,7 +303,7 @@ export function AspectReviewPage() {
                         }}
                         aria-label={`Edit aspect ${aspect.name}`}
                         title="Edit name & keywords"
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] text-[#535B68] transition-colors hover:bg-[#F5F4F0] hover:text-[#14181F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-mist hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                       >
                         <Pencil className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -305,32 +311,41 @@ export function AspectReviewPage() {
                   </div>
 
                   {aspect.unitCount > 0 ? (
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
-                      <div style={{ width: `${Math.max(4, sharePct)}%` }} className={`h-full ${barColor}`} />
+                    <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-cream">
+                      <div style={{ width: `${Math.max(4, sharePct)}%` }} className={`h-full rounded-full transition-[width] duration-500 ${barColor}`} />
                     </div>
                   ) : null}
 
                   {aspect.keywords.length > 0 ? (
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      {aspect.keywords.map((kw) => (
-                        <span
-                          key={kw}
-                          className="rounded-full border border-[#E2E0D8] bg-[#FAF9F6] px-2.5 py-0.5 text-[12px] font-medium text-[#14181F]"
-                        >
-                          {kw}
-                        </span>
-                      ))}
+                      <AnimatePresence initial={false}>
+                        {aspect.keywords.map((kw) => (
+                          <motion.span
+                            key={kw}
+                            layout
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.8 }}
+                            transition={{ duration: 0.2 }}
+                            className={`rounded-full px-2.5 py-1 text-[12px] font-medium text-ink-primary ${
+                              isMergePicked ? "bg-white" : "bg-mist-soft"
+                            }`}
+                          >
+                            {kw}
+                          </motion.span>
+                        ))}
+                      </AnimatePresence>
                     </div>
                   ) : null}
                 </div>
 
                 {aspect.sampleTexts.length > 0 ? (
-                  <div className="mt-4 space-y-1.5 border-t border-[#E2E0D8] pt-3">
-                    <div className="text-[11px] font-bold uppercase tracking-wide text-[#535B68]">
+                  <div className="mt-4 space-y-1.5 rounded-[16px] bg-cream-soft px-3.5 py-3">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                       Sample clauses
                     </div>
                     {aspect.sampleTexts.slice(0, 2).map((sample, sIdx) => (
-                      <p key={sIdx} className="line-clamp-2 text-[13px] italic text-[#454D59]">
+                      <p key={sIdx} className="line-clamp-2 text-[13px] italic text-ink-secondary">
                         &ldquo;{sample}&rdquo;
                       </p>
                     ))}
@@ -343,16 +358,16 @@ export function AspectReviewPage() {
       </div>
 
       {/* Sticky Bottom Action Bar (Fitts's Law + Serial Position Effect + Von Restorff Effect) */}
-      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#14181F]/15 bg-[#14181F] px-4 py-3 text-white shadow-[0_12px_32px_rgba(20,24,31,0.22)]">
+      <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-navy px-4 py-3 text-white shadow-[0_16px_36px_-8px_rgba(21,32,68,0.45)]">
         <div className="flex items-center gap-3">
           <Link
             to="/workspace"
-            className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-white/20 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+            className="inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-white/30 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Workspace</span>
           </Link>
-          <span className="hidden text-[13px] text-[#D1D5DB] tabular-nums sm:inline">
+          <span className="hidden text-[13px] text-mist tabular-nums sm:inline">
             <strong className="text-white">{includedCount}</strong> of {drafts.length} aspects ready
             for scoring
           </span>
@@ -361,6 +376,7 @@ export function AspectReviewPage() {
         <PrimaryButton
           disabled={submitting || includedCount === 0}
           onClick={handleConfirmAndAnalyze}
+          className="bg-sand text-navy hover:bg-cream"
         >
           <span className="tabular-nums">
             {submitting
@@ -378,7 +394,7 @@ export function AspectReviewPage() {
       >
         <div className="space-y-4">
           <div>
-            <label htmlFor="edit-aspect-name" className="mb-1.5 block text-[13px] font-bold text-[#14181F]">
+            <label htmlFor="edit-aspect-name" className="mb-1.5 block text-[13px] font-bold text-ink-primary">
               Aspect Name
             </label>
             <TextInput
@@ -391,7 +407,7 @@ export function AspectReviewPage() {
           <div>
             <label
               htmlFor="edit-aspect-keywords"
-              className="mb-1.5 block text-[13px] font-bold text-[#14181F]"
+              className="mb-1.5 block text-[13px] font-bold text-ink-primary"
             >
               Keywords (pisahkan dengan koma)
             </label>
@@ -417,7 +433,7 @@ export function AspectReviewPage() {
           <div>
             <label
               htmlFor="manual-aspect-name"
-              className="mb-1.5 block text-[13px] font-bold text-[#14181F]"
+              className="mb-1.5 block text-[13px] font-bold text-ink-primary"
             >
               Aspect Name
             </label>
@@ -432,7 +448,7 @@ export function AspectReviewPage() {
           <div>
             <label
               htmlFor="manual-aspect-keywords"
-              className="mb-1.5 block text-[13px] font-bold text-[#14181F]"
+              className="mb-1.5 block text-[13px] font-bold text-ink-primary"
             >
               Seed Keywords (opsional, pisahkan dengan koma)
             </label>
@@ -459,14 +475,14 @@ export function AspectReviewPage() {
         onClose={() => setMergeOpen(false)}
       >
         <div className="space-y-4">
-          <p className="text-[13px] text-[#535B68]">
+          <p className="text-[13px] text-ink-muted">
             Kata kunci dan contoh ulasan dari aspek terpilih akan digabungkan menjadi satu aspek
             terpadu.
           </p>
           <div>
             <label
               htmlFor="merge-aspect-name"
-              className="mb-1.5 block text-[13px] font-bold text-[#14181F]"
+              className="mb-1.5 block text-[13px] font-bold text-ink-primary"
             >
               Merged Aspect Name
             </label>

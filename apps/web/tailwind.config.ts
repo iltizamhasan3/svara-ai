@@ -77,6 +77,10 @@ export default {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-8px)" },
         },
+        shimmer: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(100%)" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -91,6 +95,7 @@ export default {
         "spin-slow": "spin 28s linear infinite",
         wiggle: "wiggle 0.7s ease-in-out",
         float: "float 5s ease-in-out infinite",
+        shimmer: "shimmer 1.8s ease-in-out infinite",
         "accordion-down": "accordion-down 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
         "accordion-up": "accordion-up 0.22s cubic-bezier(0.22, 1, 0.36, 1)",
       },

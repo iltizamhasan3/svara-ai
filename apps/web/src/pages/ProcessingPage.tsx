@@ -8,6 +8,7 @@ import {
   startDiscoverAspects,
   subscribeSessionEvents,
 } from "../lib/api";
+import { Sparkle, WaveDivider } from "../components/decor";
 import { PageTransition } from "../lib/motion";
 import type { Session } from "../lib/types";
 
@@ -102,53 +103,117 @@ export function ProcessingPage() {
     <PageTransition className="mx-auto max-w-2xl space-y-6">
       <WorkflowStepper currentStep={progress < 50 ? 2 : 3} />
 
-      <div>
-        <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
-          {session?.name || "Processing Analysis"}
-        </h1>
-        <p className="mt-0.5 text-[14px] text-[#535B68]">
-          Analisis sedang diproses oleh ML Engine. Progres diperbarui otomatis secara real-time.
-        </p>
+      <div className="relative overflow-hidden rounded-[28px] bg-mist-soft px-5 pb-5 pt-6 shadow-soft sm:px-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full bg-white/50"
+        />
+        <Sparkle className="pointer-events-none absolute right-7 top-6 h-5 w-5 text-sand" />
+        <div className="relative">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[26px]">
+            {session?.name || "Processing Analysis"}
+          </h1>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
+            Analisis sedang diproses oleh ML Engine. Progres diperbarui otomatis secara real-time.
+          </p>
+        </div>
+        <WaveDivider className="relative mt-5 text-sky/70" />
       </div>
 
-      <Card className="space-y-6">
-        <div className="flex items-end justify-between" role="status" aria-live="polite">
-          <div>
-            <div className="text-[13px] font-bold text-[#5B6573]">Progres saat ini</div>
-            <div className="mt-1 text-[14px] text-[#1B2430]">{stageText}</div>
+      <Card className="space-y-6 rounded-[26px] border-0 p-5 sm:p-7">
+        <div className="flex items-center justify-between gap-4" role="status" aria-live="polite">
+          <div className="flex min-w-0 items-center gap-4">
+            {/* Loader bertema sparkle: berputar selama proses, diam saat gagal */}
+            <span aria-hidden="true" className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+              <span
+                className={`absolute inset-0 rounded-full border-[3px] border-mist ${
+                  status === "failed" ? "" : "border-t-navy motion-safe:animate-spin"
+                }`}
+              />
+              <Sparkle
+                twinkle={status !== "failed"}
+                className={`h-6 w-6 ${status === "failed" ? "text-sentiment-neg" : "text-sand"}`}
+              />
+            </span>
+            <div className="min-w-0">
+              <div className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
+                Progres saat ini
+              </div>
+              <div className="mt-1 text-[15px] font-semibold text-ink-primary">{stageText}</div>
+            </div>
           </div>
-          <div className="text-[24px] font-bold text-[#2F5BEA] tabular-nums sm:text-[28px]">{progress}%</div>
+          <div className="shrink-0 text-[30px] font-extrabold text-ink-primary tabular-nums sm:text-[36px]">
+            {progress}%
+          </div>
         </div>
 
-        <div className="h-3 w-full overflow-hidden rounded-full bg-[#E4ECFD]">
+        <div className="h-3.5 w-full overflow-hidden rounded-full bg-mist-soft">
           <div
-            className={`h-full rounded-full transition-[width] duration-300 ${
-              status === "failed" ? "bg-[#B3361F]" : "bg-[#2F5BEA]"
+            className={`relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-out ${
+              status === "failed" ? "bg-sentiment-neg" : "bg-gradient-to-r from-navy to-sky"
             }`}
             style={{ width: `${Math.max(4, progress)}%` }}
-          />
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent ${
+                status === "failed" ? "hidden" : "motion-safe:animate-shimmer"
+              }`}
+            />
+          </div>
         </div>
 
-        <div className="space-y-3 border-t border-[#E3E7ED] pt-4">
+        <div className="relative space-y-1.5">
+          <span
+            aria-hidden="true"
+            className="absolute bottom-6 left-[27px] top-6 w-[2px] rounded-full bg-sand-line"
+          />
           {STAGES.map((st, idx) => {
             const nextThreshold = STAGES[idx + 1]?.minProgress ?? 100;
             const isDone = progress >= nextThreshold || status === "completed";
             const isCurrent = !isDone && progress >= st.minProgress && status !== "failed";
             return (
-              <div key={st.key} className="flex items-center justify-between gap-2 text-[14px]">
-                <div className="flex items-center gap-2.5">
-                  {isDone ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F7A4D]" aria-hidden="true" />
-                  ) : isCurrent ? (
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#2F5BEA]" aria-hidden="true" />
-                  ) : (
-                    <Circle className="h-4 w-4 shrink-0 text-[#CBD2DC]" aria-hidden="true" />
-                  )}
-                  <span className={isDone || isCurrent ? "font-bold text-[#1B2430]" : "text-[#636D7C]"}>
+              <div
+                key={st.key}
+                className={`relative flex items-center justify-between gap-3 rounded-[18px] px-3 py-2.5 text-[14px] transition-colors duration-300 ${
+                  isCurrent ? "bg-mist-soft" : ""
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                      isDone
+                        ? "bg-sentiment-posBg text-sentiment-posText"
+                        : isCurrent
+                          ? "bg-navy text-sand shadow-soft"
+                          : "bg-cream text-ink-muted"
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : isCurrent ? (
+                      <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Circle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span
+                    className={
+                      isDone || isCurrent ? "font-bold text-ink-primary" : "text-ink-muted"
+                    }
+                  >
                     {st.label}
                   </span>
                 </div>
-                <span className="shrink-0 text-[12px] text-[#5B6573]">
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
+                    isDone
+                      ? "bg-sentiment-posBg text-sentiment-posText"
+                      : isCurrent
+                        ? "bg-white text-sky-deep"
+                        : "text-ink-muted"
+                  }`}
+                >
                   {isDone ? "Selesai" : isCurrent ? "Diproses" : "Menunggu"}
                 </span>
               </div>
@@ -160,7 +225,7 @@ export function ProcessingPage() {
           <div
             role="alert"
             aria-live="polite"
-            className="flex items-start gap-3 rounded-[10px] border border-[#FBE7E3] bg-[#FBE7E3] p-4 text-[14px] text-[#9A2B16]"
+            className="flex items-start gap-3 rounded-[18px] bg-sentiment-negBg p-4 text-[14px] text-sentiment-negText"
           >
             <XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
@@ -170,10 +235,10 @@ export function ProcessingPage() {
           </div>
         ) : null}
 
-        <div className="flex flex-wrap justify-between gap-3 border-t border-[#E3E7ED] pt-4">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-sand-line pt-5">
           <Link
             to="/workspace"
-            className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+            className="inline-flex h-[44px] items-center justify-center rounded-full border border-sky bg-white px-5 text-[14px] font-semibold text-ink-primary transition-[background-color,transform] duration-200 hover:bg-mist-soft motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
           >
             Kembali ke Workspace
           </Link>

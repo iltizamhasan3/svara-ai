@@ -10,9 +10,16 @@ import {
   Database,
   FileSpreadsheet,
   GitMerge,
+  GraduationCap,
+  Landmark,
   Layers,
+  Mountain,
   Package,
   Sliders,
+  Stethoscope,
+  TrainFront,
+  Truck,
+  type LucideIcon,
 } from "lucide-react";
 import { CircleBadge, CountUp, Sparkle, StampFrame, Swoosh } from "../components/decor";
 import { APPLE_EASE, APPLE_SPRING, Reveal, StaggerItem, StaggerList } from "../lib/motion";
@@ -245,6 +252,22 @@ function splitRawByClauses(raw: string, clauseTexts: string[]) {
   if (cursor < raw.length) segments.push({ text: raw.slice(cursor), clauseIdx: null });
   return segments;
 }
+
+// Ikon dan variasi latar kartu dataset (murni tampilan), dipetakan dari nama dataset.
+const DOMAIN_ICONS: Record<string, LucideIcon> = {
+  Puskesmas: Stethoscope,
+  "KRL & Bus Kota": TrainFront,
+  "SIAKAD Kampus": GraduationCap,
+  "Bank Digital": Landmark,
+  "Wisata Alam": Mountain,
+  "Ekspedisi Kurir": Truck,
+};
+
+const DOMAIN_CARD_TONES = [
+  { card: "bg-white", icon: "bg-mist-soft text-sky-deep" },
+  { card: "bg-mist-soft", icon: "bg-white text-sky-deep" },
+  { card: "bg-sand-soft/70", icon: "bg-white text-sand-ink" },
+];
 
 function StageVisualPreview({ step }: { step: string }) {
   if (step === "01") {
@@ -849,68 +872,115 @@ export function LandingPage() {
             <h2 className="text-[26px] font-extrabold tracking-[-0.025em] text-ink-primary sm:text-[32px]">
               Try 6 unseen Indonesian datasets immediately.
             </h2>
-            <p className="mt-1.5 text-[15px] text-ink-muted">
+            <p className="mt-1.5 max-w-[640px] text-[15px] text-ink-muted">
               Tidak pernah dipakai untuk training model. Unduh lalu drag-and-drop ke halaman New
               Analysis untuk menguji ekstraksi aspek lintas domain.
             </p>
           </div>
         </Reveal>
 
-        <StaggerList className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {UNSEEN_DOMAINS.map((item) => (
-            <StaggerItem key={item.name}>
-              <Link
-                to="/analyses/new"
-                className="group flex h-full flex-col justify-between rounded-[18px] border border-sand-line bg-white p-4 shadow-soft transition-[border-color,box-shadow,transform] duration-300 hover:border-sky hover:shadow-lift motion-safe:hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
+        <StaggerList className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6 lg:items-start">
+          {UNSEEN_DOMAINS.map((item, idx) => {
+            const DomainIcon = DOMAIN_ICONS[item.name] ?? FileSpreadsheet;
+            const tone = DOMAIN_CARD_TONES[idx % DOMAIN_CARD_TONES.length];
+            return (
+              <StaggerItem
+                key={item.name}
+                className={`w-[46%] shrink-0 snap-start sm:w-auto ${idx % 2 === 1 ? "lg:mt-8" : ""}`}
               >
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                    {item.domain}
+                <Link
+                  to="/analyses/new"
+                  className={`group flex h-full flex-col justify-between rounded-[24px] p-4 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${tone.card}`}
+                >
+                  <div>
+                    <span
+                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 ${tone.icon}`}
+                    >
+                      <DomainIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
+                    <div className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-ink-secondary">
+                      {item.domain}
+                    </div>
+                    <div className="mt-1 text-[15px] font-bold text-ink-primary transition-colors group-hover:text-sky-deep">
+                      {item.name}
+                    </div>
                   </div>
-                  <div className="mt-1 text-[14px] font-bold text-ink-primary group-hover:text-sky-ink">
-                    {item.name}
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <span className="whitespace-nowrap font-mono text-[12px] font-medium text-ink-secondary tabular-nums">
+                      {item.rows}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="hidden items-center gap-0.5 text-[11px] font-semibold text-sky-deep opacity-0 lg:inline-flex transition-[opacity,transform] duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:translate-x-[-4px] motion-safe:group-hover:translate-x-0"
+                    >
+                      Coba analisis
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
                   </div>
-                </div>
-                <div className="mt-3 font-mono text-[12px] font-medium text-ink-muted tabular-nums">
-                  {item.rows}
-                </div>
-              </Link>
-            </StaggerItem>
-          ))}
+                </Link>
+              </StaggerItem>
+            );
+          })}
         </StaggerList>
 
-        {/* Peak-End Rule: High-contrast decisive closing CTA */}
-        <Reveal className="relative mt-12 overflow-hidden rounded-[28px] bg-navy p-7 text-white sm:p-10">
-          <Swoosh className="pointer-events-none absolute -right-10 bottom-0 h-24 w-[420px] text-sky/40" />
-          <Sparkle className="pointer-events-none absolute right-8 top-8 h-5 w-5 text-sand" delay={0.3} />
-          <Sparkle className="pointer-events-none absolute right-24 top-16 h-3 w-3 text-mist" delay={1.4} />
-          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div className="max-w-xl">
-              <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-white sm:text-[30px]">
-                Siap memetakan suara pengguna secara objektif?
-              </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-mist">
-                Unggah CSV atau Excel pertama Anda, tinjau aspek yang ditemukan, lalu ekspor
-                dashboard sentimen lengkap dalam hitungan detik.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                to="/analyses/new"
-                className="inline-flex h-[48px] items-center justify-center gap-2 rounded-full bg-sand px-7 text-[15px] font-semibold text-navy transition-[background-color,transform] duration-200 hover:bg-cream motion-safe:hover:-translate-y-0.5"
+        {/* Peak-End Rule: CTA penutup berlapis dengan kartu biru muda miring di belakang */}
+        <div className="relative mt-14">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-3 left-6 right-12 top-4 -rotate-[1.5deg] rounded-[32px] bg-mist"
+          />
+          <Reveal className="relative overflow-hidden rounded-[32px] bg-navy p-7 text-white sm:p-10">
+            <Swoosh className="pointer-events-none absolute -right-10 bottom-0 hidden h-24 w-[420px] text-sky/40 sm:block" />
+            <span className="pointer-events-none absolute right-8 top-8 motion-safe:animate-float">
+              <Sparkle className="h-5 w-5 text-sand" delay={0.3} />
+            </span>
+            <span
+              className="pointer-events-none absolute right-28 top-20 motion-safe:animate-float"
+              style={{ animationDelay: "1.6s" }}
+            >
+              <Sparkle className="h-3 w-3 text-mist" delay={1.4} />
+            </span>
+            <span
+              className="pointer-events-none absolute bottom-10 left-[46%] hidden motion-safe:animate-float md:block"
+              style={{ animationDelay: "0.8s" }}
+            >
+              <Sparkle className="h-2.5 w-2.5 text-sand/70" delay={2} />
+            </span>
+            <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+              <div className="max-w-xl">
+                <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-white sm:text-[30px]">
+                  Siap memetakan suara pengguna secara objektif?
+                </h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-mist">
+                  Unggah CSV atau Excel pertama Anda, tinjau aspek yang ditemukan, lalu ekspor
+                  dashboard sentimen lengkap dalam hitungan detik.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/analyses/new"
+                  className="relative inline-flex h-[48px] items-center justify-center gap-2 overflow-hidden rounded-full bg-sand px-7 text-[15px] font-semibold text-navy shadow-[0_10px_24px_-12px_rgba(215,192,170,0.9)] transition-[background-color,transform,box-shadow] duration-200 before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-1/3 before:-translate-x-[150%] before:skew-x-[-20deg] before:bg-white/60 before:transition-transform before:duration-700 hover:bg-cream hover:shadow-[0_14px_30px_-12px_rgba(215,192,170,1)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:before:translate-x-[380%]"
+                >
+                  <span className="relative">Start New Analysis</span>
+                  <ArrowRight className="relative h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/workspace"
+                  className="inline-flex h-[48px] items-center justify-center rounded-full bg-white/10 px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-white/20 motion-safe:hover:-translate-y-0.5"
+                >
+                  Open Workspace
+                </Link>
+              </div>
+              <CircleBadge
+                text="Unggah · Tinjau · Ekspor · "
+                size={96}
+                className="hidden shrink-0 text-sand lg:inline-flex"
               >
-                <span>Start New Analysis</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/workspace"
-                className="inline-flex h-[48px] items-center justify-center rounded-full border border-white/30 px-6 text-[15px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
-              >
-                Open Workspace
-              </Link>
+                <Sparkle className="h-6 w-6 text-mist" />
+              </CircleBadge>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </section>
     </div>
   );

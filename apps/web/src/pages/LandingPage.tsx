@@ -253,7 +253,7 @@ function splitRawByClauses(raw: string, clauseTexts: string[]) {
   return segments;
 }
 
-// Ikon dan variasi latar kartu dataset (murni tampilan), dipetakan dari nama dataset.
+// Ikon kartu dataset (murni tampilan), dipetakan dari nama dataset.
 const DOMAIN_ICONS: Record<string, LucideIcon> = {
   Puskesmas: Stethoscope,
   "KRL & Bus Kota": TrainFront,
@@ -262,12 +262,6 @@ const DOMAIN_ICONS: Record<string, LucideIcon> = {
   "Wisata Alam": Mountain,
   "Ekspedisi Kurir": Truck,
 };
-
-const DOMAIN_CARD_TONES = [
-  { card: "bg-white", icon: "bg-mist-soft text-sky-deep" },
-  { card: "bg-mist-soft", icon: "bg-white text-sky-deep" },
-  { card: "bg-sand-soft/70", icon: "bg-white text-sand-ink" },
-];
 
 function StageVisualPreview({ step }: { step: string }) {
   if (step === "01") {
@@ -481,13 +475,6 @@ export function LandingPage() {
           >
             <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-[48px] bg-mist/50 blur-3xl" />
             <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 h-28 w-28 rotate-6 rounded-[30px] bg-sand-soft" />
-            <CircleBadge
-              text="Aspect · Sentiment · Insight · "
-              size={84}
-              className="absolute -bottom-[72px] -left-5 z-10 hidden rounded-full bg-cream-soft text-sky-deep shadow-soft sm:inline-flex"
-            >
-              <Sparkle className="h-5 w-5 text-sand" />
-            </CircleBadge>
             <div className="relative overflow-hidden rounded-[28px] bg-white shadow-lift">
               <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
                 <div className="flex items-center gap-2.5 text-[13px] font-bold tracking-tight text-ink-primary">
@@ -838,14 +825,12 @@ export function LandingPage() {
                   { icon: Package, value: "35.5 MB", label: "API + Web Image" },
                   { icon: Cpu, value: "0 PyTorch", label: "ONNX Runtime CPU" },
                   { icon: Boxes, value: "2 Containers", label: "Go + Python FastAPI" },
-                ].map((stat, idx) => {
+                ].map((stat) => {
                   const StatIcon = stat.icon;
                   return (
                     <div
                       key={stat.value}
-                      className={`flex items-center gap-3 rounded-[22px] bg-white/[0.06] p-4 transition-[transform,background-color] duration-300 hover:bg-white/[0.1] motion-safe:hover:-translate-y-1 sm:flex-col sm:items-start ${
-                        idx === 1 ? "sm:mt-5" : ""
-                      }`}
+                      className="flex h-full items-center gap-3 rounded-[22px] bg-white/[0.06] p-4 transition-[transform,background-color] duration-300 hover:bg-white/[0.1] motion-safe:hover:-translate-y-1 sm:flex-col sm:items-start"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand/15 text-sand">
                         <StatIcon className="h-4 w-4" aria-hidden="true" />
@@ -879,22 +864,21 @@ export function LandingPage() {
           </div>
         </Reveal>
 
-        <StaggerList className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6 lg:items-start">
-          {UNSEEN_DOMAINS.map((item, idx) => {
+        <StaggerList className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
+          {UNSEEN_DOMAINS.map((item) => {
             const DomainIcon = DOMAIN_ICONS[item.name] ?? FileSpreadsheet;
-            const tone = DOMAIN_CARD_TONES[idx % DOMAIN_CARD_TONES.length];
             return (
               <StaggerItem
                 key={item.name}
-                className={`w-[46%] shrink-0 snap-start sm:w-auto ${idx % 2 === 1 ? "lg:mt-8" : ""}`}
+                className="w-[46%] shrink-0 snap-start sm:w-auto"
               >
                 <Link
                   to="/analyses/new"
-                  className={`group flex h-full flex-col justify-between rounded-[24px] p-4 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${tone.card}`}
+                  className="group flex h-full flex-col justify-between rounded-[24px] bg-white p-4 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                 >
                   <div>
                     <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 ${tone.icon}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-mist-soft text-sky-deep transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110"
                     >
                       <DomainIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>

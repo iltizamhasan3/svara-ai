@@ -393,12 +393,10 @@ export function DocsPage() {
                   title: "Ensemble IndoBERT Terkalibrasi",
                   desc: "Menggabungkan logit terkalibrasi temperatur 0.65 IndoBERT (T=1.2699) dan 0.35 IndoBERTweet (T=2.6371) di ONNX CPU.",
                 },
-              ].map((block, idx) => (
+              ].map((block) => (
                 <Card
                   key={block.title}
-                  className={`rounded-[22px] border-0 p-5 transition-[box-shadow,transform] duration-300 motion-safe:hover:-translate-y-1 ${
-                    idx % 2 === 1 ? "bg-mist-soft sm:mt-6" : "bg-white"
-                  }`}
+                  className="h-full rounded-[22px] border-0 bg-white p-5 transition-[box-shadow,transform] duration-300 motion-safe:hover:-translate-y-1"
                 >
                   <div className="flex items-center gap-2.5 text-[14px] font-bold text-ink-primary">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand-soft">

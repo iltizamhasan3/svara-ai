@@ -242,14 +242,22 @@ export function StatusPill({ status }: { status: SessionStatus }) {
         : status === "discovering" || status === "analyzing" || status === "review_aspects"
           ? "bg-[#C4DBF2] text-[#1D2A57]"
           : "bg-[#E6EBF3] text-[#4F5F7F]";
+  const isActive = status === "discovering" || status === "analyzing" || status === "review_aspects";
 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold",
         styles
       )}
     >
+      {/* Titik status; berdenyut pelan untuk sesi yang sedang diproses. */}
+      <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
+        {isActive ? (
+          <span className="absolute inline-flex h-full w-full rounded-full bg-current opacity-50 motion-safe:animate-ping" />
+        ) : null}
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+      </span>
       {formatStatusLabel(status)}
     </span>
   );
@@ -371,7 +379,16 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#D7C0AA] bg-[#FAF6F1] px-6 py-12 text-center">
-      <Sparkle className="mb-3 h-5 w-5 text-[#D7C0AA]" />
+      {/* Ilustrasi ornamen: tumpukan lembar data dengan sparkle */}
+      <div aria-hidden="true" className="relative mb-5 h-[68px] w-[104px]">
+        <div className="absolute inset-x-3 bottom-0 h-11 -rotate-6 rounded-[14px] bg-[#C4DBF2]" />
+        <div className="absolute inset-x-1 bottom-2 h-11 rotate-3 rounded-[14px] bg-white shadow-soft">
+          <div className="mx-3 mt-3 h-1.5 w-12 rounded-full bg-[#ECE0D3]" />
+          <div className="mx-3 mt-2 h-1.5 w-8 rounded-full bg-[#ECE0D3]" />
+        </div>
+        <Sparkle className="absolute -top-0.5 right-1 h-5 w-5 text-[#D7C0AA]" />
+        <Sparkle className="absolute left-0 top-3 h-3 w-3 text-[#6792CC]" delay={1.1} />
+      </div>
       <div className="text-[16px] font-bold text-[#1D2A57]">{title}</div>
       <p className="mt-1.5 max-w-md text-[14px] text-[#4A5478]">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}

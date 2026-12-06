@@ -4,6 +4,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
 import {
   ArrowRight,
+  Check,
   Download,
   FileSpreadsheet,
   FolderOpen,
@@ -33,6 +34,7 @@ import {
   uploadDataset,
 } from "../lib/api";
 import { formatNumber } from "../lib/format";
+import { Sparkle, WaveDivider } from "../components/decor";
 import { APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { DemoPreset, Session, TestDatasetInfo } from "../lib/types";
 
@@ -136,28 +138,30 @@ export function NewAnalysisPage() {
       <WorkflowStepper currentStep={session ? 2 : 1} />
 
       <div>
-        <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
+        <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[26px]">
           New Analysis
+          <Sparkle className="h-4 w-4 text-sand" />
         </h1>
-        <p className="mt-0.5 text-[14px] text-[#535B68]">
+        <p className="mt-0.5 text-[14px] text-ink-muted">
           Upload dataset CSV/XLSX dari domain apa pun, cek preview kolom, lalu jalankan Aspect
           Discovery sebelum IndoBERT sentiment scoring.
         </p>
+        <WaveDivider className="mt-5" />
       </div>
 
       {error ? <ErrorBanner message={error} /> : null}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <Card className="space-y-5 lg:col-span-8">
+        <Card className="space-y-5 rounded-[26px] border-0 p-5 sm:p-6 lg:col-span-8">
           {mustLogin ? (
-            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[12px] border border-[#E2E0D8] bg-[#FAF9F6] px-6 py-10 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F] text-white">
+            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[22px] bg-cream-soft px-6 py-10 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-sand ring-4 ring-mist">
                 <Lock className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="mt-4 text-[19px] font-extrabold text-[#14181F]">
+              <h2 className="mt-4 text-[19px] font-extrabold text-ink-primary">
                 Sign in to start an analysis
               </h2>
-              <p className="mt-1.5 max-w-md text-[14px] text-[#535B68]">
+              <p className="mt-1.5 max-w-md text-[14px] text-ink-muted">
                 Masuk dengan Google atau GitHub untuk mulai menganalisis dataset.
               </p>
 
@@ -165,7 +169,7 @@ export function NewAnalysisPage() {
                 {providers.google ? (
                   <a
                     href={getOAuthStartUrl("google", "/analyses/new")}
-                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-white"
+                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-sand-edge bg-white px-4 text-[14px] font-semibold text-ink-primary transition-[border-color,transform] duration-200 hover:border-navy motion-safe:hover:-translate-y-0.5"
                   >
                     <GoogleMark />
                     <span>Continue with Google</span>
@@ -174,7 +178,7 @@ export function NewAnalysisPage() {
                 {providers.github ? (
                   <a
                     href={getOAuthStartUrl("github", "/analyses/new")}
-                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#14181F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+                    className="flex h-[46px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-navy-deep motion-safe:hover:-translate-y-0.5"
                   >
                     <GitHubMark />
                     <span>Continue with GitHub</span>
@@ -183,7 +187,7 @@ export function NewAnalysisPage() {
                 {!providers.google && !providers.github ? (
                   <Link
                     to="/login?next=%2Fanalyses%2Fnew"
-                    className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white hover:bg-[#2347B8]"
+                    className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition-colors hover:bg-navy-deep"
                   >
                     <span>Open Sign In Page</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +200,7 @@ export function NewAnalysisPage() {
               <div>
                 <label
                   htmlFor="analysis-name"
-                  className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                  className="mb-1.5 block text-[14px] font-bold text-ink-primary"
                 >
                   Analysis Name
                 </label>
@@ -230,19 +234,28 @@ export function NewAnalysisPage() {
                   fileInputRef.current?.click();
                 }
               }}
-              className={`flex min-h-[290px] cursor-pointer flex-col items-center justify-center rounded-[14px] border-2 border-dashed px-6 py-12 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] ${
+              className={`flex min-h-[290px] cursor-pointer flex-col items-center justify-center rounded-[24px] border-2 border-dashed px-6 py-12 text-center transition-[border-color,background-color] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink ${
                 dragging
-                  ? "border-[#2F5BEA] bg-[#EEF3FE]"
-                  : "border-[#D1D5DB] bg-[#F9FAFB] hover:border-[#2F5BEA]"
+                  ? "border-sky-ink bg-mist-soft"
+                  : "border-sand bg-cream-soft hover:border-sky hover:bg-mist-soft/50"
               }`}
             >
-              <UploadCloud className="h-11 w-11 text-[#2F5BEA]" aria-hidden="true" />
-              <div className="mt-3 text-[16px] font-bold text-[#111827]">
+              <motion.span
+                animate={dragging ? { y: -8, scale: 1.08 } : { y: 0, scale: 1 }}
+                transition={APPLE_SPRING}
+                className={`relative flex h-16 w-16 items-center justify-center rounded-full shadow-soft transition-colors duration-300 ${
+                  dragging ? "bg-navy text-sand" : "bg-white text-sky-ink"
+                }`}
+              >
+                <UploadCloud className="h-8 w-8" aria-hidden="true" />
+                <Sparkle className="absolute -right-1 -top-1 h-4 w-4 text-sand" />
+              </motion.span>
+              <div className="mt-4 text-[16px] font-bold text-ink-primary">
                 {uploading
                   ? "Reading & validating spreadsheet…"
                   : "Drag & drop CSV or XLSX here, or click to browse"}
               </div>
-              <p className="mt-1.5 max-w-md text-[13px] text-[#5B6573]">
+              <p className="mt-1.5 max-w-md text-[13px] text-ink-muted">
                 Otomatis mendukung CSV (koma, titik koma, tab) dan Excel (.xlsx) hingga 15 MB (25 MB jika dijalankan lokal).
               </p>
               <input
@@ -258,12 +271,14 @@ export function NewAnalysisPage() {
             </motion.div>
           ) : (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#C9D7FA] bg-[#EEF3FE]/60 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-mist-soft px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <FileSpreadsheet className="h-5 w-5 text-[#2F5BEA]" aria-hidden="true" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sky-deep shadow-soft">
+                    <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                  </span>
                   <div>
-                    <div className="text-[14px] font-bold text-[#111827]">{session.filename}</div>
-                    <div className="text-[12px] text-[#5B6573] tabular-nums">
+                    <div className="text-[14px] font-bold text-ink-primary">{session.filename}</div>
+                    <div className="text-[12px] text-ink-muted tabular-nums">
                       {formatNumber(session.valid_rows)} valid rows · {session.headers.length}{" "}
                       columns
                       {session.skipped_rows > 0
@@ -284,25 +299,25 @@ export function NewAnalysisPage() {
               </div>
 
               <div>
-                <h2 className="mb-2 text-[15px] font-bold text-[#111827]">Data Preview</h2>
-                <div className="overflow-x-auto rounded-[10px] border border-[#E5E7EB]">
+                <h2 className="mb-2 text-[15px] font-bold text-ink-primary">Data Preview</h2>
+                <div className="overflow-x-auto rounded-[18px] bg-white shadow-soft">
                   <table className="w-full border-collapse text-left text-[13px]">
-                    <thead className="bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
+                    <thead className="bg-mist-soft text-[12px] font-bold text-ink-secondary">
                       <tr>
                         {session.headers.map((h) => (
-                          <th key={h} className="border-b border-[#E5E7EB] px-3 py-2.5">
+                          <th key={h} className="px-3 py-2.5">
                             {h}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="[&>tr:nth-child(even)]:bg-cream-soft">
                       {session.preview.slice(0, 6).map((row, idx) => (
                         <tr key={idx}>
                           {session.headers.map((h) => (
                             <td
                               key={h}
-                              className="max-w-[300px] truncate px-3 py-2 text-[#4B5563]"
+                              className="max-w-[300px] truncate px-3 py-2 text-ink-secondary"
                               title={row[h]}
                             >
                               {row[h] || "-"}
@@ -319,7 +334,7 @@ export function NewAnalysisPage() {
                 <div>
                   <label
                     htmlFor="text-column"
-                    className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                    className="mb-1.5 block text-[14px] font-bold text-ink-primary"
                   >
                     Feedback Text Column (Required)
                   </label>
@@ -340,7 +355,7 @@ export function NewAnalysisPage() {
                 <div>
                   <label
                     htmlFor="date-column"
-                    className="mb-1.5 block text-[14px] font-bold text-[#111827]"
+                    className="mb-1.5 block text-[14px] font-bold text-ink-primary"
                   >
                     Date Column (Optional)
                   </label>
@@ -358,13 +373,13 @@ export function NewAnalysisPage() {
                       </option>
                     ))}
                   </SelectInput>
-                  <p className="mt-1 text-[12px] text-[#636D7C]">
+                  <p className="mt-1 text-[12px] text-ink-muted">
                     Tanpa kolom tanggal, grafik tren tidak ditampilkan.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-4">
+              <div className="flex items-center justify-end gap-3 border-t border-sand-line pt-4">
                 <SecondaryButton onClick={() => navigate("/workspace")}>Cancel</SecondaryButton>
                 <PrimaryButton disabled={starting} onClick={handleStartDiscovery}>
                   <span>{starting ? "Starting…" : "Detect Aspects"}</span>
@@ -378,39 +393,53 @@ export function NewAnalysisPage() {
         </Card>
 
         <aside className="lg:col-span-4">
-          <Card className="p-4">
-            <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
-              <FolderOpen className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
+          <Card className="rounded-[26px] border-0 p-4 sm:p-5">
+            <div className="flex items-center gap-2 text-[14px] font-bold text-ink-primary">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mist-soft text-sky-deep">
+                <FolderOpen className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Sample Datasets</span>
             </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-[#5B6573]">
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
               Unduh CSV unseen untuk drag &amp; drop, atau jalankan preset instan.
             </p>
 
             <Tabs.Root value={sampleTab} onValueChange={setSampleTab} className="mt-3">
               <Tabs.List
                 aria-label="Sample dataset types"
-                className="grid grid-cols-2 gap-1 rounded-[10px] bg-[#F4F5F8] p-1"
+                className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1"
               >
                 <Tabs.Trigger
                   value="unseen"
-                  className={`min-h-[36px] rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-                    sampleTab === "unseen"
-                      ? "bg-white text-[#111827] shadow-sm"
-                      : "text-[#5B6573] hover:text-[#111827]"
+                  className={`relative min-h-[36px] rounded-full px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                    sampleTab === "unseen" ? "text-white" : "text-ink-muted hover:text-ink-primary"
                   }`}
                 >
-                  Unseen CSV ({testDatasets.length})
+                  {sampleTab === "unseen" ? (
+                    <motion.span
+                      layoutId="sample-tab-pill"
+                      transition={APPLE_SPRING}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-navy shadow-soft"
+                    />
+                  ) : null}
+                  <span className="relative">Unseen CSV ({testDatasets.length})</span>
                 </Tabs.Trigger>
                 <Tabs.Trigger
                   value="presets"
-                  className={`min-h-[36px] rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-                    sampleTab === "presets"
-                      ? "bg-white text-[#111827] shadow-sm"
-                      : "text-[#5B6573] hover:text-[#111827]"
+                  className={`relative min-h-[36px] rounded-full px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                    sampleTab === "presets" ? "text-white" : "text-ink-muted hover:text-ink-primary"
                   }`}
                 >
-                  Quick Demo ({presets.length})
+                  {sampleTab === "presets" ? (
+                    <motion.span
+                      layoutId="sample-tab-pill"
+                      transition={APPLE_SPRING}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-full bg-navy shadow-soft"
+                    />
+                  ) : null}
+                  <span className="relative">Quick Demo ({presets.length})</span>
                 </Tabs.Trigger>
               </Tabs.List>
 
@@ -421,26 +450,26 @@ export function NewAnalysisPage() {
                 {testDatasets.map((ds) => (
                   <div
                     key={ds.filename}
-                    className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-3"
+                    className="rounded-[18px] bg-cream-soft p-3.5 transition-[background-color,box-shadow,transform] duration-300 hover:bg-white hover:shadow-lift motion-safe:hover:-translate-y-0.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#2F5BEA]">{ds.domain}</span>
-                      <span className="font-mono text-[11px] text-[#5B6573] tabular-nums">
+                      <span className="text-[11px] font-bold text-sky-ink">{ds.domain}</span>
+                      <span className="font-mono text-[11px] text-ink-muted tabular-nums">
                         {formatNumber(ds.row_count)} rows · {ds.delimiter === ";" ? ";" : ","}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[13px] font-bold text-[#111827]">{ds.label}</div>
-                    <p className="mt-0.5 line-clamp-2 text-[12px] text-[#5B6573]">
+                    <div className="mt-0.5 text-[13px] font-bold text-ink-primary">{ds.label}</div>
+                    <p className="mt-0.5 line-clamp-2 min-h-[36px] text-[12px] text-ink-muted">
                       {ds.description}
                     </p>
                     <div className="mt-2.5 flex items-center justify-between gap-2">
-                      <span className="truncate font-mono text-[11px] text-[#636D7C]">
+                      <span className="truncate font-mono text-[11px] text-ink-muted">
                         {ds.filename}
                       </span>
                       <a
                         href={getTestDatasetDownloadUrl(ds.filename)}
                         download={ds.filename}
-                        className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-[8px] border border-[#D1D5DB] bg-white px-2.5 text-[12px] font-semibold text-[#111827] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                        className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-navy px-3 text-[12px] font-semibold text-white transition-colors hover:bg-navy-deep"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>CSV</span>
@@ -454,27 +483,45 @@ export function NewAnalysisPage() {
                 value="presets"
                 className="mt-3 max-h-[360px] space-y-2.5 overflow-y-auto pr-1 focus:outline-none"
               >
-                {presets.map((p) => (
+                {presets.map((p) => {
+                  // Penanda tampilan: preset yang sedang dipakai sesi aktif.
+                  const isChosen = session?.filename === p.filename;
+                  return (
                   <button
                     key={p.filename}
                     type="button"
                     disabled={uploading || mustLogin}
                     onClick={() => void handlePreset(p)}
                     title={mustLogin ? "Sign in required to run demo preset" : `Run ${p.label}`}
-                    className="flex w-full items-center justify-between gap-3 rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-left transition-colors hover:border-[#2F5BEA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] disabled:opacity-50"
+                    className={`group flex min-h-[76px] w-full items-center justify-between gap-3 rounded-[18px] p-3.5 text-left transition-[background-color,box-shadow,transform] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink disabled:opacity-50 ${
+                      isChosen
+                        ? "bg-mist-soft ring-2 ring-sky-ink"
+                        : "bg-cream-soft hover:bg-white hover:shadow-lift motion-safe:hover:-translate-y-0.5"
+                    }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold text-[#2F5BEA]">{p.domain}</div>
-                      <div className="truncate text-[13px] font-bold text-[#111827]">{p.label}</div>
-                      <div className="mt-0.5 text-[11px] text-[#5B6573] tabular-nums">
+                      <div className="text-[11px] font-bold text-sky-ink">{p.domain}</div>
+                      <div className="truncate text-[13px] font-bold text-ink-primary">{p.label}</div>
+                      <div className="mt-0.5 text-[11px] text-ink-muted tabular-nums">
                         {formatNumber(p.row_count)} rows
                       </div>
                     </div>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[#D1D5DB] bg-white text-[#2F5BEA]">
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span
+                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-soft transition-colors duration-300 ${
+                        isChosen
+                          ? "bg-navy text-sand"
+                          : "bg-white text-sky-deep group-hover:bg-navy group-hover:text-white"
+                      }`}
+                    >
+                      {isChosen ? (
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
                     </span>
                   </button>
-                ))}
+                  );
+                })}
               </Tabs.Content>
             </Tabs.Root>
           </Card>

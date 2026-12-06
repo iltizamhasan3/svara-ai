@@ -30,7 +30,8 @@ import {
   updateSessionMeta,
 } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
-import { APPLE_SPRING, PageTransition } from "../lib/motion";
+import { Sparkle, WaveDivider } from "../components/decor";
+import { APPLE_EASE, APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { ExecutiveSummary, Session, SessionsListResponse } from "../lib/types";
 
 export function HomePage() {
@@ -116,15 +117,15 @@ export function HomePage() {
   if (isGuestLocked) {
     return (
       <PageTransition className="mx-auto max-w-[460px] py-10 sm:py-16">
-        <Card className="space-y-6 p-6 text-center sm:p-8">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F] text-white">
+        <Card className="space-y-6 rounded-[26px] p-6 text-center shadow-lift sm:p-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-navy text-sand ring-4 ring-mist">
             <Lock className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F]">
+            <h1 className="text-[22px] font-extrabold tracking-tight text-ink-primary">
               Sign in to access Workspace
             </h1>
-            <p className="text-[14px] text-[#535B68]">
+            <p className="text-[14px] text-ink-muted">
               Masuk dengan Google atau GitHub untuk melihat riwayat sesi dan membuat analisis baru.
             </p>
           </div>
@@ -132,7 +133,7 @@ export function HomePage() {
             {providers.google ? (
               <a
                 href={getOAuthStartUrl("google", "/workspace")}
-                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6]"
+                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-sand-edge bg-white px-4 text-[14px] font-semibold text-ink-primary transition-[background-color,border-color,transform] duration-200 hover:border-navy hover:bg-cream-soft motion-safe:hover:-translate-y-0.5"
               >
                 <GoogleMark />
                 <span>Continue with Google</span>
@@ -141,7 +142,7 @@ export function HomePage() {
             {providers.github ? (
               <a
                 href={getOAuthStartUrl("github", "/workspace")}
-                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#14181F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+                className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-navy-deep motion-safe:hover:-translate-y-0.5"
               >
                 <GitHubMark />
                 <span>Continue with GitHub</span>
@@ -150,7 +151,7 @@ export function HomePage() {
             {!providers.google && !providers.github ? (
               <Link
                 to="/login?next=%2Fworkspace"
-                className="inline-flex h-[48px] w-full items-center justify-center rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white hover:bg-[#2347B8]"
+                className="inline-flex h-[48px] w-full items-center justify-center rounded-full bg-navy px-4 text-[14px] font-semibold text-white transition-colors hover:bg-navy-deep"
               >
                 Open Sign In Page
               </Link>
@@ -202,11 +203,12 @@ export function HomePage() {
   return (
     <PageTransition className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[#111827] sm:text-[26px]">
+        <div className="relative">
+          <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[26px]">
             Workspace
+            <Sparkle className="h-4 w-4 text-sand" />
           </h1>
-          <p className="mt-0.5 text-[14px] text-[#5B6573]">
+          <p className="mt-0.5 text-[14px] text-ink-muted">
             Kelola riwayat sesi analisis, buka Dashboard hasil, atau pantau perbandingan lintas
             dataset di Executive Overview.
           </p>
@@ -217,12 +219,14 @@ export function HomePage() {
         </PrimaryButton>
       </div>
 
+      <WaveDivider className="-mt-1" />
+
       {error ? <ErrorBanner message={error} /> : null}
 
       {isGuestLocked ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E2E0D8] bg-white px-4 py-3 text-[13px] text-[#454D59]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-mist-soft px-4 py-3 text-[13px] text-ink-secondary shadow-soft">
           <div className="flex items-center gap-2.5">
-            <Lock className="h-4 w-4 shrink-0 text-[#2F5BEA]" aria-hidden="true" />
+            <Lock className="h-4 w-4 shrink-0 text-sky-ink" aria-hidden="true" />
             <span>
               <strong>Guest Mode:</strong> Kamu dapat meninjau riwayat dan Dashboard. Login dengan
               Google atau GitHub untuk membuat, mengubah, atau menghapus analisis.
@@ -230,7 +234,7 @@ export function HomePage() {
           </div>
           <Link
             to="/login?next=%2Fworkspace"
-            className="inline-flex h-[38px] shrink-0 items-center rounded-[9px] bg-[#14181F] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#232A36]"
+            className="inline-flex h-[38px] shrink-0 items-center rounded-full bg-navy px-4 text-[12px] font-semibold text-white transition-colors hover:bg-navy-deep"
           >
             Sign In
           </Link>
@@ -240,7 +244,7 @@ export function HomePage() {
       <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-6">
         <Tabs.List
           aria-label="Workspace views"
-          className="inline-flex rounded-[12px] border border-[#E2E0D8] bg-white p-1"
+          className="inline-flex rounded-full bg-white p-1 shadow-soft"
         >
           {[
             { id: "sessions", label: `Sessions (${sessions.length})` },
@@ -251,8 +255,8 @@ export function HomePage() {
               <Tabs.Trigger
                 key={tab.id}
                 value={tab.id}
-                className={`relative min-h-[40px] rounded-[9px] px-4 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
-                  isSelected ? "text-white" : "text-[#535B68] hover:text-[#14181F]"
+                className={`relative min-h-[40px] rounded-full px-5 text-[13px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                  isSelected ? "text-white" : "text-ink-muted hover:text-ink-primary"
                 }`}
               >
                 {isSelected ? (
@@ -260,7 +264,7 @@ export function HomePage() {
                     layoutId="workspace-tab-pill"
                     transition={APPLE_SPRING}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-[9px] bg-[#14181F]"
+                    className="absolute inset-0 rounded-full bg-navy shadow-soft"
                   />
                 ) : null}
                 <span className="relative z-10 tabular-nums">{tab.label}</span>
@@ -270,56 +274,57 @@ export function HomePage() {
         </Tabs.List>
 
         <Tabs.Content value="sessions" className="space-y-6 focus:outline-none">
-          <div className="grid grid-cols-1 divide-y divide-[#E2E0D8] rounded-[14px] border border-[#E2E0D8] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="px-5 py-4">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
                 Total Sessions
               </div>
-              <div className="mt-1 text-[26px] font-extrabold text-[#14181F] tabular-nums">
+              <div className="mt-1 text-[26px] font-extrabold text-ink-primary tabular-nums">
                 {formatNumber(data?.total_sessions ?? 0)}
               </div>
             </div>
-            <div className="px-5 py-4">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
                 Feedback Processed
               </div>
-              <div className="mt-1 text-[26px] font-extrabold text-[#14181F] tabular-nums">
+              <div className="mt-1 text-[26px] font-extrabold text-ink-primary tabular-nums">
                 {formatNumber(data?.total_feedback ?? 0)}
               </div>
             </div>
-            <div className="px-5 py-4">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#535B68]">
+            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
                 In Progress
               </div>
-              <div className="mt-1 text-[26px] font-extrabold text-[#2F5BEA] tabular-nums">
+              <div className="mt-1 text-[26px] font-extrabold text-sky-ink tabular-nums">
                 {formatNumber(data?.active_count ?? 0)}
               </div>
             </div>
           </div>
 
           {activeSession ? (
-            <Card className="border-[#C9D7FA] bg-[#EEF3FE]/50">
+            <Card className="relative overflow-hidden border-0 bg-mist-soft">
+              <Sparkle className="pointer-events-none absolute right-5 top-4 h-4 w-4 text-sky" />
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2.5">
-                    <span className="truncate text-[16px] font-bold text-[#111827]">
+                    <span className="truncate text-[16px] font-bold text-ink-primary">
                       {activeSession.name}
                     </span>
                     <StatusPill status={activeSession.status} />
                   </div>
-                  <div className="mt-1 text-[13px] text-[#5B6573] tabular-nums">
+                  <div className="mt-1 text-[13px] text-ink-muted tabular-nums">
                     Stage: {activeSession.current_stage || "Processing"} · {activeSession.progress}%
                   </div>
-                  <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#E4ECFD]">
+                  <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white">
                     <div
-                      className="h-full rounded-full bg-[#2F5BEA] transition-[width]"
+                      className="h-full rounded-full bg-gradient-to-r from-navy to-sky transition-[width] duration-700"
                       style={{ width: `${Math.max(5, activeSession.progress)}%` }}
                     />
                   </div>
                 </div>
                 <Link
                   to={getSessionActionRoute(activeSession.id, activeSession.status)}
-                  className="inline-flex h-[44px] items-center justify-center rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+                  className="inline-flex h-[44px] items-center justify-center rounded-full bg-navy px-5 text-[14px] font-semibold text-white shadow-soft transition-[background-color,transform] duration-200 hover:bg-navy-deep motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
                 >
                   {activeSession.status === "review_aspects" ? "Review Aspects" : "View Progress"}
                 </Link>
@@ -327,14 +332,14 @@ export function HomePage() {
             </Card>
           ) : null}
 
-          <Card>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-bold text-[#111827]">Analysis History</h2>
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[17px] font-bold text-ink-primary">Analysis History</h2>
               <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                   <Search
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636D7C]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
                   />
                   <TextInput
                     name="search-analysis"
@@ -373,38 +378,44 @@ export function HomePage() {
                 }
               />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left">
+              <div className="-mx-1 overflow-x-auto px-1 pb-2">
+                <table className="w-full min-w-[760px] border-separate border-spacing-y-2.5 text-left">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] text-[12px] font-bold uppercase tracking-wide text-[#5B6573]">
-                      <th className="py-3 pr-4">Session</th>
-                      <th className="px-4 py-3">Date</th>
-                      <th className="px-4 py-3">Rows</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="py-3 pl-4 text-right">Actions</th>
+                    <tr className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                      <th className="py-1 pl-5 pr-4">Session</th>
+                      <th className="px-4 py-1">Date</th>
+                      <th className="px-4 py-1">Rows</th>
+                      <th className="px-4 py-1">Status</th>
+                      <th className="py-1 pl-4 pr-5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB] text-[14px]">
-                    {filtered.map((s) => (
-                      <tr key={s.id} className="hover:bg-[#F9FAFB]">
-                        <td className="py-3.5 pr-4">
-                          <div className="font-bold text-[#111827]">{s.name}</div>
-                          <div className="font-mono text-[12px] text-[#636D7C]">{s.filename}</div>
+                  <tbody className="text-[14px]">
+                    {filtered.map((s, idx) => (
+                      <motion.tr
+                        key={s.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: Math.min(idx, 8) * 0.04, ease: APPLE_EASE }}
+                        className="group transition-[filter] duration-300 [filter:drop-shadow(0_1px_2px_rgba(29,42,87,0.06))] hover:[filter:drop-shadow(0_12px_20px_rgba(29,42,87,0.14))]"
+                      >
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-l-[18px] py-3.5 pl-5 pr-4">
+                          <div className="font-bold text-ink-primary">{s.name}</div>
+                          <div className="font-mono text-[12px] text-ink-muted">{s.filename}</div>
                         </td>
-                        <td className="px-4 py-3.5 text-[#4B5563]">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-ink-secondary">
                           {formatDateShort(s.created_at)}
                         </td>
-                        <td className="px-4 py-3.5 text-[#4B5563] tabular-nums">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-ink-secondary tabular-nums">
                           {formatNumber(s.valid_rows)}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5">
                           <StatusPill status={s.status} />
                         </td>
-                        <td className="py-3.5 pl-4 text-right">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-r-[18px] py-3.5 pl-4 pr-5 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <Link
                               to={getSessionActionRoute(s.id, s.status)}
-                              className="inline-flex min-h-[44px] items-center rounded-[9px] border border-[#D1D5DB] bg-white px-3.5 text-[13px] font-semibold text-[#111827] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                              className="inline-flex min-h-[44px] items-center rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                             >
                               {s.status === "completed" ? "Dashboard" : "Open"}
                             </Link>
@@ -413,7 +424,7 @@ export function HomePage() {
                                 href={getExportUrl(s.id, "csv")}
                                 aria-label={`Export CSV ${s.name}`}
                                 title="Export CSV"
-                                className="inline-flex h-11 items-center gap-1 rounded-[9px] border border-[#D1D5DB] bg-white px-3 text-[12px] font-semibold text-[#4B5563] transition-colors hover:bg-[#F9FAFB] hover:text-[#111827]"
+                                className="inline-flex h-11 items-center gap-1 rounded-full bg-mist-soft px-3.5 text-[12px] font-semibold text-sky-deep transition-colors hover:bg-mist"
                               >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>CSV</span>
@@ -429,7 +440,7 @@ export function HomePage() {
                                   }}
                                   aria-label={`Rename ${s.name}`}
                                   title="Rename session"
-                                  className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-mist hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                                 >
                                   <Pencil className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -438,7 +449,7 @@ export function HomePage() {
                                   onClick={() => setDeleteTarget(s)}
                                   aria-label={`Delete ${s.name}`}
                                   title="Delete session"
-                                  className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] text-[#5B6573] transition-colors hover:bg-[#FBE7E3] hover:text-[#B3361F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B3361F]"
+                                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-sentiment-negBg hover:text-sentiment-negText focus-visible:outline focus-visible:outline-2 focus-visible:outline-sentiment-neg"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -446,13 +457,13 @@ export function HomePage() {
                             ) : null}
                           </div>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
-          </Card>
+          </section>
         </Tabs.Content>
 
         <Tabs.Content value="executive" className="space-y-6 focus:outline-none">
@@ -479,8 +490,8 @@ export function HomePage() {
           <Card>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[17px] font-bold text-[#111827]">Sentiment Across Sessions</h2>
-                <p className="text-[12px] text-[#636D7C]">
+                <h2 className="text-[17px] font-bold text-ink-primary">Sentiment Across Sessions</h2>
+                <p className="text-[12px] text-ink-muted">
                   Klik salah satu sesi di bawah untuk langsung membuka Dashboard detailnya.
                 </p>
               </div>
@@ -536,7 +547,7 @@ export function HomePage() {
         onClose={() => setDeleteTarget(null)}
       >
         <div className="space-y-4">
-          <p className="text-[14px] text-[#4B5563]">
+          <p className="text-[14px] text-ink-secondary">
             Sesi <strong>{deleteTarget?.name}</strong> beserta seluruh hasil aspek dan prediksi
             sentimennya akan dihapus permanen.
           </p>

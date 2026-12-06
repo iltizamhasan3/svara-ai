@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -216,6 +216,33 @@ const UNSEEN_DOMAINS = [
   { name: "Ekspedisi Kurir", domain: "Logistics (;)", rows: "95 rows" },
 ];
 
+// Warna sorotan potongan kalimat di Raw Feedback (hex palet, dipakai animasi motion).
+const CLAUSE_TINT = {
+  none: "rgba(196,219,242,0)",
+  split: "rgba(196,219,242,0.9)",
+  positive: "rgba(46,122,87,0.2)",
+  negative: "rgba(178,74,59,0.2)",
+};
+
+// Memecah kalimat mentah menjadi potongan teks; potongan yang sama persis dengan
+// teks klausa diberi indeks klausanya agar bisa disorot. Murni untuk tampilan.
+function splitRawByClauses(raw: string, clauseTexts: string[]) {
+  const segments: { text: string; clauseIdx: number | null }[] = [];
+  const found = clauseTexts
+    .map((text, idx) => ({ text, idx, start: raw.indexOf(text) }))
+    .filter((c) => c.start >= 0)
+    .sort((a, b) => a.start - b.start);
+  let cursor = 0;
+  for (const c of found) {
+    if (c.start < cursor) continue;
+    if (c.start > cursor) segments.push({ text: raw.slice(cursor, c.start), clauseIdx: null });
+    segments.push({ text: c.text, clauseIdx: c.idx });
+    cursor = c.start + c.text.length;
+  }
+  if (cursor < raw.length) segments.push({ text: raw.slice(cursor), clauseIdx: null });
+  return segments;
+}
+
 function StageVisualPreview({ step }: { step: string }) {
   if (step === "01") {
     return (
@@ -349,8 +376,19 @@ export function LandingPage() {
   const activeStage = PIPELINE_STAGES[activeStageIdx];
   const StageIcon = activeStage.icon;
 
+  // State tampilan baru: klausa yang sedang di-hover, terikat ke tab aktif.
+  const [hoveredClause, setHoveredClause] = useState<{ sampleId: string; idx: number } | null>(
+    null
+  );
+  const reduceMotion = useReducedMotion();
+  const hoveredIdx = hoveredClause?.sampleId === activeSample.id ? hoveredClause.idx : null;
+  const rawSegments = splitRawByClauses(
+    activeSample.raw,
+    activeSample.clauses.map((c) => c.text)
+  );
+
   return (
-    <div>
+    <div className="overflow-x-clip">
       {/* Section 1: Editorial Split Hero (Hick's Law + Fitts's Law + Von Restorff Effect) */}
       <section className="relative mx-auto max-w-[1160px] px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
         <Sparkle className="pointer-events-none absolute left-[47%] top-12 hidden h-5 w-5 text-sand lg:block" delay={0.4} />
@@ -408,30 +446,40 @@ export function LandingPage() {
             </div>
           </motion.div>
 
-          {/* Dark-chrome interactive inspector preview */}
+          {/* Inspector preview: header ringan, tiket nama file, klausa beraksen warna sentimen */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: APPLE_EASE }}
             className="relative lg:col-span-6"
           >
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-[40px] bg-mist/40 blur-2xl" />
-            <CircleBadge text="Aspect · Sentiment · Insight · " size={92} className="absolute -right-3 -top-11 z-10 hidden rounded-full bg-cream-soft text-sky-deep shadow-soft sm:inline-flex">
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-[48px] bg-mist/50 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 h-28 w-28 rotate-6 rounded-[30px] bg-sand-soft" />
+            <CircleBadge
+              text="Aspect · Sentiment · Insight · "
+              size={84}
+              className="absolute -bottom-[72px] -left-5 z-10 hidden rounded-full bg-cream-soft text-sky-deep shadow-soft sm:inline-flex"
+            >
               <Sparkle className="h-5 w-5 text-sand" />
             </CircleBadge>
-            <div className="relative overflow-hidden rounded-[22px] border border-sand-line bg-white shadow-lift">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-navy px-5 py-3.5 text-white">
-                <div className="text-[13px] font-bold tracking-tight">
-                  Aspect &amp; Sentiment Inspector
+            <div className="relative overflow-hidden rounded-[28px] bg-white shadow-lift">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+                <div className="flex items-center gap-2.5 text-[13px] font-bold tracking-tight text-ink-primary">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy">
+                    <Sparkle twinkle={false} className="h-3.5 w-3.5 text-sand" />
+                  </span>
+                  <span>Aspect &amp; Sentiment Inspector</span>
                 </div>
-                <div className="font-mono text-[11px] text-mist">{activeSample.source}</div>
+                <div className="relative rotate-2 rounded-[6px] border-l-2 border-dashed border-sand-edge bg-cream py-1 pl-3 pr-2.5 font-mono text-[11px] text-sand-ink shadow-[0_2px_6px_-2px_rgba(29,42,87,0.15)] before:absolute before:-left-[7px] before:top-1/2 before:h-3 before:w-3 before:-translate-y-1/2 before:rounded-full before:bg-white">
+                  {activeSample.source}
+                </div>
               </div>
 
               <div className="p-5 sm:p-6">
                 <Tabs.Root value={activeSampleId} onValueChange={setActiveSampleId}>
                   <Tabs.List
                     aria-label="Sample feedback domains"
-                    className="mb-4 grid grid-cols-2 gap-1 rounded-[12px] bg-cream p-1 sm:grid-cols-4"
+                    className="mb-5 grid grid-cols-2 gap-1 rounded-[22px] bg-cream p-1 sm:grid-cols-4 sm:rounded-full"
                   >
                     {LIVE_SAMPLES.map((sample) => {
                       const isSelected = sample.id === activeSampleId;
@@ -439,8 +487,8 @@ export function LandingPage() {
                         <Tabs.Trigger
                           key={sample.id}
                           value={sample.id}
-                          className={`relative min-h-[38px] rounded-[9px] px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
-                            isSelected ? "text-ink-primary" : "text-ink-muted hover:text-ink-primary"
+                          className={`relative min-h-[38px] rounded-full px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                            isSelected ? "text-white" : "text-ink-muted hover:text-ink-primary"
                           }`}
                         >
                           {isSelected ? (
@@ -448,7 +496,7 @@ export function LandingPage() {
                               layoutId="hero-sample-pill"
                               transition={APPLE_SPRING}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-[9px] bg-white shadow-soft"
+                              className="absolute inset-0 rounded-full bg-navy shadow-soft"
                             />
                           ) : null}
                           <span className="relative z-10 truncate">{sample.domain}</span>
@@ -466,43 +514,88 @@ export function LandingPage() {
                       transition={{ duration: 0.25, ease: APPLE_EASE }}
                       className="space-y-4"
                     >
-                      <div className="rounded-[12px] border border-sand-line bg-cream-soft p-4">
+                      <div className="rounded-[20px] bg-cream-soft p-4">
                         <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                           Raw Feedback Row
                         </div>
                         <p className="text-[14px] leading-relaxed text-ink-primary">
-                          &ldquo;{activeSample.raw}&rdquo;
+                          &ldquo;
+                          {rawSegments.map((seg, segIdx) =>
+                            seg.clauseIdx === null ? (
+                              <span key={segIdx} className="text-ink-muted">
+                                {seg.text}
+                              </span>
+                            ) : (
+                              <motion.span
+                                key={segIdx}
+                                initial={reduceMotion ? false : { backgroundColor: CLAUSE_TINT.split }}
+                                animate={{
+                                  backgroundColor:
+                                    hoveredIdx === seg.clauseIdx
+                                      ? activeSample.clauses[seg.clauseIdx].tone === "positive"
+                                        ? CLAUSE_TINT.positive
+                                        : CLAUSE_TINT.negative
+                                      : CLAUSE_TINT.none,
+                                }}
+                                transition={{
+                                  duration: hoveredIdx === null ? 0.7 : 0.18,
+                                  delay: hoveredIdx === null ? 0.15 + seg.clauseIdx * 0.15 : 0,
+                                }}
+                                className="rounded-[4px] underline decoration-sand decoration-dotted decoration-2 underline-offset-4 [box-decoration-break:clone]"
+                              >
+                                {seg.text}
+                              </motion.span>
+                            )
+                          )}
+                          &rdquo;
                         </p>
                       </div>
 
                       <div className="space-y-2.5">
-                        {activeSample.clauses.map((clause, idx) => (
-                          <div
-                            key={clause.aspect}
-                            className="rounded-[12px] border border-sand-line bg-white p-3.5"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-[12px] font-bold text-sky-ink">
-                                Clause {idx + 1} · {clause.aspect}
-                              </span>
+                        {activeSample.clauses.map((clause, idx) => {
+                          const isPositive = clause.tone === "positive";
+                          return (
+                            <motion.div
+                              key={clause.aspect}
+                              initial={reduceMotion ? false : { opacity: 0, y: -10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              whileHover={{ x: 4 }}
+                              transition={{ duration: 0.4, delay: 0.15 + idx * 0.12, ease: APPLE_EASE }}
+                              onMouseEnter={() => setHoveredClause({ sampleId: activeSample.id, idx })}
+                              onMouseLeave={() => setHoveredClause(null)}
+                              className={`relative overflow-hidden rounded-[18px] py-3.5 pl-5 pr-3.5 transition-colors duration-200 ${
+                                isPositive
+                                  ? "bg-sentiment-posBg/60 hover:bg-sentiment-posBg"
+                                  : "bg-sentiment-negBg/60 hover:bg-sentiment-negBg"
+                              }`}
+                            >
                               <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums ${
-                                  clause.tone === "positive"
-                                    ? "bg-sentiment-posBg text-sentiment-posText"
-                                    : "bg-sentiment-negBg text-sentiment-negText"
+                                aria-hidden="true"
+                                className={`absolute inset-y-3 left-0 w-1 rounded-r-full ${
+                                  isPositive ? "bg-sentiment-pos" : "bg-sentiment-neg"
                                 }`}
-                              >
-                                {clause.sentiment} · {clause.confidence}%
-                              </span>
-                            </div>
-                            <p className="mt-1.5 text-[13px] text-ink-secondary">
-                              &ldquo;{clause.text}&rdquo;
-                            </p>
-                          </div>
-                        ))}
+                              />
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[12px] font-bold text-sky-deep">
+                                  Clause {idx + 1} · {clause.aspect}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center rounded-full bg-white/80 px-2.5 py-0.5 text-[12px] font-semibold tabular-nums ${
+                                    isPositive ? "text-sentiment-posText" : "text-sentiment-negText"
+                                  }`}
+                                >
+                                  {clause.sentiment} · {clause.confidence}%
+                                </span>
+                              </div>
+                              <p className="mt-1.5 text-[13px] text-ink-secondary">
+                                &ldquo;{clause.text}&rdquo;
+                              </p>
+                            </motion.div>
+                          );
+                        })}
                       </div>
 
-                      <div className="border-t border-sand-line pt-3">
+                      <div className="pt-1">
                         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                           <span>Clause Polarity Split</span>
                           <span className="font-mono tabular-nums">
@@ -510,13 +603,17 @@ export function LandingPage() {
                             {activeSample.polarity.negative}% Negative
                           </span>
                         </div>
-                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-sand-soft">
-                          <div
-                            style={{ width: `${activeSample.polarity.positive}%` }}
+                        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-sand-soft">
+                          <motion.div
+                            initial={reduceMotion ? false : { width: 0 }}
+                            animate={{ width: `${activeSample.polarity.positive}%` }}
+                            transition={{ duration: 0.8, delay: 0.35, ease: APPLE_EASE }}
                             className="bg-sentiment-pos"
                           />
-                          <div
-                            style={{ width: `${activeSample.polarity.negative}%` }}
+                          <motion.div
+                            initial={reduceMotion ? false : { width: 0 }}
+                            animate={{ width: `${activeSample.polarity.negative}%` }}
+                            transition={{ duration: 0.8, delay: 0.5, ease: APPLE_EASE }}
                             className="bg-sentiment-neg"
                           />
                         </div>

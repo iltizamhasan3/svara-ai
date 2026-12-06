@@ -1,8 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { mockApiPlugin } from "./mock/plugin";
 
 export default defineConfig({
-  plugins: [react()],
+  // mockApiPlugin hanya aktif di `bun run dev:mock` (VITE_MOCK=1) dan tidak pernah saat build.
+  plugins: [react(), mockApiPlugin()],
   base: "/",
   build: {
     rollupOptions: {

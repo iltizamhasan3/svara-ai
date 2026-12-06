@@ -42,9 +42,7 @@ export function SessionHeader({
         <Sparkle className="pointer-events-none absolute right-7 top-5 h-5 w-5 text-sand" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[12px] font-bold uppercase tracking-wide text-sky-deep">
-              Hasil analisis
-            </p>
+            <p className="text-[13px] font-semibold text-sky-deep">Hasil analisis</p>
             <h1 className="mt-1 text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[28px]">
               {title}
             </h1>

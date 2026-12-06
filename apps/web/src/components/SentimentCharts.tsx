@@ -49,14 +49,14 @@ export function SentimentSegment({
 
 export function SentimentLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-sentiment-posBg px-2.5 py-1 text-sentiment-posText">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-secondary">
+      <span className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sentiment-pos" /> Positive
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-sentiment-neuBg px-2.5 py-1 text-sentiment-neuText">
+      <span className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sentiment-neu" /> Neutral
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-sentiment-negBg px-2.5 py-1 text-sentiment-negText">
+      <span className="inline-flex items-center gap-1.5">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-sentiment-neg" /> Negative
       </span>
     </div>
@@ -87,22 +87,20 @@ export function AspectSentimentChart({
           onClick={() => onSelectAspect?.(item.aspect_id)}
           className="group block min-h-[44px] w-full rounded-[18px] px-3 py-3 text-left transition-colors duration-200 hover:bg-mist-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
         >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px]">
-            <span className="inline-flex items-center gap-2 font-bold text-ink-primary transition-colors group-hover:text-sky-deep">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
+            <span className="font-bold text-ink-primary transition-colors group-hover:text-sky-deep">
               {item.name}
-              <span
-                aria-hidden="true"
-                className="hidden items-center gap-1 text-[12px] font-semibold text-sky-deep opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:inline-flex"
-              >
-                buka Explorer <ArrowRight className="h-3.5 w-3.5" />
-              </span>
             </span>
-            <span className="text-[13px] text-ink-muted tabular-nums">
+            <span className="inline-flex items-center gap-2 text-[13px] text-ink-muted tabular-nums">
               {item.total} clauses ·{" "}
               <span className="font-bold text-sentiment-negText">{item.negative_pct}% negative</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden h-4 w-4 text-sky-deep opacity-0 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:-translate-x-1 motion-safe:group-hover:translate-x-0 sm:block"
+              />
             </span>
           </div>
-          <div className="flex h-3 w-full gap-[3px]">
+          <div className="flex h-4 w-full gap-[3px]">
             {item.positive_pct > 0 ? (
               <SentimentSegment
                 pct={item.positive_pct}
@@ -129,6 +127,20 @@ export function AspectSentimentChart({
                 delay={0.2}
               />
             ) : null}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-ink-muted tabular-nums">
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sentiment-pos" />
+              {item.positive} positive
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sentiment-neu" />
+              {item.neutral} neutral
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sentiment-neg" />
+              {item.negative} negative
+            </span>
           </div>
         </button>
       ))}

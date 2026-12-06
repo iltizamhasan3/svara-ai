@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { Download, Info, Search } from "lucide-react";
+import { CalendarDays, Download, Hash, Info, Search, Tag } from "lucide-react";
 import {
   Card,
   EmptyState,
@@ -14,6 +14,7 @@ import {
   TextInput,
 } from "../components/ui";
 import { SentimentSegment } from "../components/SentimentCharts";
+import { StampFrame, WaveDivider } from "../components/decor";
 import {
   SESSION_ACTION_LINK,
   SESSION_ACTION_LINK_PRIMARY,
@@ -374,57 +375,105 @@ export function AspectExplorerPage() {
         maxWidthClass="max-w-[540px]"
       >
         {detailUnit ? (
-          <div className="space-y-4 text-[14px]">
-            <div className="relative rounded-[18px] bg-white p-4 pl-5 leading-relaxed text-ink-primary shadow-soft">
-              <span aria-hidden="true" className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-sand" />
-              &ldquo;{detailUnit.text}&rdquo;
+          <div className="space-y-6 text-[14px]">
+            {/* Kutipan klausa sebagai fokus utama, tanda kutip dekoratif berwarna sesuai sentimen */}
+            <div className="relative pl-1 pt-7">
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute -left-1 -top-4 select-none font-serif text-[96px] leading-none ${
+                  detailUnit.sentiment === "positive"
+                    ? "text-sentiment-pos/40"
+                    : detailUnit.sentiment === "negative"
+                      ? "text-sentiment-neg/40"
+                      : "text-sentiment-neu/50"
+                }`}
+              >
+                &ldquo;
+              </span>
+              <p className="relative text-[19px] font-semibold leading-relaxed text-ink-primary">
+                {detailUnit.text}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-muted tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <Hash className="h-3.5 w-3.5" aria-hidden="true" />
+                  Source row {detailUnit.source_row_number}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Aspect <span className="font-semibold text-ink-secondary">{detailUnit.aspect_name}</span>{" "}
+                    ({Math.round(detailUnit.aspect_similarity * 100)}%)
+                  </span>
+                </span>
+                {detailUnit.feedback_date ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                      {detailUnit.feedback_date}
+                    </span>
+                  </>
+                ) : null}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-[13px] tabular-nums">
-              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
-                <span className="text-ink-muted">Source row:</span>{" "}
-                <strong className="text-ink-primary">#{detailUnit.source_row_number}</strong>
-              </div>
-              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
-                <span className="text-ink-muted">Aspect:</span>{" "}
-                <strong className="text-ink-primary">{detailUnit.aspect_name}</strong> ({Math.round(detailUnit.aspect_similarity * 100)}%)
-              </div>
-              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
-                <span className="text-ink-muted">Prediction:</span>{" "}
-                <SentimentBadge sentiment={detailUnit.sentiment} />
-              </div>
-              {detailUnit.feedback_date ? (
-                <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
-                  <span className="text-ink-muted">Date:</span>{" "}
-                  <strong className="text-ink-primary">{detailUnit.feedback_date}</strong>
+            {/* Prediksi: badge sentimen besar + perangko kecil berisi tingkat keyakinan */}
+            <div className="flex items-center gap-4">
+              <StampFrame tone="white" className="shrink-0 -rotate-3" innerClassName="px-3 py-2 text-center">
+                <div className="text-[20px] font-extrabold leading-none text-ink-primary tabular-nums">
+                  {Math.round(detailUnit.confidence * 100)}%
                 </div>
-              ) : null}
+                <div className="mt-1 text-[11px] text-ink-muted">yakin</div>
+              </StampFrame>
+              <div>
+                <div className="text-[13px] text-ink-muted">Prediction</div>
+                <div className="mt-1 [&>span]:px-4 [&>span]:py-1.5 [&>span]:text-[15px]">
+                  <SentimentBadge sentiment={detailUnit.sentiment} />
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-2.5 rounded-[18px] bg-white p-4 shadow-soft">
-              <div className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
-                IndoBERT Ensemble Probability Distribution
+            <WaveDivider className="text-sand/80" />
+
+            {/* Distribusi probabilitas: satu bar gabungan + tiga bar tipis */}
+            <div className="space-y-3">
+              <div className="text-[14px] font-semibold text-ink-primary">
+                Distribusi probabilitas ensemble IndoBERT
+              </div>
+              <div className="flex h-2 w-full gap-[2px]" aria-hidden="true">
+                {[
+                  { val: detailUnit.prob_positive, color: "bg-sentiment-pos" },
+                  { val: detailUnit.prob_neutral, color: "bg-sentiment-neu" },
+                  { val: detailUnit.prob_negative, color: "bg-sentiment-neg" },
+                ].map((seg, segIdx) => (
+                  <motion.div
+                    key={segIdx}
+                    initial={reduceMotion ? false : { width: 0 }}
+                    animate={{ width: `${seg.val * 100}%` }}
+                    transition={{ duration: 0.6, delay: 0.1 + segIdx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    className={`h-full rounded-full ${seg.color}`}
+                  />
+                ))}
               </div>
               {[
                 { label: "Positive", val: detailUnit.prob_positive, color: "bg-sentiment-pos" },
                 { label: "Neutral", val: detailUnit.prob_neutral, color: "bg-sentiment-neu" },
                 { label: "Negative", val: detailUnit.prob_negative, color: "bg-sentiment-neg" },
               ].map((bar, barIdx) => (
-                <div key={bar.label} className="space-y-1">
-                  <div className="flex justify-between text-[13px]">
-                    <span className="text-ink-secondary">{bar.label}</span>
-                    <span className="font-bold text-ink-primary tabular-nums">
-                      {(bar.val * 100).toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-cream">
+                <div key={bar.label} className="grid grid-cols-[72px_1fr_52px] items-center gap-3 text-[13px]">
+                  <span className="text-ink-secondary">{bar.label}</span>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-cream">
                     <motion.div
                       initial={reduceMotion ? false : { width: 0 }}
                       animate={{ width: `${Math.round(bar.val * 100)}%` }}
-                      transition={{ duration: 0.6, delay: 0.15 + barIdx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.6, delay: 0.2 + barIdx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                       className={`h-full rounded-full ${bar.color}`}
                     />
                   </div>
+                  <span className="text-right font-semibold text-ink-primary tabular-nums">
+                    {(bar.val * 100).toFixed(1)}%
+                  </span>
                 </div>
               ))}
             </div>

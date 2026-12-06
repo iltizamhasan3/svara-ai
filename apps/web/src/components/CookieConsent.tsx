@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Cookie, SlidersHorizontal } from "lucide-react";
 import { APPLE_SOFT_SPRING } from "../lib/motion";
 import { Modal, PrimaryButton, SecondaryButton } from "./ui";
+import { Sparkle } from "./decor";
 
 export interface CookieConsentState {
   essential: true;
@@ -114,20 +115,23 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={APPLE_SOFT_SPRING}
-            className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-[760px] rounded-[16px] border border-[#E5E7EB] bg-white p-5 shadow-[0_12px_40px_rgba(17,24,39,0.12)]"
+            className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-[760px] overflow-hidden rounded-[22px] border border-sand-line bg-cream-soft p-5 shadow-lift"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Sparkle className="pointer-events-none absolute right-4 top-3 h-3 w-3 text-sand" delay={0.6} />
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-[14px] font-bold text-[#111827]">
-                  <Cookie className="h-4 w-4 text-[#2F5BEA]" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-[14px] font-bold text-ink-primary">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-mist-soft ring-1 ring-mist">
+                    <Cookie className="h-3.5 w-3.5 text-sky-ink" aria-hidden="true" />
+                  </span>
                   <span>Cookie &amp; Storage Notice</span>
                 </div>
-                <p className="text-[13px] leading-relaxed text-[#4B5563]">
+                <p className="text-[13px] leading-relaxed text-ink-secondary">
                   SVARA AI menggunakan penyimpanan browser esensial untuk menjalankan aplikasi dan
                   mengingat preferensi filter Anda. Lihat detail lengkap di{" "}
                   <Link
                     to="/privacy"
-                    className="font-semibold text-[#2F5BEA] underline underline-offset-2 hover:text-[#2347B8]"
+                    className="font-semibold text-sky-ink underline decoration-sand underline-offset-2 transition-colors hover:text-navy hover:decoration-navy"
                   >
                     Privacy Policy
                   </Link>
@@ -169,37 +173,37 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
         onClose={() => setModalOpen(false)}
         maxWidthClass="max-w-[520px]"
       >
-        <div className="space-y-4 text-[14px] text-[#4B5563]">
+        <div className="space-y-4 text-[14px] text-ink-secondary">
           <p>
             Atur preferensi penyimpanan browser yang digunakan SVARA AI. Kami tidak menggunakan
             cookie iklan pihak ketiga.
           </p>
 
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+          <div className="rounded-[14px] border border-sand-line bg-white p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="font-bold text-[#111827]">Essential Storage</div>
-                <p className="mt-0.5 text-[12px] text-[#5B6573]">
+                <div className="font-bold text-ink-primary">Essential Storage</div>
+                <p className="mt-0.5 text-[12px] text-ink-muted">
                   Menyimpan status persetujuan cookie (
-                  <code className="rounded bg-[#EEF0F3] px-1 py-0.5 font-mono text-[11px]">
+                  <code className="rounded bg-mist-soft px-1 py-0.5 font-mono text-[11px] text-ink-primary">
                     svara_cookie_consent
                   </code>
                   ) agar banner tidak muncul berulang.
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-[#E3F4EA] px-2.5 py-1 text-[12px] font-semibold text-[#14633B]">
+              <span className="shrink-0 rounded-full bg-sentiment-posBg px-2.5 py-1 text-[12px] font-semibold text-sentiment-posText">
                 Always On
               </span>
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-4">
+          <div className="rounded-[14px] border border-sand-line bg-white p-4 transition-colors hover:border-sand">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <label htmlFor="toggle-ui-filters" className="block font-bold text-[#111827]">
+                <label htmlFor="toggle-ui-filters" className="block font-bold text-ink-primary">
                   UI Preferences (Optional)
                 </label>
-                <p className="mt-0.5 text-[12px] text-[#5B6573]">
+                <p className="mt-0.5 text-[12px] text-ink-muted">
                   Mengingat preferensi filter dan tampilan workspace Anda di browser.
                 </p>
               </div>
@@ -208,16 +212,16 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
                 type="checkbox"
                 checked={draftRememberFilters}
                 onChange={(e) => setDraftRememberFilters(e.target.checked)}
-                className="h-5 w-5 rounded border-[#D1D5DB] text-[#2F5BEA] focus:ring-[#2F5BEA]"
+                className="h-5 w-5 rounded border-sand-edge accent-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sand-line pt-4">
             <Link
               to="/privacy"
               onClick={() => setModalOpen(false)}
-              className="text-[13px] font-semibold text-[#2F5BEA] hover:underline"
+              className="text-[13px] font-semibold text-sky-ink underline-offset-4 transition-colors hover:text-navy hover:underline"
             >
               Read Privacy Policy
             </Link>

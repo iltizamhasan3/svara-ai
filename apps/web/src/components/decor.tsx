@@ -186,3 +186,44 @@ export function CountUp({ value, className }: { value: string; className?: strin
     </span>
   );
 }
+
+// Varian CountUp untuk bilangan bulat yang ditampilkan lewat formatter (mis. pemisah
+// ribuan). Setelah selesai selalu menampilkan format(value) persis; jika value berubah
+// sesudahnya, nilai baru langsung tampil tanpa animasi ulang.
+export function CountUpNumber({
+  value,
+  format = (n) => String(n),
+  className,
+}: {
+  value: number;
+  format?: (n: number) => string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(0);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!inView || done) return;
+    if (reduceMotion || !Number.isFinite(value) || value === 0) {
+      setDone(true);
+      return;
+    }
+    const controls = animate(0, value, {
+      duration: 1.2,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(Math.round(v)),
+      onComplete: () => setDone(true),
+    });
+    return () => controls.stop();
+  }, [inView, done, reduceMotion, value]);
+
+  return (
+    <span ref={ref} className={className}>
+      <span aria-hidden="true">{done ? format(value) : format(display)}</span>
+      <span className="sr-only">{format(value)}</span>
+    </span>
+  );
+}

@@ -1,8 +1,24 @@
-import { useDeferredValue, useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion } from "motion/react";
-import { Download, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  Layers,
+  Lock,
+  MessageSquareText,
+  MessagesSquare,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  TrendingDown,
+  type LucideIcon,
+} from "lucide-react";
 import { useAuth } from "../components/AuthContext";
 import { WORKSPACE_PREFS_KEY, useCookieConsent } from "../components/CookieConsent";
 import { ExecutiveSessionChart, SentimentLegend } from "../components/SentimentCharts";
@@ -12,7 +28,6 @@ import {
   DangerButton,
   EmptyState,
   ErrorBanner,
-  KpiCard,
   LoadingSpinner,
   Modal,
   PrimaryButton,
@@ -30,15 +45,59 @@ import {
   updateSessionMeta,
 } from "../lib/api";
 import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/format";
-import { Sparkle, WaveDivider } from "../components/decor";
+import { CountUp, CountUpNumber, Sparkle, WaveDivider } from "../components/decor";
 import { APPLE_EASE, APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { ExecutiveSummary, Session, SessionsListResponse } from "../lib/types";
+
+// Kartu statistik Workspace/Executive: ikon dalam lingkaran, aksen lembut, tinggi seragam.
+const STAT_ACCENTS = {
+  mist: { card: "bg-mist-soft", icon: "bg-white text-sky-deep", spark: "text-sky" },
+  sand: { card: "bg-sand-soft", icon: "bg-white text-sand-ink", spark: "text-sand-ink" },
+  cream: { card: "bg-cream-soft", icon: "bg-white text-navy", spark: "text-sand" },
+} as const;
+
+function StatCard({
+  icon: Icon,
+  label,
+  accent,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  accent: keyof typeof STAT_ACCENTS;
+  children: ReactNode;
+}) {
+  const tone = STAT_ACCENTS[accent];
+  return (
+    <div
+      className={`relative flex h-full min-h-[136px] flex-col justify-between overflow-hidden rounded-[24px] p-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5 ${tone.card}`}
+    >
+      <Sparkle
+        twinkle={false}
+        className={`pointer-events-none absolute -right-4 -top-4 h-20 w-20 opacity-20 ${tone.spark}`}
+      />
+      <div className="relative flex items-center gap-3">
+        <span
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-soft ${tone.icon}`}
+        >
+          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+        </span>
+        <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+          {label}
+        </span>
+      </div>
+      <div className="relative mt-4 flex min-h-[48px] items-end text-[30px] font-extrabold leading-none text-ink-primary tabular-nums">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function HomePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { consent } = useCookieConsent();
-  const { authenticated, authRequired, providers, loading: authLoading } = useAuth();
+  const { user, authenticated, authRequired, providers, loading: authLoading } = useAuth();
   const isGuestLocked = !authLoading && authRequired && !authenticated;
   const activeTab = searchParams.get("tab") === "executive" ? "executive" : "sessions";
 
@@ -202,24 +261,33 @@ export function HomePage() {
 
   return (
     <PageTransition className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="relative">
-          <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-ink-primary sm:text-[26px]">
-            Workspace
-            <Sparkle className="h-4 w-4 text-sand" />
-          </h1>
-          <p className="mt-0.5 text-[14px] text-ink-muted">
-            Kelola riwayat sesi analisis, buka Dashboard hasil, atau pantau perbandingan lintas
-            dataset di Executive Overview.
-          </p>
+      <div className="relative overflow-hidden rounded-[28px] bg-mist-soft px-5 pb-5 pt-6 shadow-soft sm:px-8 sm:pt-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 h-60 w-60 rounded-full bg-white/50"
+        />
+        <Sparkle className="pointer-events-none absolute right-8 top-6 h-5 w-5 text-sand" />
+        <Sparkle className="pointer-events-none absolute right-24 top-16 hidden h-3 w-3 text-sky sm:block" delay={1.2} />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-sky-deep">
+              Halo, {user?.name || "Analis"}
+            </p>
+            <h1 className="mt-1 text-[24px] font-extrabold tracking-tight text-ink-primary sm:text-[30px]">
+              Workspace
+            </h1>
+            <p className="mt-1 max-w-[560px] text-[14px] leading-relaxed text-ink-secondary">
+              Kelola riwayat sesi analisis, buka Dashboard hasil, atau pantau perbandingan lintas
+              dataset di Executive Overview.
+            </p>
+          </div>
+          <PrimaryButton onClick={() => navigate("/analyses/new")}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>New Analysis</span>
+          </PrimaryButton>
         </div>
-        <PrimaryButton onClick={() => navigate("/analyses/new")}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>New Analysis</span>
-        </PrimaryButton>
+        <WaveDivider className="relative mt-6 text-sky/70" />
       </div>
-
-      <WaveDivider className="-mt-1" />
 
       {error ? <ErrorBanner message={error} /> : null}
 
@@ -275,30 +343,15 @@ export function HomePage() {
 
         <Tabs.Content value="sessions" className="space-y-6 focus:outline-none">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
-                Total Sessions
-              </div>
-              <div className="mt-1 text-[26px] font-extrabold text-ink-primary tabular-nums">
-                {formatNumber(data?.total_sessions ?? 0)}
-              </div>
-            </div>
-            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
-                Feedback Processed
-              </div>
-              <div className="mt-1 text-[26px] font-extrabold text-ink-primary tabular-nums">
-                {formatNumber(data?.total_feedback ?? 0)}
-              </div>
-            </div>
-            <div className="rounded-[22px] bg-white px-5 py-5 shadow-soft transition-[box-shadow,transform] duration-300 hover:shadow-lift motion-safe:hover:-translate-y-0.5">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-ink-muted">
-                In Progress
-              </div>
-              <div className="mt-1 text-[26px] font-extrabold text-sky-ink tabular-nums">
-                {formatNumber(data?.active_count ?? 0)}
-              </div>
-            </div>
+            <StatCard icon={Layers} label="Total Sessions" accent="mist">
+              <CountUpNumber value={data?.total_sessions ?? 0} format={formatNumber} />
+            </StatCard>
+            <StatCard icon={MessageSquareText} label="Feedback Processed" accent="sand">
+              <CountUpNumber value={data?.total_feedback ?? 0} format={formatNumber} />
+            </StatCard>
+            <StatCard icon={Activity} label="In Progress" accent="cream">
+              <CountUpNumber value={data?.active_count ?? 0} format={formatNumber} />
+            </StatCard>
           </div>
 
           {activeSession ? (
@@ -379,10 +432,10 @@ export function HomePage() {
               />
             ) : (
               <div className="-mx-1 overflow-x-auto px-1 pb-2">
-                <table className="w-full min-w-[760px] border-separate border-spacing-y-2.5 text-left">
+                <table className="w-full min-w-[880px] border-separate border-spacing-y-2.5 text-left">
                   <thead>
                     <tr className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                      <th className="py-1 pl-5 pr-4">Session</th>
+                      <th className="py-1 pl-[68px] pr-4">Session</th>
                       <th className="px-4 py-1">Date</th>
                       <th className="px-4 py-1">Rows</th>
                       <th className="px-4 py-1">Status</th>
@@ -398,24 +451,33 @@ export function HomePage() {
                         transition={{ duration: 0.35, delay: Math.min(idx, 8) * 0.04, ease: APPLE_EASE }}
                         className="group transition-[filter] duration-300 [filter:drop-shadow(0_1px_2px_rgba(29,42,87,0.06))] hover:[filter:drop-shadow(0_12px_20px_rgba(29,42,87,0.14))]"
                       >
-                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-l-[18px] py-3.5 pl-5 pr-4">
-                          <div className="font-bold text-ink-primary">{s.name}</div>
-                          <div className="font-mono text-[12px] text-ink-muted">{s.filename}</div>
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-l-[20px] py-3.5 pl-4 pr-4">
+                          <div className="flex items-center gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist-soft text-sky-deep transition-colors duration-200 group-hover:bg-white">
+                              <FileSpreadsheet className="h-[18px] w-[18px]" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="truncate text-[15px] font-bold text-ink-primary">{s.name}</div>
+                              <div className="mt-0.5 truncate font-mono text-[12px] text-ink-muted">
+                                {s.filename}
+                              </div>
+                            </div>
+                          </div>
                         </td>
-                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-ink-secondary">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-[13px] text-ink-secondary">
                           {formatDateShort(s.created_at)}
                         </td>
-                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-ink-secondary tabular-nums">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5 text-[13px] font-semibold text-ink-secondary tabular-nums">
                           {formatNumber(s.valid_rows)}
                         </td>
                         <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft whitespace-nowrap px-4 py-3.5">
                           <StatusPill status={s.status} />
                         </td>
-                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-r-[18px] py-3.5 pl-4 pr-5 text-right">
-                          <div className="inline-flex items-center gap-1.5">
+                        <td className="bg-white transition-colors duration-200 group-hover:bg-mist-soft rounded-r-[20px] py-3.5 pl-4 pr-4">
+                          <div className="ml-auto grid w-[300px] grid-cols-[112px_88px_44px_44px] items-center gap-1">
                             <Link
                               to={getSessionActionRoute(s.id, s.status)}
-                              className="inline-flex min-h-[44px] items-center rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
+                              className="col-start-1 inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                             >
                               {s.status === "completed" ? "Dashboard" : "Open"}
                             </Link>
@@ -424,7 +486,7 @@ export function HomePage() {
                                 href={getExportUrl(s.id, "csv")}
                                 aria-label={`Export CSV ${s.name}`}
                                 title="Export CSV"
-                                className="inline-flex h-11 items-center gap-1 rounded-full bg-mist-soft px-3.5 text-[12px] font-semibold text-sky-deep transition-colors hover:bg-mist"
+                                className="col-start-2 inline-flex h-11 w-full items-center justify-center gap-1 rounded-full bg-mist-soft px-3 text-[12px] font-semibold text-sky-deep transition-colors hover:bg-mist"
                               >
                                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>CSV</span>
@@ -440,7 +502,7 @@ export function HomePage() {
                                   }}
                                   aria-label={`Rename ${s.name}`}
                                   title="Rename session"
-                                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-mist hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
+                                  className="col-start-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-mist hover:text-ink-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                                 >
                                   <Pencil className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -449,7 +511,7 @@ export function HomePage() {
                                   onClick={() => setDeleteTarget(s)}
                                   aria-label={`Delete ${s.name}`}
                                   title="Delete session"
-                                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-sentiment-negBg hover:text-sentiment-negText focus-visible:outline focus-visible:outline-2 focus-visible:outline-sentiment-neg"
+                                  className="col-start-4 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-sentiment-negBg hover:text-sentiment-negText focus-visible:outline focus-visible:outline-2 focus-visible:outline-sentiment-neg"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -468,27 +530,31 @@ export function HomePage() {
 
         <Tabs.Content value="executive" className="space-y-6 focus:outline-none">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              label="Completed Sessions"
-              value={`${execData?.completed_sessions ?? 0} / ${execData?.total_sessions ?? 0}`}
-            />
-            <KpiCard
-              label="Total Feedback"
-              value={formatNumber(execData?.total_feedback ?? 0)}
-            />
-            <KpiCard
-              label="Average Negative"
-              value={`${execData?.avg_negative_pct ?? 0}%`}
-              tone="negative"
-            />
-            <KpiCard
-              label="Top Complained Aspect"
-              value={execData?.top_complained_aspect || "-"}
-            />
+            <StatCard icon={CheckCircle2} label="Completed Sessions" accent="mist">
+              <CountUpNumber value={execData?.completed_sessions ?? 0} format={formatNumber} />
+              <span className="ml-1.5 text-[18px] font-bold text-ink-muted">
+                / {formatNumber(execData?.total_sessions ?? 0)}
+              </span>
+            </StatCard>
+            <StatCard icon={MessagesSquare} label="Total Feedback" accent="sand">
+              <CountUpNumber value={execData?.total_feedback ?? 0} format={formatNumber} />
+            </StatCard>
+            <StatCard icon={TrendingDown} label="Average Negative" accent="cream">
+              <CountUp value={String(execData?.avg_negative_pct ?? 0)} />
+              <span>%</span>
+            </StatCard>
+            <StatCard icon={AlertTriangle} label="Top Complained Aspect" accent="mist">
+              <span
+                className="line-clamp-2 text-[17px] font-bold leading-snug"
+                title={execData?.top_complained_aspect || "-"}
+              >
+                {execData?.top_complained_aspect || "-"}
+              </span>
+            </StatCard>
           </div>
 
-          <Card>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <Card className="rounded-[26px] border-0 p-5 sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-[17px] font-bold text-ink-primary">Sentiment Across Sessions</h2>
                 <p className="text-[12px] text-ink-muted">

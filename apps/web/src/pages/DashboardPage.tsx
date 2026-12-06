@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Download, Info } from "lucide-react";
+import { AlertTriangle, ArrowRight, Download, Info, ShieldCheck } from "lucide-react";
 import {
   AspectSentimentChart,
   SentimentLegend,
+  SentimentSegment,
   TrendChart,
 } from "../components/SentimentCharts";
+import {
+  SESSION_ACTION_LINK,
+  SESSION_ACTION_LINK_PRIMARY,
+  SessionHeader,
+  SessionInfoDetails,
+} from "../components/SessionHeader";
+import { CountUp, CountUpNumber, Sparkle } from "../components/decor";
 import {
   Card,
   ErrorBanner,
@@ -13,7 +21,6 @@ import {
   Modal,
   SecondaryButton,
   SelectInput,
-  WorkflowStepper,
 } from "../components/ui";
 import { getDashboard, getExportUrl } from "../lib/api";
 import { formatDateShort, formatNumber } from "../lib/format";
@@ -66,7 +73,7 @@ export function DashboardPage() {
         <ErrorBanner message={error} />
         <Link
           to="/workspace"
-          className="inline-flex h-[44px] items-center rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] hover:bg-[#FAF9F6]"
+          className="inline-flex h-[44px] items-center rounded-[10px] border border-sand-edge bg-white px-4 text-[14px] font-semibold text-ink-primary hover:bg-cream-soft"
         >
           Back to Workspace
         </Link>
@@ -75,7 +82,7 @@ export function DashboardPage() {
   }
   if (!data || !id) {
     return (
-      <div className="py-12 text-center text-[14px] text-[#535B68]">
+      <div className="py-12 text-center text-[14px] text-ink-muted">
         Dashboard data not found.
       </div>
     );
@@ -91,168 +98,155 @@ export function DashboardPage() {
 
   return (
     <PageTransition className="space-y-6">
-      <WorkflowStepper currentStep={4} />
+      <SessionHeader
+        sessionId={id}
+        active="dashboard"
+        title={session.name}
+        meta={
+          <>
+            {formatNumber(session.valid_rows)} feedback · {formatNumber(data.total_units)} clauses ·{" "}
+            {formatDateShort(session.created_at)}
+          </>
+        }
+        actions={
+          <>
+            <SecondaryButton onClick={() => setInfoOpen(true)}>
+              <Info className="h-4 w-4" aria-hidden="true" />
+              <span>Session Info</span>
+            </SecondaryButton>
+            <a href={getExportUrl(id, "csv")} className={SESSION_ACTION_LINK}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Export CSV</span>
+            </a>
+            <a href={getExportUrl(id, "xlsx")} className={SESSION_ACTION_LINK_PRIMARY}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Export XLSX</span>
+            </a>
+          </>
+        }
+        toolbar={
+          <>
+            <label htmlFor="dashboard-sentiment-filter" className="text-[13px] font-semibold text-ink-secondary">
+              Sentiment Filter:
+            </label>
+            <SelectInput
+              id="dashboard-sentiment-filter"
+              value={sentimentFilter}
+              onChange={(e) => setSentimentFilter(e.target.value)}
+            >
+              <option value="">All sentiments</option>
+              <option value="positive">Positive</option>
+              <option value="neutral">Neutral</option>
+              <option value="negative">Negative</option>
+            </SelectInput>
+          </>
+        }
+      />
 
       {error ? <ErrorBanner message={error} /> : null}
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
-            {session.name}
-          </h1>
-          <p className="mt-0.5 text-[13px] text-[#535B68] tabular-nums">
-            {formatNumber(session.valid_rows)} feedback · {formatNumber(data.total_units)} clauses ·{" "}
-            {formatDateShort(session.created_at)}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <SecondaryButton onClick={() => setInfoOpen(true)}>
-            <Info className="h-4 w-4" aria-hidden="true" />
-            <span>Session Info</span>
-          </SecondaryButton>
-          <a
-            href={getExportUrl(id, "csv")}
-            className="inline-flex h-[44px] items-center gap-2 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Export CSV</span>
-          </a>
-          <a
-            href={getExportUrl(id, "xlsx")}
-            className="inline-flex h-[44px] items-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#2347B8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Export XLSX</span>
-          </a>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
-        <div className="inline-flex rounded-[10px] border border-[#E2E0D8] bg-white p-1">
-          <span className="inline-flex min-h-[40px] items-center rounded-[7px] bg-[#14181F] px-4 text-[13px] font-semibold text-white">
-            Dashboard
-          </span>
-          <Link
-            to={`/analyses/${id}/aspects`}
-            className="inline-flex min-h-[40px] items-center rounded-[7px] px-4 text-[13px] font-semibold text-[#535B68] transition-colors hover:text-[#14181F]"
-          >
-            Aspect Explorer
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <label htmlFor="dashboard-sentiment-filter" className="text-[13px] font-semibold text-[#535B68]">
-            Sentiment Filter:
-          </label>
-          <SelectInput
-            id="dashboard-sentiment-filter"
-            value={sentimentFilter}
-            onChange={(e) => setSentimentFilter(e.target.value)}
-          >
-            <option value="">All sentiments</option>
-            <option value="positive">Positive</option>
-            <option value="neutral">Neutral</option>
-            <option value="negative">Negative</option>
-          </SelectInput>
-        </div>
-      </div>
-
-      {/* Asymmetric Executive Strip: Sentiment Composition + Priority Attention Spotlight */}
+      {/* Komposisi sentimen + sorotan aspek prioritas */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className="flex flex-col justify-between space-y-5 lg:col-span-8">
+        <Card className="flex flex-col justify-between gap-6 rounded-[26px] border-0 p-5 sm:p-6 lg:col-span-8">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[13px] font-bold uppercase tracking-wide text-[#535B68]">
+              <div className="text-[13px] font-bold uppercase tracking-wide text-ink-muted">
                 Sentiment Composition
               </div>
               <SentimentLegend />
             </div>
 
-            <div className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+            <div className="mt-4 flex h-4 w-full gap-[3px]">
               {data.positive_pct > 0 ? (
-                <div
-                  style={{ width: `${data.positive_pct}%` }}
-                  className="bg-[#1F7A4D] transition-[width] duration-300"
+                <SentimentSegment
+                  pct={data.positive_pct}
+                  colorClass="bg-sentiment-pos"
                   title={`Positive: ${data.positive_pct}%`}
+                  tooltip={`Positive · ${formatNumber(data.positive_count)} klausa (${data.positive_pct}%)`}
                 />
               ) : null}
               {data.neutral_pct > 0 ? (
-                <div
-                  style={{ width: `${data.neutral_pct}%` }}
-                  className="bg-[#636D7C] transition-[width] duration-300"
+                <SentimentSegment
+                  pct={data.neutral_pct}
+                  colorClass="bg-sentiment-neu"
                   title={`Neutral: ${data.neutral_pct}%`}
+                  tooltip={`Neutral · ${formatNumber(data.neutral_count)} klausa (${data.neutral_pct}%)`}
+                  delay={0.1}
                 />
               ) : null}
               {data.negative_pct > 0 ? (
-                <div
-                  style={{ width: `${data.negative_pct}%` }}
-                  className="bg-[#B3361F] transition-[width] duration-300"
+                <SentimentSegment
+                  pct={data.negative_pct}
+                  colorClass="bg-sentiment-neg"
                   title={`Negative: ${data.negative_pct}%`}
+                  tooltip={`Negative · ${formatNumber(data.negative_count)} klausa (${data.negative_pct}%)`}
+                  delay={0.2}
                 />
               ) : null}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 divide-x divide-[#E2E0D8] border-t border-[#E2E0D8] pt-4 sm:grid-cols-4">
-            <div className="pr-3">
-              <div className="text-[12px] font-medium text-[#535B68]">Total Clauses</div>
-              <div className="mt-0.5 text-[24px] font-extrabold text-[#14181F] tabular-nums">
-                {formatNumber(data.total_units)}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-[18px] bg-cream-soft p-4">
+              <div className="text-[12px] font-semibold text-ink-secondary">Total Clauses</div>
+              <div className="mt-1 text-[26px] font-extrabold leading-tight text-ink-primary tabular-nums">
+                <CountUpNumber value={data.total_units} format={formatNumber} />
               </div>
-              <div className="text-[11px] text-[#535B68] tabular-nums">
+              <div className="text-[11px] text-ink-secondary tabular-nums">
                 from {formatNumber(session.valid_rows)} rows
               </div>
             </div>
-            <div className="px-3">
-              <div className="text-[12px] font-medium text-[#535B68]">Positive</div>
-              <div className="mt-0.5 text-[24px] font-extrabold text-[#1F7A4D] tabular-nums">
-                {data.positive_pct}%
+            <div className="rounded-[18px] bg-sentiment-posBg p-4">
+              <div className="text-[12px] font-semibold text-sentiment-posText">Positive</div>
+              <div className="mt-1 text-[26px] font-extrabold leading-tight text-sentiment-posText tabular-nums">
+                <CountUp value={String(data.positive_pct)} />%
               </div>
-              <div className="text-[11px] text-[#535B68] tabular-nums">
+              <div className="text-[11px] text-sentiment-posText tabular-nums">
                 {formatNumber(data.positive_count)} clauses
               </div>
             </div>
-            <div className="px-3 pt-3 sm:pt-0">
-              <div className="text-[12px] font-medium text-[#535B68]">Neutral</div>
-              <div className="mt-0.5 text-[24px] font-extrabold text-[#535B68] tabular-nums">
-                {data.neutral_pct}%
+            <div className="rounded-[18px] bg-sentiment-neuBg p-4">
+              <div className="text-[12px] font-semibold text-sentiment-neuText">Neutral</div>
+              <div className="mt-1 text-[26px] font-extrabold leading-tight text-sentiment-neuText tabular-nums">
+                <CountUp value={String(data.neutral_pct)} />%
               </div>
-              <div className="text-[11px] text-[#535B68] tabular-nums">
+              <div className="text-[11px] text-sentiment-neuText tabular-nums">
                 {formatNumber(data.neutral_count)} clauses
               </div>
             </div>
-            <div className="pl-3 pt-3 sm:pt-0">
-              <div className="text-[12px] font-medium text-[#535B68]">Negative</div>
-              <div className="mt-0.5 text-[24px] font-extrabold text-[#B3361F] tabular-nums">
-                {data.negative_pct}%
+            <div className="rounded-[18px] bg-sentiment-negBg p-4">
+              <div className="text-[12px] font-semibold text-sentiment-negText">Negative</div>
+              <div className="mt-1 text-[26px] font-extrabold leading-tight text-sentiment-negText tabular-nums">
+                <CountUp value={String(data.negative_pct)} />%
               </div>
-              <div className="text-[11px] text-[#535B68] tabular-nums">
+              <div className="text-[11px] text-sentiment-negText tabular-nums">
                 {formatNumber(data.negative_count)} clauses
               </div>
             </div>
           </div>
         </Card>
 
-        {/* Priority Attention Spotlight (Von Restorff Effect) */}
-        <div className="flex flex-col justify-between rounded-[14px] bg-[#14181F] p-5 text-white lg:col-span-4">
+        {/* Sorotan aspek prioritas: kartu navy dengan aksen pasir */}
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-[26px] bg-navy p-5 text-white shadow-lift sm:p-6 lg:col-span-4">
+          <Sparkle twinkle={false} className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 text-white/[0.05]" />
+          <Sparkle className="pointer-events-none absolute right-6 top-6 h-4 w-4 text-sand" delay={0.6} />
           {priorityAspect ? (
             <>
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FCA5A5]">
+              <div className="relative">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-sand/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sand">
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Priority Attention</span>
                 </div>
-                <h2 className="mt-2 text-[20px] font-extrabold leading-snug text-white">
+                <h2 className="mt-3 text-[22px] font-extrabold leading-snug text-white">
                   {priorityAspect.name}
                 </h2>
-                <p className="mt-1.5 text-[13px] text-[#D1D5DB] tabular-nums">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-mist tabular-nums">
                   <strong className="text-white">{priorityAspect.negative_pct}% negatif</strong> (
                   {priorityAspect.negative} dari {priorityAspect.total} klausa) pada aspek ini
                   memerlukan evaluasi prioritas.
                 </p>
               </div>
-              <div className="mt-5">
+              <div className="relative mt-5">
                 <button
                   type="button"
                   onClick={() =>
@@ -260,7 +254,7 @@ export function DashboardPage() {
                       `/analyses/${id}/aspects?aspect=${encodeURIComponent(priorityAspect.aspect_id)}&sentiment=negative`
                     )
                   }
-                  className="inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#2347B8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+                  className="inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-sand px-4 text-[13px] font-semibold text-navy transition-[background-color,transform] duration-200 hover:bg-cream motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand"
                 >
                   <span>Inspect Negative Clauses</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -268,14 +262,15 @@ export function DashboardPage() {
               </div>
             </>
           ) : (
-            <div className="flex h-full flex-col justify-center">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
+            <div className="relative flex h-full flex-col justify-center">
+              <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-mist">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Sentiment Status
               </div>
-              <div className="mt-2 text-[18px] font-bold text-white">
+              <div className="mt-3 text-[18px] font-bold text-white">
                 Tidak ada hotspot negatif
               </div>
-              <p className="mt-1 text-[13px] text-[#D1D5DB]">
+              <p className="mt-1 text-[13px] text-mist">
                 Seluruh aspek pada filter saat ini tidak memiliki keluhan negatif dominan.
               </p>
             </div>
@@ -284,11 +279,11 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <Card className="rounded-[26px] border-0 p-5 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-[18px] font-bold text-[#14181F]">Sentiment by Aspect</h2>
-              <p className="text-[12px] text-[#535B68]">
+              <h2 className="text-[18px] font-bold text-ink-primary">Sentiment by Aspect</h2>
+              <p className="text-[12px] text-ink-muted">
                 Klik salah satu aspek untuk langsung membuka Aspect Explorer.
               </p>
             </div>
@@ -302,31 +297,32 @@ export function DashboardPage() {
           />
         </Card>
 
-        <Card className="lg:col-span-5">
-          <h2 className="mb-1 text-[18px] font-bold text-[#14181F]">Top Negative Issues</h2>
-          <p className="mb-4 text-[12px] text-[#535B68]">
+        <Card className="rounded-[26px] border-0 p-5 sm:p-6 lg:col-span-5">
+          <h2 className="mb-1 text-[18px] font-bold text-ink-primary">Top Negative Issues</h2>
+          <p className="mb-4 text-[12px] text-ink-muted">
             Keluhan negatif dengan tingkat keyakinan ensemble IndoBERT tertinggi.
           </p>
           {data.top_negative_issues.length === 0 ? (
-            <div className="py-8 text-center text-[13px] text-[#535B68]">
+            <div className="py-8 text-center text-[13px] text-ink-muted">
               Tidak ada keluhan negatif pada filter saat ini.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {data.top_negative_issues.slice(0, 6).map((issue) => (
                 <div
                   key={issue.unit_id}
-                  className="rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] p-3"
+                  className="relative overflow-hidden rounded-[18px] bg-cream-soft py-3 pl-5 pr-3.5 transition-[background-color,box-shadow,transform] duration-300 hover:bg-white hover:shadow-lift motion-safe:hover:-translate-y-0.5"
                 >
+                  <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-sentiment-neg" />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#FBE7E3] px-2.5 py-0.5 text-[11px] font-bold text-[#9A2B16]">
+                    <span className="rounded-full bg-sentiment-negBg px-2.5 py-0.5 text-[11px] font-bold text-sentiment-negText">
                       {issue.aspect_name}
                     </span>
-                    <span className="font-mono text-[12px] font-semibold text-[#535B68] tabular-nums">
+                    <span className="font-mono text-[12px] font-semibold text-ink-muted tabular-nums">
                       {Math.round(issue.confidence * 100)}% conf
                     </span>
                   </div>
-                  <p className="mt-2 text-[13px] text-[#14181F]">&ldquo;{issue.text}&rdquo;</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-ink-primary">&ldquo;{issue.text}&rdquo;</p>
                 </div>
               ))}
             </div>
@@ -335,9 +331,9 @@ export function DashboardPage() {
       </div>
 
       {data.trends.length > 1 ? (
-        <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[18px] font-bold text-[#14181F]">Sentiment Trend Over Time</h2>
+        <Card className="rounded-[26px] border-0 p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[18px] font-bold text-ink-primary">Sentiment Trend Over Time</h2>
             <SentimentLegend />
           </div>
           <TrendChart data={data.trends} />
@@ -345,22 +341,9 @@ export function DashboardPage() {
       ) : null}
 
       <Modal open={infoOpen} title="Session Info" onClose={() => setInfoOpen(false)}>
-        <div className="space-y-2.5 text-[14px] text-[#454D59]">
-          <div>
-            <strong>Source file:</strong> {session.filename}
-          </div>
-          <div>
-            <strong>Feedback column:</strong> {session.text_column}
-          </div>
-          <div className="tabular-nums">
-            <strong>Rows read / valid / skipped:</strong> {session.total_rows} /{" "}
-            {session.valid_rows} / {session.skipped_rows}
-          </div>
-          <div>
-            <strong>AI Engine:</strong> ONNX Runtime CPU (Hybrid Semantic-Lexical Aspect Discovery +
-            Calibrated IndoBERT &amp; IndoBERTweet Ensemble)
-          </div>
-          <div className="pt-2 text-right">
+        <div className="space-y-4">
+          <SessionInfoDetails session={session} />
+          <div className="text-right">
             <SecondaryButton onClick={() => setInfoOpen(false)}>Close</SecondaryButton>
           </div>
         </div>

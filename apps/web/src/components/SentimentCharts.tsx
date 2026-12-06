@@ -13,7 +13,7 @@ import type { AspectBreakdown, ExecutiveSessionRow, TrendPoint } from "../lib/ty
 
 // Satu segmen bar sentimen: membulat, terisi pelan saat terlihat, tooltip saat di-hover.
 // Tooltip disembunyikan dengan display:none agar tidak menambah lebar halaman di HP.
-function SentimentSegment({
+export function SentimentSegment({
   pct,
   colorClass,
   tooltip,
@@ -72,50 +72,61 @@ export function AspectSentimentChart({
 }) {
   if (items.length === 0) {
     return (
-      <div className="py-8 text-center text-[13px] text-[#636D7C]">
+      <div className="py-8 text-center text-[13px] text-ink-muted">
         Belum ada distribusi aspek untuk ditampilkan.
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-1.5">
       {items.map((item) => (
         <button
           key={item.aspect_id}
           type="button"
           onClick={() => onSelectAspect?.(item.aspect_id)}
-          className="group block min-h-[44px] w-full rounded-[10px] border border-transparent p-2 text-left transition-colors hover:border-[#C9D7FA] hover:bg-[#EEF3FE]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+          className="group block min-h-[44px] w-full rounded-[18px] px-3 py-3 text-left transition-colors duration-200 hover:bg-mist-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
         >
-          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[14px]">
-            <span className="font-bold text-[#1B2430] group-hover:text-[#2F5BEA]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+            <span className="inline-flex items-center gap-2 font-bold text-ink-primary transition-colors group-hover:text-sky-deep">
               {item.name}
+              <span
+                aria-hidden="true"
+                className="hidden items-center gap-1 text-[12px] font-semibold text-sky-deep opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:inline-flex"
+              >
+                buka Explorer <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </span>
-            <span className="text-[13px] text-[#535B68] tabular-nums">
+            <span className="text-[13px] text-ink-muted tabular-nums">
               {item.total} clauses ·{" "}
-              <span className="font-bold text-[#B3361F]">{item.negative_pct}% negative</span>
+              <span className="font-bold text-sentiment-negText">{item.negative_pct}% negative</span>
             </span>
           </div>
-          <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+          <div className="flex h-3 w-full gap-[3px]">
             {item.positive_pct > 0 ? (
-              <div
-                style={{ width: `${item.positive_pct}%` }}
-                className="bg-[#1F7A4D]"
+              <SentimentSegment
+                pct={item.positive_pct}
+                colorClass="bg-sentiment-pos"
                 title={`Positive: ${item.positive} (${item.positive_pct}%)`}
+                tooltip={`Positive · ${item.positive} klausa (${item.positive_pct}%)`}
               />
             ) : null}
             {item.neutral_pct > 0 ? (
-              <div
-                style={{ width: `${item.neutral_pct}%` }}
-                className="bg-[#636D7C]"
+              <SentimentSegment
+                pct={item.neutral_pct}
+                colorClass="bg-sentiment-neu"
                 title={`Neutral: ${item.neutral} (${item.neutral_pct}%)`}
+                tooltip={`Neutral · ${item.neutral} klausa (${item.neutral_pct}%)`}
+                delay={0.1}
               />
             ) : null}
             {item.negative_pct > 0 ? (
-              <div
-                style={{ width: `${item.negative_pct}%` }}
-                className="bg-[#B3361F]"
+              <SentimentSegment
+                pct={item.negative_pct}
+                colorClass="bg-sentiment-neg"
                 title={`Negative: ${item.negative} (${item.negative_pct}%)`}
+                tooltip={`Negative · ${item.negative} klausa (${item.negative_pct}%)`}
+                delay={0.2}
               />
             ) : null}
           </div>
@@ -126,24 +137,42 @@ export function AspectSentimentChart({
 }
 
 export function TrendChart({ data }: { data: TrendPoint[] }) {
+  const reduceMotion = useReducedMotion();
   if (data.length === 0) return null;
   return (
-    <div className="h-[240px] w-full">
+    <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E3E7ED" vertical={false} />
-          <XAxis dataKey="period" tick={{ fontSize: 12, fill: "#5B6573" }} />
-          <YAxis tick={{ fontSize: 12, fill: "#5B6573" }} allowDecimals={false} />
-          <Tooltip
-            contentStyle={{
-              borderRadius: 8,
-              border: "1px solid #E3E7ED",
-              fontSize: 13,
-            }}
+        <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="28%">
+          <CartesianGrid strokeDasharray="4 4" stroke="#E6DCCF" vertical={false} />
+          <XAxis
+            dataKey="period"
+            tick={{ fontSize: 12, fill: "#4A5478" }}
+            axisLine={{ stroke: "#E6DCCF" }}
+            tickLine={false}
           />
-          <Bar dataKey="positive" name="Positive" stackId="a" fill="#1F7A4D" />
-          <Bar dataKey="neutral" name="Neutral" stackId="a" fill="#636D7C" />
-          <Bar dataKey="negative" name="Negative" stackId="a" fill="#B3361F" radius={[4, 4, 0, 0]} />
+          <YAxis tick={{ fontSize: 12, fill: "#4A5478" }} allowDecimals={false} axisLine={false} tickLine={false} />
+          <Tooltip
+            cursor={{ fill: "#E6F0FA", radius: 10 }}
+            contentStyle={{
+              borderRadius: 16,
+              border: "none",
+              boxShadow: "0 18px 36px -16px rgba(29,42,87,0.35)",
+              fontSize: 13,
+              color: "#1D2A57",
+              padding: "10px 14px",
+            }}
+            labelStyle={{ fontWeight: 700, color: "#1D2A57", marginBottom: 4 }}
+          />
+          <Bar dataKey="positive" name="Positive" stackId="a" fill="#2E7A57" animationDuration={900} isAnimationActive={!reduceMotion} />
+          <Bar dataKey="neutral" name="Neutral" stackId="a" fill="#6792CC" animationDuration={900} isAnimationActive={!reduceMotion} />
+          <Bar
+            dataKey="negative"
+            name="Negative"
+            stackId="a"
+            fill="#B24A3B"
+            radius={[8, 8, 0, 0]}
+            animationDuration={900} isAnimationActive={!reduceMotion}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

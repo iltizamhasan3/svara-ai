@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Search } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Download, Info, Search } from "lucide-react";
 import {
   Card,
   EmptyState,
@@ -11,11 +12,17 @@ import {
   SelectInput,
   SentimentBadge,
   TextInput,
-  WorkflowStepper,
 } from "../components/ui";
-import { getDashboard } from "../lib/api";
+import { SentimentSegment } from "../components/SentimentCharts";
+import {
+  SESSION_ACTION_LINK,
+  SESSION_ACTION_LINK_PRIMARY,
+  SessionHeader,
+  SessionInfoDetails,
+} from "../components/SessionHeader";
+import { getDashboard, getExportUrl } from "../lib/api";
 import { formatDateShort, formatNumber } from "../lib/format";
-import { PageTransition } from "../lib/motion";
+import { APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { DashboardResponse, UnitPrediction } from "../lib/types";
 
 export function AspectExplorerPage() {
@@ -30,6 +37,9 @@ export function AspectExplorerPage() {
   const [search, setSearch] = useState("");
   const [activeKeyword, setActiveKeyword] = useState("");
   const [detailUnit, setDetailUnit] = useState<UnitPrediction | null>(null);
+  // State tampilan baru: modal Session Info di header sesi (sama seperti Dashboard).
+  const [infoOpen, setInfoOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const deferredSearch = useDeferredValue(search);
 
@@ -63,7 +73,7 @@ export function AspectExplorerPage() {
         <ErrorBanner message={error} />
         <Link
           to="/workspace"
-          className="inline-flex h-[44px] items-center rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] hover:bg-[#FAF9F6]"
+          className="inline-flex h-[44px] items-center rounded-[10px] border border-sand-edge bg-white px-4 text-[14px] font-semibold text-ink-primary hover:bg-cream-soft"
         >
           Back to Workspace
         </Link>
@@ -103,39 +113,41 @@ export function AspectExplorerPage() {
 
   return (
     <PageTransition className="space-y-6">
-      <WorkflowStepper currentStep={4} />
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F] sm:text-[26px]">
-            {data.session.name}
-          </h1>
-          <p className="mt-0.5 text-[13px] text-[#535B68] tabular-nums">
-            {formatNumber(data.session.valid_rows)} feedback ·{" "}
+      <SessionHeader
+        sessionId={id}
+        active="explorer"
+        title={data.session.name}
+        meta={
+          <>
+            {formatNumber(data.session.valid_rows)} feedback · {formatNumber(data.total_units)} clauses ·{" "}
             {formatDateShort(data.session.created_at)}
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-[10px] border border-[#E2E0D8] bg-white p-1">
-          <Link
-            to={`/analyses/${id}`}
-            className="inline-flex min-h-[40px] items-center rounded-[7px] px-4 text-[13px] font-semibold text-[#535B68] hover:text-[#14181F]"
-          >
-            Dashboard
-          </Link>
-          <span className="inline-flex min-h-[40px] items-center rounded-[7px] bg-[#14181F] px-4 text-[13px] font-semibold text-white">
-            Aspect Explorer
-          </span>
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <SecondaryButton onClick={() => setInfoOpen(true)}>
+              <Info className="h-4 w-4" aria-hidden="true" />
+              <span>Session Info</span>
+            </SecondaryButton>
+            <a href={getExportUrl(id, "csv")} className={SESSION_ACTION_LINK}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Export CSV</span>
+            </a>
+            <a href={getExportUrl(id, "xlsx")} className={SESSION_ACTION_LINK_PRIMARY}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>Export XLSX</span>
+            </a>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
-          <Card className="p-3">
-            <div className="mb-2 px-2 text-[12px] font-bold uppercase tracking-wide text-[#535B68]">
+        <aside className="min-w-0 lg:col-span-3">
+          <Card className="rounded-[26px] border-0 p-3 lg:sticky lg:top-[84px]">
+            <div className="mb-2 px-2 pt-1 text-[12px] font-bold uppercase tracking-wide text-ink-muted">
               Aspects ({data.aspect_breakdown.length})
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {data.aspect_breakdown.map((asp) => {
                 const isActive = currentAspect?.aspect_id === asp.aspect_id;
                 return (
@@ -144,31 +156,37 @@ export function AspectExplorerPage() {
                     type="button"
                     aria-current={isActive ? "true" : undefined}
                     onClick={() => handleSelectAspect(asp.aspect_id)}
-                    className={`block min-h-[48px] w-full rounded-[9px] px-3 py-2 text-left text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
-                      isActive
-                        ? "bg-[#14181F] font-semibold text-white"
-                        : "text-[#454D59] hover:bg-[#F5F4F0]"
+                    className={`relative block min-h-[48px] w-full rounded-[16px] px-3 py-2.5 text-left text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                      isActive ? "font-semibold text-white" : "text-ink-secondary hover:bg-mist-soft"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    {isActive ? (
+                      <motion.span
+                        layoutId="explorer-aspect-pill"
+                        transition={APPLE_SPRING}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[16px] bg-navy shadow-soft"
+                      />
+                    ) : null}
+                    <div className="relative flex items-center justify-between gap-2">
                       <span className="truncate">{asp.name}</span>
                       <span
-                        className={`shrink-0 font-mono text-[11px] tabular-nums ${
-                          isActive ? "text-[#D1D5DB]" : "text-[#535B68]"
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${
+                          isActive ? "bg-white/15 text-mist" : "bg-cream text-ink-muted"
                         }`}
                       >
                         {asp.total}
                       </span>
                     </div>
-                    <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-black/15">
+                    <div className="relative mt-2 flex h-1.5 w-full gap-[2px]">
                       {asp.positive_pct > 0 ? (
-                        <div style={{ width: `${asp.positive_pct}%` }} className="bg-[#1F7A4D]" />
+                        <div style={{ width: `${asp.positive_pct}%` }} className="min-w-[3px] rounded-full bg-sentiment-pos" />
                       ) : null}
                       {asp.neutral_pct > 0 ? (
-                        <div style={{ width: `${asp.neutral_pct}%` }} className="bg-[#9CA3AF]" />
+                        <div style={{ width: `${asp.neutral_pct}%` }} className="min-w-[3px] rounded-full bg-sentiment-neu" />
                       ) : null}
                       {asp.negative_pct > 0 ? (
-                        <div style={{ width: `${asp.negative_pct}%` }} className="bg-[#B3361F]" />
+                        <div style={{ width: `${asp.negative_pct}%` }} className="min-w-[3px] rounded-full bg-sentiment-neg" />
                       ) : null}
                     </div>
                   </button>
@@ -178,40 +196,54 @@ export function AspectExplorerPage() {
           </Card>
         </aside>
 
-        <div className="space-y-5 lg:col-span-9">
+        <div className="min-w-0 space-y-5 lg:col-span-9">
           {currentAspect ? (
-            <Card className="space-y-4">
+            <Card className="space-y-4 rounded-[26px] border-0 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-[18px] font-bold text-[#14181F]">{currentAspect.name}</h2>
-                  <p className="text-[13px] text-[#535B68] tabular-nums">
+                  <h2 className="text-[20px] font-bold text-ink-primary">{currentAspect.name}</h2>
+                  <p className="mt-0.5 text-[13px] text-ink-muted tabular-nums">
                     {currentAspect.total} clauses ·{" "}
-                    <span className="font-bold text-[#1F7A4D]">
+                    <span className="font-bold text-sentiment-posText">
                       {currentAspect.positive_pct}% Positive
                     </span>{" "}
-                    · {currentAspect.neutral_pct}% Neutral ·{" "}
-                    <span className="font-bold text-[#B3361F]">
+                    · <span className="font-bold text-sentiment-neuText">{currentAspect.neutral_pct}% Neutral</span> ·{" "}
+                    <span className="font-bold text-sentiment-negText">
                       {currentAspect.negative_pct}% Negative
                     </span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+              <div key={currentAspect.aspect_id} className="flex h-3 w-full gap-[3px]">
                 {currentAspect.positive_pct > 0 ? (
-                  <div style={{ width: `${currentAspect.positive_pct}%` }} className="bg-[#1F7A4D]" />
+                  <SentimentSegment
+                    pct={currentAspect.positive_pct}
+                    colorClass="bg-sentiment-pos"
+                    tooltip={`Positive · ${currentAspect.positive} klausa (${currentAspect.positive_pct}%)`}
+                  />
                 ) : null}
                 {currentAspect.neutral_pct > 0 ? (
-                  <div style={{ width: `${currentAspect.neutral_pct}%` }} className="bg-[#636D7C]" />
+                  <SentimentSegment
+                    pct={currentAspect.neutral_pct}
+                    colorClass="bg-sentiment-neu"
+                    tooltip={`Neutral · ${currentAspect.neutral} klausa (${currentAspect.neutral_pct}%)`}
+                    delay={0.1}
+                  />
                 ) : null}
                 {currentAspect.negative_pct > 0 ? (
-                  <div style={{ width: `${currentAspect.negative_pct}%` }} className="bg-[#B3361F]" />
+                  <SentimentSegment
+                    pct={currentAspect.negative_pct}
+                    colorClass="bg-sentiment-neg"
+                    tooltip={`Negative · ${currentAspect.negative} klausa (${currentAspect.negative_pct}%)`}
+                    delay={0.2}
+                  />
                 ) : null}
               </div>
 
               {currentAspect.keywords.length > 0 ? (
-                <div>
-                  <div className="mb-2 text-[12px] text-[#535B68]">
+                <div className="rounded-[18px] bg-cream-soft p-4">
+                  <div className="mb-2.5 text-[12px] font-semibold text-ink-secondary">
                     Top keywords · klik untuk memfilter tabel
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -223,10 +255,10 @@ export function AspectExplorerPage() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setActiveKeyword(active ? "" : kw)}
-                          className={`min-h-[36px] rounded-full border px-3 py-1.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
+                          className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-[13px] transition-[background-color,color,box-shadow,transform] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
                             active
-                              ? "border-[#2F5BEA] bg-[#2F5BEA] font-bold text-white"
-                              : "border-[#C9D7FA] bg-[#EEF3FE] text-[#2347B8] hover:border-[#2F5BEA]"
+                              ? "bg-navy font-bold text-white shadow-soft motion-safe:scale-105"
+                              : "bg-white text-sky-deep shadow-soft hover:bg-mist"
                           }`}
                         >
                           {kw}
@@ -239,12 +271,12 @@ export function AspectExplorerPage() {
             </Card>
           ) : null}
 
-          <Card>
+          <Card className="rounded-[26px] border-0 p-5 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="relative w-full sm:w-auto">
                 <Search
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#636D7C]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 />
                 <TextInput
                   type="text"
@@ -288,39 +320,39 @@ export function AspectExplorerPage() {
                 }
               />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left">
+              <div className="-mx-1 overflow-x-auto px-1">
+                <table className="w-full min-w-[620px] border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[#E2E0D8] text-[12px] font-bold uppercase text-[#535B68]">
-                      <th className="py-3 pr-3">Row</th>
-                      <th className="px-3 py-3">Clause Text</th>
-                      <th className="px-3 py-3">Sentiment</th>
-                      <th className="px-3 py-3">Confidence</th>
-                      <th className="py-3 pl-3 text-right">Action</th>
+                    <tr className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                      <th className="rounded-l-[14px] bg-mist-soft py-3 pl-4 pr-3">Row</th>
+                      <th className="bg-mist-soft px-3 py-3">Clause Text</th>
+                      <th className="bg-mist-soft px-3 py-3">Sentiment</th>
+                      <th className="bg-mist-soft px-3 py-3">Confidence</th>
+                      <th className="rounded-r-[14px] bg-mist-soft py-3 pl-3 pr-4 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E0D8] text-[14px]">
+                  <tbody className="text-[14px] [&>tr:nth-child(even)]:bg-cream-soft">
                     {filteredUnits.map((u) => (
                       <tr
                         key={u.id}
                         style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
-                        className="hover:bg-[#FAF9F6]"
+                        className="group transition-colors duration-150 hover:!bg-mist-soft"
                       >
-                        <td className="py-3 pr-3 text-[13px] text-[#636D7C] tabular-nums">
+                        <td className="rounded-l-[14px] py-3 pl-4 pr-3 text-[13px] text-ink-muted tabular-nums">
                           #{u.source_row_number}
                         </td>
-                        <td className="max-w-[440px] px-3 py-3 text-[#14181F]">{u.text}</td>
+                        <td className="max-w-[440px] px-3 py-3 text-ink-primary">{u.text}</td>
                         <td className="px-3 py-3">
                           <SentimentBadge sentiment={u.sentiment} />
                         </td>
-                        <td className="px-3 py-3 text-[13px] text-[#535B68] tabular-nums">
+                        <td className="px-3 py-3 text-[13px] font-semibold text-ink-secondary tabular-nums">
                           {Math.round(u.confidence * 100)}%
                         </td>
-                        <td className="py-3 pl-3 text-right">
+                        <td className="rounded-r-[14px] py-3 pl-3 pr-4 text-right">
                           <button
                             type="button"
                             onClick={() => setDetailUnit(u)}
-                            className="inline-flex min-h-[44px] items-center px-2 text-[13px] font-bold text-[#2F5BEA] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                            className="inline-flex min-h-[40px] items-center rounded-full bg-mist-soft px-3.5 text-[13px] font-bold text-sky-deep transition-colors group-hover:bg-white hover:!bg-navy hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
                           >
                             Detail
                           </button>
@@ -343,51 +375,54 @@ export function AspectExplorerPage() {
       >
         {detailUnit ? (
           <div className="space-y-4 text-[14px]">
-            <div className="rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] p-4 text-[#14181F]">
+            <div className="relative rounded-[18px] bg-white p-4 pl-5 leading-relaxed text-ink-primary shadow-soft">
+              <span aria-hidden="true" className="absolute inset-y-4 left-0 w-1 rounded-r-full bg-sand" />
               &ldquo;{detailUnit.text}&rdquo;
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-[13px] tabular-nums">
-              <div>
-                <span className="text-[#535B68]">Source row:</span>{" "}
-                <strong>#{detailUnit.source_row_number}</strong>
+              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
+                <span className="text-ink-muted">Source row:</span>{" "}
+                <strong className="text-ink-primary">#{detailUnit.source_row_number}</strong>
               </div>
-              <div>
-                <span className="text-[#535B68]">Aspect:</span>{" "}
-                <strong>{detailUnit.aspect_name}</strong> ({Math.round(detailUnit.aspect_similarity * 100)}%)
+              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
+                <span className="text-ink-muted">Aspect:</span>{" "}
+                <strong className="text-ink-primary">{detailUnit.aspect_name}</strong> ({Math.round(detailUnit.aspect_similarity * 100)}%)
               </div>
-              <div>
-                <span className="text-[#535B68]">Prediction:</span>{" "}
+              <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
+                <span className="text-ink-muted">Prediction:</span>{" "}
                 <SentimentBadge sentiment={detailUnit.sentiment} />
               </div>
               {detailUnit.feedback_date ? (
-                <div>
-                  <span className="text-[#535B68]">Date:</span>{" "}
-                  <strong>{detailUnit.feedback_date}</strong>
+                <div className="rounded-[14px] bg-white px-3 py-2.5 shadow-soft">
+                  <span className="text-ink-muted">Date:</span>{" "}
+                  <strong className="text-ink-primary">{detailUnit.feedback_date}</strong>
                 </div>
               ) : null}
             </div>
 
-            <div className="space-y-2 border-t border-[#E2E0D8] pt-3">
-              <div className="text-[12px] font-bold uppercase text-[#535B68]">
+            <div className="space-y-2.5 rounded-[18px] bg-white p-4 shadow-soft">
+              <div className="text-[12px] font-bold uppercase tracking-wide text-ink-muted">
                 IndoBERT Ensemble Probability Distribution
               </div>
               {[
-                { label: "Positive", val: detailUnit.prob_positive, color: "bg-[#1F7A4D]" },
-                { label: "Neutral", val: detailUnit.prob_neutral, color: "bg-[#636D7C]" },
-                { label: "Negative", val: detailUnit.prob_negative, color: "bg-[#B3361F]" },
-              ].map((bar) => (
+                { label: "Positive", val: detailUnit.prob_positive, color: "bg-sentiment-pos" },
+                { label: "Neutral", val: detailUnit.prob_neutral, color: "bg-sentiment-neu" },
+                { label: "Negative", val: detailUnit.prob_negative, color: "bg-sentiment-neg" },
+              ].map((bar, barIdx) => (
                 <div key={bar.label} className="space-y-1">
                   <div className="flex justify-between text-[13px]">
-                    <span className="text-[#454D59]">{bar.label}</span>
-                    <span className="font-bold text-[#14181F] tabular-nums">
+                    <span className="text-ink-secondary">{bar.label}</span>
+                    <span className="font-bold text-ink-primary tabular-nums">
                       {(bar.val * 100).toFixed(1)}%
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
-                    <div
-                      style={{ width: `${Math.round(bar.val * 100)}%` }}
-                      className={`h-full ${bar.color}`}
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-cream">
+                    <motion.div
+                      initial={reduceMotion ? false : { width: 0 }}
+                      animate={{ width: `${Math.round(bar.val * 100)}%` }}
+                      transition={{ duration: 0.6, delay: 0.15 + barIdx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                      className={`h-full rounded-full ${bar.color}`}
                     />
                   </div>
                 </div>
@@ -399,6 +434,15 @@ export function AspectExplorerPage() {
             </div>
           </div>
         ) : null}
+      </Modal>
+
+      <Modal open={infoOpen} title="Session Info" onClose={() => setInfoOpen(false)}>
+        <div className="space-y-4">
+          <SessionInfoDetails session={data.session} />
+          <div className="text-right">
+            <SecondaryButton onClick={() => setInfoOpen(false)}>Close</SecondaryButton>
+          </div>
+        </div>
       </Modal>
     </PageTransition>
   );

@@ -68,10 +68,31 @@ export default {
           "0%, 100%": { opacity: "1", transform: "scale(1) rotate(0deg)" },
           "50%": { opacity: "0.35", transform: "scale(0.82) rotate(12deg)" },
         },
+        wiggle: {
+          "0%, 100%": { transform: "rotate(-2deg)" },
+          "30%": { transform: "rotate(1.5deg)" },
+          "65%": { transform: "rotate(-3.5deg)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
       },
       animation: {
         twinkle: "twinkle 3.6s ease-in-out infinite",
         "spin-slow": "spin 28s linear infinite",
+        wiggle: "wiggle 0.7s ease-in-out",
+        float: "float 5s ease-in-out infinite",
+        "accordion-down": "accordion-down 0.28s cubic-bezier(0.22, 1, 0.36, 1)",
+        "accordion-up": "accordion-up 0.22s cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },

@@ -1,5 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "../lib/utils";
 
 // Ornamen murni dekoratif: semuanya aria-hidden dan mengikuti warna teks
@@ -132,7 +132,7 @@ export function CircleBadge({
   );
 }
 
-// Garis lengkung tipis untuk hero; tergambar pelan sekali saat muncul.
+// Garis lengkung tipis; tergambar pelan sekali saat pertama kali terlihat di layar.
 export function Swoosh({ className }: { className?: string }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -143,9 +143,46 @@ export function Swoosh({ className }: { className?: string }) {
         strokeWidth="1.5"
         strokeLinecap="round"
         initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-        animate={{ pathLength: 1, opacity: 1 }}
+        whileInView={{ pathLength: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.6 }}
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
       />
     </svg>
+  );
+}
+
+// Angka yang menghitung naik dari 0 saat terlihat di layar. Selama animasi tampil
+// dengan jumlah desimal yang sama; setelah selesai menampilkan teks `value` apa
+// adanya, jadi nilai akhirnya selalu persis sama dengan aslinya. Pembaca layar
+// langsung mendapat nilai asli.
+export function CountUp({ value, className }: { value: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduceMotion = useReducedMotion();
+  const target = Number.parseFloat(value);
+  const decimals = value.includes(".") ? value.split(".")[1].length : 0;
+  const [display, setDisplay] = useState(() => (0).toFixed(decimals));
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!inView || done) return;
+    if (reduceMotion || Number.isNaN(target)) {
+      setDone(true);
+      return;
+    }
+    const controls = animate(0, target, {
+      duration: 1.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(v.toFixed(decimals)),
+      onComplete: () => setDone(true),
+    });
+    return () => controls.stop();
+  }, [inView, done, reduceMotion, target, decimals]);
+
+  return (
+    <span ref={ref} className={className}>
+      <span aria-hidden="true">{done ? value : display}</span>
+      <span className="sr-only">{value}</span>
+    </span>
   );
 }

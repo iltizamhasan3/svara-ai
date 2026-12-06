@@ -4,14 +4,17 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
+  Boxes,
   CheckCircle2,
+  Cpu,
   Database,
   FileSpreadsheet,
   GitMerge,
   Layers,
+  Package,
   Sliders,
 } from "lucide-react";
-import { CircleBadge, Sparkle, StampFrame, Swoosh } from "../components/decor";
+import { CircleBadge, CountUp, Sparkle, StampFrame, Swoosh } from "../components/decor";
 import { APPLE_EASE, APPLE_SPRING, Reveal, StaggerItem, StaggerList } from "../lib/motion";
 
 const LIVE_SAMPLES = [
@@ -739,30 +742,36 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section 3: Full-Bleed Obsidian Ink Benchmark Band (Asymmetric Editorial Contrast) */}
+      {/* Section 3: Benchmark band navy — angka menghitung naik, bar terisi berurutan */}
       <section className="relative overflow-hidden bg-navy py-16 text-white sm:py-24">
         <Sparkle twinkle={false} className="pointer-events-none absolute -left-12 top-8 h-44 w-44 text-white/[0.03]" />
         <Sparkle className="pointer-events-none absolute right-10 top-12 h-4 w-4 text-sand" delay={0.8} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 right-[-10%] h-80 w-80 rounded-full bg-sky/10 blur-3xl" />
         <div className="relative mx-auto max-w-[1160px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-            <Reveal className="space-y-4 lg:col-span-5">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+            <Reveal className="space-y-6 lg:col-span-5">
               <div className="font-mono text-[12px] font-semibold uppercase tracking-wider text-mist">
                 Verified Cross-Domain Benchmarks
               </div>
-              <StampFrame tone="cream" className="inline-block" innerClassName="px-6 py-5">
-                <div className="font-mono text-[56px] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-[64px]">
-                  0.8994
-                </div>
+              <StampFrame
+                tone="cream"
+                className="inline-block -rotate-2 cursor-default motion-safe:hover:animate-wiggle"
+                innerClassName="px-7 py-6"
+              >
+                <CountUp
+                  value="0.8994"
+                  className="block font-mono text-[56px] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-[64px]"
+                />
                 <div className="mt-2 text-[18px] font-bold text-sand-ink">Human Mean Macro-F1</div>
               </StampFrame>
-              <p className="text-[14px] leading-relaxed text-mist">
+              <p className="max-w-[420px] text-[14px] leading-relaxed text-mist">
                 Rata-rata skor evaluasi ensemble INT8 terkalibrasi (0.55 IndoBERT-Large + 0.45 IndoBERT)
                 dengan High-Precision Neutral Gate pada tiga benchmark berlabel manusia.
               </p>
-              <div className="pt-2">
+              <div>
                 <Link
                   to="/docs#evaluasi"
-                  className="inline-flex h-[44px] items-center gap-2 rounded-full border border-white/30 px-5 text-[14px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
+                  className="inline-flex h-[44px] items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-white/20 motion-safe:hover:-translate-y-0.5"
                 >
                   <span>Inspect Full Methodology</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -770,46 +779,63 @@ export function LandingPage() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.06} className="space-y-5 lg:col-span-7">
-              <div className="space-y-4 rounded-[18px] border border-white/12 bg-white/[0.04] p-6">
-                {BENCHMARK_BARS.map((bar) => (
-                  <div key={bar.name} className="space-y-2">
+            <Reveal delay={0.06} className="space-y-5 lg:col-span-7 lg:pt-6">
+              <div className="space-y-1 rounded-[28px] bg-white/[0.05] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-5">
+                {BENCHMARK_BARS.map((bar, idx) => (
+                  <div
+                    key={bar.name}
+                    tabIndex={0}
+                    className="group rounded-[20px] px-3 py-3 outline-none transition-colors duration-300 hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-mist/60"
+                  >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="text-[15px] font-bold text-white">{bar.name}</span>
-                      <span className="font-mono text-[16px] font-bold text-mist tabular-nums">
+                      <span className="font-mono text-[16px] font-bold text-mist tabular-nums transition-colors group-hover:text-white">
                         {bar.score.toFixed(2)}%
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
-                      <div
-                        style={{ width: `${bar.score}%` }}
-                        className="h-full rounded-full bg-gradient-to-r from-sky to-mist"
+                    <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <motion.div
+                        initial={reduceMotion ? false : { width: 0 }}
+                        whileInView={{ width: `${bar.score}%` }}
+                        viewport={{ once: true, amount: 0.8 }}
+                        transition={{ duration: 1.1, delay: 0.2 + idx * 0.3, ease: APPLE_EASE }}
+                        style={reduceMotion ? { width: `${bar.score}%` } : undefined}
+                        className="h-full rounded-full bg-gradient-to-r from-sky to-mist transition-shadow duration-300 group-hover:shadow-[0_0_14px_rgba(196,219,242,0.7)]"
                       />
                     </div>
-                    <p className="text-[12px] text-mist">{bar.note}</p>
+                    <p className="mt-2 overflow-hidden text-[12px] text-mist transition-[max-height,opacity] duration-300 lg:max-h-0 lg:opacity-0 lg:group-hover:max-h-12 lg:group-hover:opacity-100 lg:group-focus-visible:max-h-12 lg:group-focus-visible:opacity-100">
+                      {bar.note}
+                    </p>
                   </div>
                 ))}
               </div>
 
-              <div className="grid grid-cols-3 divide-x divide-white/12 rounded-[14px] border border-white/12 bg-white/[0.03] text-center">
-                <div className="px-3 py-4">
-                  <div className="font-mono text-[20px] font-bold text-white tabular-nums">
-                    35.5 MB
-                  </div>
-                  <div className="mt-0.5 text-[12px] text-mist">API + Web Image</div>
-                </div>
-                <div className="px-3 py-4">
-                  <div className="font-mono text-[20px] font-bold text-white tabular-nums">
-                    0 PyTorch
-                  </div>
-                  <div className="mt-0.5 text-[12px] text-mist">ONNX Runtime CPU</div>
-                </div>
-                <div className="px-3 py-4">
-                  <div className="font-mono text-[20px] font-bold text-white tabular-nums">
-                    2 Containers
-                  </div>
-                  <div className="mt-0.5 text-[12px] text-mist">Go + Python FastAPI</div>
-                </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Package, value: "35.5 MB", label: "API + Web Image" },
+                  { icon: Cpu, value: "0 PyTorch", label: "ONNX Runtime CPU" },
+                  { icon: Boxes, value: "2 Containers", label: "Go + Python FastAPI" },
+                ].map((stat, idx) => {
+                  const StatIcon = stat.icon;
+                  return (
+                    <div
+                      key={stat.value}
+                      className={`flex items-center gap-3 rounded-[22px] bg-white/[0.06] p-4 transition-[transform,background-color] duration-300 hover:bg-white/[0.1] motion-safe:hover:-translate-y-1 sm:flex-col sm:items-start ${
+                        idx === 1 ? "sm:mt-5" : ""
+                      }`}
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand/15 text-sand">
+                        <StatIcon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <div className="font-mono text-[18px] font-bold text-white tabular-nums">
+                          {stat.value}
+                        </div>
+                        <div className="mt-0.5 text-[12px] text-mist">{stat.label}</div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </Reveal>
           </div>

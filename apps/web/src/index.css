@@ -10,17 +10,21 @@
 
   html,
   body {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #f5f4f0;
-    color: #14181f;
+    font-family: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f3ece5;
+    color: #1d2a57;
     overscroll-behavior: none;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   code,
   pre,
   .font-mono {
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  ::selection {
+    background-color: #c4dbf2;
+    color: #1d2a57;
   }
 
   button,
@@ -48,9 +52,10 @@
   h1,
   h2,
   h3 {
+    font-family: "Bodoni Moda", Didot, Georgia, serif;
     scroll-margin-top: 84px;
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 }
 

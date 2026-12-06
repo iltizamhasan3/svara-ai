@@ -10,6 +10,7 @@ import { Check, X } from "lucide-react";
 import { formatSentimentLabel, formatStatusLabel } from "../lib/format";
 import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { Sparkle } from "./decor";
 import type { SentimentLabel, SessionStatus } from "../lib/types";
 
 export function Card({
@@ -22,7 +23,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[14px] border border-[#E2E0D8] bg-white p-5 transition-colors",
+        "rounded-[18px] border border-[#E6DCCF] bg-white p-5 shadow-soft transition-[box-shadow,border-color] duration-300 hover:shadow-lift",
         className
       )}
     >
@@ -50,22 +51,22 @@ export function WorkflowStepper({ currentStep }: { currentStep: 1 | 2 | 3 | 4 })
               <div
                 aria-current={isCurrent ? "step" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold tracking-wide transition-colors",
                   isCompleted
-                    ? "border-[#CBE5D6] bg-[#E3F4EA] text-[#14633B]"
+                    ? "border-[#C5DFCD] bg-[#E2F0E6] text-[#276B4C]"
                     : isCurrent
-                      ? "border-[#14181F] bg-[#14181F] text-white"
-                      : "border-[#E2E0D8] bg-white text-[#535B68]"
+                      ? "border-[#1D2A57] bg-[#1D2A57] text-white shadow-soft"
+                      : "border-[#E6DCCF] bg-white text-[#55607F]"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-bold tabular-nums",
                     isCompleted
-                      ? "bg-[#1F7A4D] text-white"
+                      ? "bg-[#276B4C] text-white"
                       : isCurrent
-                        ? "bg-[#2F5BEA] text-white"
-                        : "bg-[#EFECE6] text-[#535B68]"
+                        ? "bg-[#C4DBF2] text-[#1D2A57]"
+                        : "bg-[#F3ECE5] text-[#55607F]"
                   )}
                 >
                   {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : item.step}
@@ -77,7 +78,7 @@ export function WorkflowStepper({ currentStep }: { currentStep: 1 | 2 | 3 | 4 })
                   aria-hidden="true"
                   className={cn(
                     "h-[1.5px] w-5 sm:w-8",
-                    item.step < currentStep ? "bg-[#1F7A4D]" : "bg-[#D5D2C8]"
+                    item.step < currentStep ? "bg-[#2E7A57]" : "bg-[#D7C0AA]"
                   )}
                 />
               ) : null}
@@ -90,7 +91,7 @@ export function WorkflowStepper({ currentStep }: { currentStep: 1 | 2 | 3 | 4 })
 }
 
 export function SkeletonBlock({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-[10px] bg-[#E8E6DE]", className)} />;
+  return <div aria-hidden="true" className={cn("animate-pulse rounded-[12px] bg-[#ECE0D3]", className)} />;
 }
 
 export function KpiCard({
@@ -106,26 +107,26 @@ export function KpiCard({
 }) {
   const toneClass =
     tone === "positive"
-      ? "text-[#1F7A4D]"
+      ? "text-[#276B4C]"
       : tone === "negative"
-        ? "text-[#B3361F]"
+        ? "text-[#A23F31]"
         : tone === "neutral"
-          ? "text-[#5B6573]"
-          : "text-[#111827]";
+          ? "text-[#4F5F7F]"
+          : "text-[#1D2A57]";
 
   return (
-    <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-4 transition-colors hover:border-[#D1D5DB]">
-      <div className="text-[13px] font-medium text-[#5B6573]">{label}</div>
+    <div className="rounded-[18px] border border-[#E6DCCF] bg-white px-5 py-4 shadow-soft transition-[box-shadow,transform,border-color] duration-300 hover:border-[#D7C0AA] hover:shadow-lift motion-safe:hover:-translate-y-0.5">
+      <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#55607F]">{label}</div>
       <div
         className={cn(
-          "mt-1 text-[22px] font-bold leading-tight tracking-tight tabular-nums sm:text-[28px]",
+          "mt-1.5 font-display text-[26px] font-semibold leading-tight tabular-nums sm:text-[32px]",
           toneClass
         )}
       >
         {value}
       </div>
       {sublabel ? (
-        <div className="mt-1 text-[12px] text-[#636D7C] tabular-nums">{sublabel}</div>
+        <div className="mt-1 text-[12px] text-[#55607F] tabular-nums">{sublabel}</div>
       ) : null}
     </div>
   );
@@ -140,7 +141,7 @@ export function PrimaryButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#2F5BEA] px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] active:bg-[#1C3AA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#1D2A57] px-5 text-[14px] font-semibold tracking-wide text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#152044] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
         className
       )}
     >
@@ -158,7 +159,7 @@ export function SecondaryButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[#D1D5DB] bg-white px-4 text-[14px] font-semibold text-[#111827] transition-[background-color,border-color,transform] duration-150 hover:border-[#9CA3AF] hover:bg-[#F9FAFB] active:scale-[0.985] active:bg-[#F3F4F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-[#6792CC] bg-white px-5 text-[14px] font-semibold tracking-wide text-[#1D2A57] transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-[#3E65A0] hover:bg-[#E6F0FA] hover:shadow-soft motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] active:bg-[#C4DBF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
         className
       )}
     >
@@ -176,7 +177,7 @@ export function DangerButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] bg-[#B3361F] px-4 text-[14px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9A2B16] active:scale-[0.985] active:bg-[#822211] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3361F] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#A23F31] px-5 text-[14px] font-semibold tracking-wide text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#8A3427] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A23F31] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
         className
       )}
     >
@@ -195,7 +196,7 @@ export function TextInput({
       autoComplete={autoComplete}
       {...props}
       className={cn(
-        "h-[44px] rounded-[10px] border border-[#D1D5DB] bg-white px-3.5 text-[14px] text-[#111827] placeholder:text-[#636D7C] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/25",
+        "h-[44px] rounded-[12px] border border-[#9C8A74] bg-white px-4 text-[14px] text-[#1D2A57] placeholder:text-[#55607F] transition-[border-color,box-shadow] duration-200 hover:border-[#7A5F46] focus-visible:border-[#3E65A0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C4DBF2]",
         className
       )}
     />
@@ -211,7 +212,7 @@ export function SelectInput({
     <select
       {...props}
       className={cn(
-        "h-[44px] rounded-[10px] border border-[#D1D5DB] bg-white px-3.5 text-[14px] text-[#111827] transition-colors focus-visible:border-[#2F5BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F5BEA]/25",
+        "h-[44px] rounded-[12px] border border-[#9C8A74] bg-white px-4 text-[14px] text-[#1D2A57] transition-[border-color,box-shadow] duration-200 hover:border-[#7A5F46] focus-visible:border-[#3E65A0] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C4DBF2]",
         className
       )}
     >
@@ -225,7 +226,7 @@ export function ErrorBanner({ message }: { message: string }) {
     <div
       role="alert"
       aria-live="polite"
-      className="rounded-[12px] border border-[#F3C6BD] bg-[#FBE7E3] px-4 py-3 text-[14px] text-[#9A2B16]"
+      className="rounded-[14px] border border-[#EBC3B8] bg-[#F7E3DD] px-4 py-3 text-[14px] text-[#A23F31]"
     >
       {message}
     </div>
@@ -235,12 +236,12 @@ export function ErrorBanner({ message }: { message: string }) {
 export function StatusPill({ status }: { status: SessionStatus }) {
   const styles =
     status === "completed"
-      ? "bg-[#E3F4EA] text-[#14633B]"
+      ? "bg-[#E2F0E6] text-[#276B4C]"
       : status === "failed"
-        ? "bg-[#FBE7E3] text-[#9A2B16]"
+        ? "bg-[#F7E3DD] text-[#A23F31]"
         : status === "discovering" || status === "analyzing" || status === "review_aspects"
-          ? "bg-[#E4ECFD] text-[#2347B8]"
-          : "bg-[#EEF0F3] text-[#5B6573]";
+          ? "bg-[#C4DBF2] text-[#1D2A57]"
+          : "bg-[#E6EBF3] text-[#4F5F7F]";
 
   return (
     <span
@@ -257,10 +258,10 @@ export function StatusPill({ status }: { status: SessionStatus }) {
 export function SentimentBadge({ sentiment }: { sentiment: SentimentLabel }) {
   const styles =
     sentiment === "positive"
-      ? "bg-[#E3F4EA] text-[#14633B]"
+      ? "bg-[#E2F0E6] text-[#276B4C]"
       : sentiment === "negative"
-        ? "bg-[#FBE7E3] text-[#9A2B16]"
-        : "bg-[#EEF0F3] text-[#5B6573]";
+        ? "bg-[#F7E3DD] text-[#A23F31]"
+        : "bg-[#E6EBF3] text-[#4F5F7F]";
 
   return (
     <span
@@ -303,7 +304,7 @@ export function Modal({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, ease: APPLE_EASE }}
-                className="fixed inset-0 z-50 bg-[#111827]/35 overscroll-contain"
+                className="fixed inset-0 z-50 bg-[#1D2A57]/40 backdrop-blur-[2px] overscroll-contain"
               />
             </Dialog.Overlay>
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overscroll-contain">
@@ -314,19 +315,19 @@ export function Modal({
                   exit={{ opacity: 0, scale: 0.96, y: 8 }}
                   transition={APPLE_SPRING}
                   className={cn(
-                    "max-h-[90vh] w-full overflow-y-auto overscroll-contain rounded-[16px] border border-[#E5E7EB] bg-white p-6 shadow-[0_20px_50px_rgba(17,24,39,0.16)] focus:outline-none",
+                    "max-h-[90vh] w-full overflow-y-auto overscroll-contain rounded-[22px] border border-[#E6DCCF] bg-[#FAF6F1] p-6 shadow-[0_24px_60px_-12px_rgba(29,42,87,0.32)] focus:outline-none",
                     maxWidthClass
                   )}
                 >
                   <div className="mb-4 flex items-center justify-between gap-4">
-                    <Dialog.Title className="text-[17px] font-bold text-[#111827]">
+                    <Dialog.Title className="font-display text-[22px] font-semibold text-[#1D2A57]">
                       {title}
                     </Dialog.Title>
                     <Dialog.Close asChild>
                       <button
                         type="button"
                         aria-label="Tutup modal"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-[#5B6573] transition-colors hover:bg-[#F3F4F6] hover:text-[#111827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#55607F] transition-colors hover:bg-[#E6F0FA] hover:text-[#1D2A57] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3E65A0]"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -348,11 +349,11 @@ export function LoadingSpinner({ label = "Memuat data…" }: { label?: string })
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center justify-center gap-3 py-16 text-[14px] text-[#5B6573]"
+      className="flex items-center justify-center gap-3 py-16 text-[14px] text-[#4A5478]"
     >
       <div
         aria-hidden="true"
-        className="h-5 w-5 animate-spin rounded-full border-2 border-[#C9D7FA] border-t-[#2F5BEA]"
+        className="h-5 w-5 animate-spin rounded-full border-2 border-[#C4DBF2] border-t-[#1D2A57]"
       />
       <span>{label}</span>
     </div>
@@ -369,9 +370,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-[#D1D5DB] bg-white px-6 py-12 text-center">
-      <div className="text-[16px] font-bold text-[#111827]">{title}</div>
-      <p className="mt-1 max-w-md text-[14px] text-[#5B6573]">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#D7C0AA] bg-[#FAF6F1] px-6 py-12 text-center">
+      <Sparkle className="mb-3 h-5 w-5 text-[#D7C0AA]" />
+      <div className="font-display text-[20px] font-semibold text-[#1D2A57]">{title}</div>
+      <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#4A5478]">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );

@@ -1,46 +1,79 @@
 import type { Config } from "tailwindcss";
 
+// Palet SVARA: navy, biru, biru muda, pasir, krem.
+// Varian "ink"/"deep" adalah versi lebih gelap yang lolos kontras WCAG AA
+// untuk teks kecil; warna dasar #6792cc, #c4dbf2, #d7c0aa hanya untuk
+// aksen, latar, garis, dan ornamen.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Arimo", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        sans: ["Montserrat", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ['"Bodoni Moda"', "Didot", "Georgia", "serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       colors: {
-        brand: {
-          DEFAULT: "#2F5BEA",
-          hover: "#2347B8",
-          soft: "#EEF3FE",
-          pill: "#E4ECFD",
-          border: "#C9D7FA",
+        navy: {
+          DEFAULT: "#1D2A57",
+          deep: "#152044",
+          soft: "#2A3A72",
         },
-        canvas: "#F7F8FA",
+        sky: {
+          DEFAULT: "#6792CC",
+          ink: "#3E65A0",
+          deep: "#365A92",
+        },
+        mist: {
+          DEFAULT: "#C4DBF2",
+          soft: "#E6F0FA",
+        },
+        sand: {
+          DEFAULT: "#D7C0AA",
+          ink: "#7A5F46",
+          soft: "#ECE0D3",
+          line: "#E6DCCF",
+          edge: "#9C8A74",
+        },
+        cream: {
+          DEFAULT: "#F3ECE5",
+          soft: "#FAF6F1",
+        },
         ink: {
-          primary: "#1B2430",
-          secondary: "#4B5563",
-          muted: "#5B6573",
-          subtle: "#8A94A3",
-        },
-        line: {
-          subtle: "#E3E7ED",
-          strong: "#CBD2DC",
+          primary: "#1D2A57",
+          secondary: "#4A5478",
+          muted: "#55607F",
         },
         sentiment: {
-          pos: "#1F7A4D",
-          posText: "#14633B",
-          posBg: "#E3F4EA",
-          neg: "#B3361F",
-          negText: "#9A2B16",
-          negBg: "#FBE7E3",
-          neu: "#5B6573",
-          neuBg: "#EEF0F3",
+          pos: "#2E7A57",
+          posText: "#276B4C",
+          posBg: "#E2F0E6",
+          neg: "#B24A3B",
+          negText: "#A23F31",
+          negBg: "#F7E3DD",
+          neu: "#6792CC",
+          neuText: "#4F5F7F",
+          neuBg: "#E6EBF3",
         },
       },
       borderRadius: {
-        card: "12px",
-        subcard: "10px",
-        control: "8px",
+        card: "18px",
+        subcard: "14px",
+        control: "12px",
+      },
+      boxShadow: {
+        soft: "0 1px 2px rgba(29,42,87,0.04), 0 8px 24px -12px rgba(29,42,87,0.14)",
+        lift: "0 2px 4px rgba(29,42,87,0.05), 0 18px 36px -16px rgba(29,42,87,0.24)",
+      },
+      keyframes: {
+        twinkle: {
+          "0%, 100%": { opacity: "1", transform: "scale(1) rotate(0deg)" },
+          "50%": { opacity: "0.35", transform: "scale(0.82) rotate(12deg)" },
+        },
+      },
+      animation: {
+        twinkle: "twinkle 3.6s ease-in-out infinite",
+        "spin-slow": "spin 28s linear infinite",
       },
     },
   },

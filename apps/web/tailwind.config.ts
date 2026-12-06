@@ -9,9 +9,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Montserrat", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        display: ['"Bodoni Moda"', "Didot", "Georgia", "serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["Arimo", "Inter", "system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
         navy: {

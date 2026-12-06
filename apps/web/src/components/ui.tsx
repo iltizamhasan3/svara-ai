@@ -51,7 +51,7 @@ export function WorkflowStepper({ currentStep }: { currentStep: 1 | 2 | 3 | 4 })
               <div
                 aria-current={isCurrent ? "step" : undefined}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold tracking-wide transition-colors",
+                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors",
                   isCompleted
                     ? "border-[#C5DFCD] bg-[#E2F0E6] text-[#276B4C]"
                     : isCurrent
@@ -116,10 +116,10 @@ export function KpiCard({
 
   return (
     <div className="rounded-[18px] border border-[#E6DCCF] bg-white px-5 py-4 shadow-soft transition-[box-shadow,transform,border-color] duration-300 hover:border-[#D7C0AA] hover:shadow-lift motion-safe:hover:-translate-y-0.5">
-      <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#55607F]">{label}</div>
+      <div className="text-[13px] font-medium text-[#55607F]">{label}</div>
       <div
         className={cn(
-          "mt-1.5 font-display text-[26px] font-semibold leading-tight tabular-nums sm:text-[32px]",
+          "mt-1 text-[22px] font-bold leading-tight tracking-tight tabular-nums sm:text-[28px]",
           toneClass
         )}
       >
@@ -141,7 +141,7 @@ export function PrimaryButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#1D2A57] px-5 text-[14px] font-semibold tracking-wide text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#152044] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#1D2A57] px-5 text-[14px] font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#152044] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
         className
       )}
     >
@@ -159,7 +159,7 @@ export function SecondaryButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-[#6792CC] bg-white px-5 text-[14px] font-semibold tracking-wide text-[#1D2A57] transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-[#3E65A0] hover:bg-[#E6F0FA] hover:shadow-soft motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] active:bg-[#C4DBF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-[#6792CC] bg-white px-5 text-[14px] font-semibold text-[#1D2A57] transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-[#3E65A0] hover:bg-[#E6F0FA] hover:shadow-soft motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] active:bg-[#C4DBF2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3E65A0] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
         className
       )}
     >
@@ -177,7 +177,7 @@ export function DangerButton({
     <button
       {...props}
       className={cn(
-        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#A23F31] px-5 text-[14px] font-semibold tracking-wide text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#8A3427] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A23F31] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
+        "inline-flex h-[44px] items-center justify-center gap-2 rounded-full bg-[#A23F31] px-5 text-[14px] font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-[#8A3427] hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A23F31] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0",
         className
       )}
     >
@@ -320,7 +320,7 @@ export function Modal({
                   )}
                 >
                   <div className="mb-4 flex items-center justify-between gap-4">
-                    <Dialog.Title className="font-display text-[22px] font-semibold text-[#1D2A57]">
+                    <Dialog.Title className="text-[17px] font-bold text-[#1D2A57]">
                       {title}
                     </Dialog.Title>
                     <Dialog.Close asChild>
@@ -372,8 +372,8 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#D7C0AA] bg-[#FAF6F1] px-6 py-12 text-center">
       <Sparkle className="mb-3 h-5 w-5 text-[#D7C0AA]" />
-      <div className="font-display text-[20px] font-semibold text-[#1D2A57]">{title}</div>
-      <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-[#4A5478]">{description}</p>
+      <div className="text-[16px] font-bold text-[#1D2A57]">{title}</div>
+      <p className="mt-1.5 max-w-md text-[14px] text-[#4A5478]">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );

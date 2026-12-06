@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../components/AuthContext";
 import { BrandMark } from "../components/BrandMark";
 import { Card, ErrorBanner, LoadingSpinner } from "../components/ui";
+import { Sparkle, WaveDivider } from "../components/decor";
 import { getOAuthStartUrl } from "../lib/api";
 import { PageTransition } from "../lib/motion";
 
@@ -64,16 +65,18 @@ export function LoginPage() {
   if (authenticated) return <Navigate to={nextPath} replace />;
 
   return (
-    <PageTransition className="mx-auto max-w-[440px] py-10 sm:py-16">
-      <Card className="space-y-6 p-6 sm:p-8">
+    <PageTransition className="relative mx-auto max-w-[440px] py-10 sm:py-16">
+      <Sparkle className="pointer-events-none absolute -left-1 top-4 h-5 w-5 text-sand sm:-left-10 sm:top-10" delay={0.2} />
+      <Sparkle className="pointer-events-none absolute -right-1 bottom-4 h-3.5 w-3.5 text-sky sm:-right-8 sm:bottom-10" delay={1.1} />
+      <Card className="relative space-y-6 rounded-[26px] p-6 shadow-lift sm:p-8">
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#14181F]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-navy ring-4 ring-mist">
             <BrandMark size={28} />
           </div>
-          <h1 className="text-[22px] font-extrabold tracking-tight text-[#14181F]">
+          <h1 className="text-[22px] font-extrabold tracking-tight text-ink-primary">
             Sign in to SVARA AI
           </h1>
-          <p className="text-[14px] text-[#535B68]">
+          <p className="text-[14px] text-ink-muted">
             Masuk untuk mengakses Workspace dan membuat analisis.
           </p>
         </div>
@@ -84,7 +87,7 @@ export function LoginPage() {
           {providers.google ? (
             <a
               href={getOAuthStartUrl("google", nextPath)}
-              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D4D1C7] bg-white px-4 text-[14px] font-semibold text-[#14181F] transition-colors hover:border-[#14181F] hover:bg-[#FAF9F6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-sand-edge bg-white px-4 text-[14px] font-semibold text-ink-primary transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-navy hover:bg-cream-soft hover:shadow-soft motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
             >
               <GoogleMark />
               <span>Continue with Google</span>
@@ -93,7 +96,7 @@ export function LoginPage() {
             <button
               type="button"
               disabled
-              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] px-4 text-[14px] font-semibold text-[#636D7C]"
+              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-sand-line bg-cream-soft px-4 text-[14px] font-semibold text-ink-muted"
             >
               <GoogleMark />
               <span>Continue with Google (Belum Aktif)</span>
@@ -103,7 +106,7 @@ export function LoginPage() {
           {providers.github ? (
             <a
               href={getOAuthStartUrl("github", nextPath)}
-              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-[#14181F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#232A36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-navy px-4 text-[14px] font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-navy-deep hover:shadow-lift motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
             >
               <GitHubMark />
               <span>Continue with GitHub</span>
@@ -112,7 +115,7 @@ export function LoginPage() {
             <button
               type="button"
               disabled
-              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#E2E0D8] bg-[#FAF9F6] px-4 text-[14px] font-semibold text-[#636D7C]"
+              className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-sand-line bg-cream-soft px-4 text-[14px] font-semibold text-ink-muted"
             >
               <GitHubMark />
               <span>Continue with GitHub (Belum Aktif)</span>
@@ -120,10 +123,11 @@ export function LoginPage() {
           )}
         </div>
 
-        <div className="border-t border-[#E2E0D8] pt-4 text-center">
+        <div className="pt-1 text-center">
+          <WaveDivider className="mb-3" />
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#535B68] hover:text-[#14181F]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-ink-muted hover:text-ink-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Home</span>

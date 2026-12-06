@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Check, ChevronDown, Copy, Download } from "lucide-react";
 import { Card } from "../components/ui";
+import { Sparkle, WaveDivider } from "../components/decor";
 import { getTestDatasetDownloadUrl, getTestDatasets } from "../lib/api";
 import { formatNumber } from "../lib/format";
 import { PageTransition } from "../lib/motion";
@@ -110,16 +111,16 @@ function CodeBlock({ code }: { code: string }) {
   }
 
   return (
-    <div className="relative rounded-[12px] border border-[#E5E7EB] bg-[#111827] p-4 text-[13px] text-[#F9FAFB]">
+    <div className="relative rounded-[16px] border border-navy-soft bg-navy p-4 text-[13px] text-cream-soft shadow-soft">
       <button
         type="button"
         onClick={() => void handleCopy()}
         aria-label="Salin perintah"
-        className="absolute right-2.5 top-2.5 inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-white/15 bg-white/10 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-white/20"
+        className="absolute right-2.5 top-2.5 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 text-[12px] font-medium text-white transition-colors hover:bg-white/20"
       >
         {copied ? (
           <>
-            <Check className="h-3.5 w-3.5 text-[#6EE7B7]" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-sentiment-posBg" aria-hidden="true" />
             <span>Tersalin</span>
           </>
         ) : (
@@ -145,20 +146,22 @@ export function DocsPage() {
 
   return (
     <PageTransition className="space-y-8">
-      <div className="border-b border-[#E5E7EB] pb-6">
-        <h1 className="text-[26px] font-extrabold tracking-[-0.025em] text-[#111827] sm:text-[34px]">
+      <div className="relative">
+        <Sparkle className="pointer-events-none absolute right-2 top-1 hidden h-6 w-6 text-sand sm:block" />
+        <h1 className="text-[26px] font-extrabold tracking-[-0.025em] text-ink-primary sm:text-[34px]">
           Documentation
         </h1>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#4B5563]">
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
           Panduan arsitektur, deployment Docker &amp; hybrid cloud (Vercel + Hugging Face Spaces),
           format dataset CSV/XLSX, evaluasi lintas domain, dan referensi API.
         </p>
+        <WaveDivider className="mt-6" />
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <aside className="lg:col-span-3">
-          <div className="sticky top-[84px] rounded-[14px] border border-[#E5E7EB] bg-white p-4">
-            <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#5B6573]">
+          <div className="sticky top-[84px] rounded-[18px] border border-sand-line bg-white p-4 shadow-soft">
+            <div className="mb-2 text-[12px] font-bold uppercase tracking-wide text-ink-muted">
               Daftar Isi
             </div>
             <nav aria-label="Daftar isi dokumentasi" className="space-y-1">
@@ -166,16 +169,16 @@ export function DocsPage() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className="flex min-h-[40px] items-center rounded-[8px] px-2.5 text-[13px] font-medium text-[#4B5563] transition-colors hover:bg-[#F4F5F8] hover:text-[#111827]"
+                  className="flex min-h-[40px] items-center rounded-full px-3 text-[13px] font-medium text-ink-secondary transition-colors hover:bg-mist-soft hover:text-ink-primary"
                 >
                   {item.label}
                 </a>
               ))}
             </nav>
-            <div className="mt-4 border-t border-[#E5E7EB] pt-4">
+            <div className="mt-4 border-t border-sand-line pt-4">
               <Link
                 to="/analyses/new"
-                className="inline-flex h-[44px] w-full items-center justify-center rounded-[10px] bg-[#2F5BEA] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#2347B8]"
+                className="inline-flex h-[44px] w-full items-center justify-center rounded-full bg-navy px-3 text-[13px] font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-navy-deep hover:shadow-lift motion-safe:hover:-translate-y-0.5"
               >
                 Coba Analisis Sekarang
               </Link>
@@ -185,19 +188,19 @@ export function DocsPage() {
 
         <div className="space-y-10 lg:col-span-9">
           <section id="mulai-cepat" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">
+            <h2 className="text-[22px] font-bold text-ink-primary">
               1. Quick Start &amp; Deployment (Docker / Hybrid Cloud)
             </h2>
-            <p className="text-[14px] leading-relaxed text-[#4B5563]">
+            <p className="text-[14px] leading-relaxed text-ink-secondary">
               SVARA AI terdiri dari 2 kontainer (
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">svara-app</code>{" "}
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">svara-app</code>{" "}
               35.5 MB dan{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">svara-ml</code>{" "}
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">svara-ml</code>{" "}
               800 MB tanpa PyTorch). Selain dijalankan via Docker Compose, frontend (
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">apps/web</code>)
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">apps/web</code>)
               dapat di-deploy terpisah ke <strong>Vercel</strong> dengan mengatur environment
               variable{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">
                 VITE_API_BASE_URL
               </code>{" "}
               mengarah ke backend Docker (misalnya di Hugging Face Spaces atau VPS 2–4 GB RAM).
@@ -208,21 +211,21 @@ export function DocsPage() {
           </section>
 
           <section id="dataset-uji" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">
+            <h2 className="text-[22px] font-bold text-ink-primary">
               2. Format CSV &amp; 6 Dataset Uji Unseen
             </h2>
-            <p className="text-[14px] leading-relaxed text-[#4B5563]">
+            <p className="text-[14px] leading-relaxed text-ink-secondary">
               Siapkan file{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">.csv</code> atau{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">.xlsx</code> yang
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">.csv</code> atau{" "}
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">.xlsx</code> yang
               memiliki minimal satu kolom teks ulasan. Kolom tanggal bersifat opsional untuk
               menampilkan grafik tren. Untuk pengujian langsung, unduh salah satu dari 6 dataset
               unseen di bawah (juga tersimpan di folder lokal{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">
                 data/test_upload/
               </code>
               ) lalu geser ke halaman{" "}
-              <Link to="/analyses/new" className="font-semibold text-[#2F5BEA] hover:underline">
+              <Link to="/analyses/new" className="font-semibold text-sky-ink hover:underline">
                 New Analysis
               </Link>
               .
@@ -231,33 +234,33 @@ export function DocsPage() {
             <Card className="overflow-x-auto p-0">
               <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
+                  <tr className="border-b border-sand-line bg-cream-soft text-[12px] font-bold text-ink-muted">
                     <th className="px-4 py-3">Dataset &amp; Domain</th>
                     <th className="px-4 py-3">Baris</th>
                     <th className="px-4 py-3">Pemisah</th>
                     <th className="px-4 py-3 text-right">Unduh</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-sand-line">
                   {testDatasets.map((ds) => (
-                    <tr key={ds.filename} className="hover:bg-[#F9FAFB]">
+                    <tr key={ds.filename} className="hover:bg-cream-soft">
                       <td className="px-4 py-3">
-                        <div className="font-bold text-[#111827]">{ds.label}</div>
-                        <div className="text-[12px] text-[#5B6573]">
+                        <div className="font-bold text-ink-primary">{ds.label}</div>
+                        <div className="text-[12px] text-ink-muted">
                           {ds.domain} · {ds.description}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-[#111827]">
+                      <td className="px-4 py-3 font-mono tabular-nums text-ink-primary">
                         {formatNumber(ds.row_count)}
                       </td>
-                      <td className="px-4 py-3 font-mono text-[#4B5563]">
+                      <td className="px-4 py-3 font-mono text-ink-secondary">
                         {ds.delimiter === ";" ? "titik koma (;)" : "koma (,)"}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <a
                           href={getTestDatasetDownloadUrl(ds.filename)}
                           download={ds.filename}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[8px] border border-[#D1D5DB] bg-white px-3 text-[12px] font-semibold text-[#111827] hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-sky bg-white px-3.5 text-[12px] font-semibold text-ink-primary transition-colors hover:border-sky-ink hover:bg-mist-soft"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Unduh CSV</span>
@@ -271,7 +274,7 @@ export function DocsPage() {
           </section>
 
           <section id="alur-kerja" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">
+            <h2 className="text-[22px] font-bold text-ink-primary">
               3. Alur 5 Tahap Human-in-the-Loop ABSA
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -293,31 +296,37 @@ export function DocsPage() {
                   desc: "Menggabungkan logit terkalibrasi temperatur 0.65 IndoBERT (T=1.2699) dan 0.35 IndoBERTweet (T=2.6371) di ONNX CPU.",
                 },
               ].map((block) => (
-                <Card key={block.title} className="p-4">
-                  <div className="text-[14px] font-bold text-[#111827]">{block.title}</div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-[#4B5563]">{block.desc}</p>
+                <Card
+                  key={block.title}
+                  className="p-4 transition-[box-shadow,transform] motion-safe:hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center gap-2 text-[14px] font-bold text-ink-primary">
+                    <Sparkle twinkle={false} className="h-3 w-3 text-sand" />
+                    <span>{block.title}</span>
+                  </div>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink-secondary">{block.desc}</p>
                 </Card>
               ))}
             </div>
           </section>
 
           <section id="evaluasi" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">
+            <h2 className="text-[22px] font-bold text-ink-primary">
               4. Evaluasi Sentimen Lintas Domain
             </h2>
-            <p className="text-[14px] leading-relaxed text-[#4B5563]">
+            <p className="text-[14px] leading-relaxed text-ink-secondary">
               Seluruh angka dasar berasal dari{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">
                 data/benchmarks/sentiment_benchmark.json
               </code>{" "}
               dengan kalibrasi temperatur pada split terpisah{" "}
-              <code className="rounded bg-[#F4F5F8] px-1.5 py-0.5 text-[13px]">smsa_calib.csv</code>{" "}
+              <code className="rounded bg-mist-soft px-1.5 py-0.5 text-[13px] text-ink-primary">smsa_calib.csv</code>{" "}
               (945 baris), serta evaluasi live ensemble aktif dengan High-Precision Neutral Gate.
             </p>
             <Card className="overflow-x-auto p-0">
               <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
+                  <tr className="border-b border-sand-line bg-cream-soft text-[12px] font-bold text-ink-muted">
                     <th className="px-4 py-3">Model / Konfigurasi</th>
                     <th className="px-3 py-3">SmSA</th>
                     <th className="px-3 py-3">HoASA</th>
@@ -326,18 +335,18 @@ export function DocsPage() {
                     <th className="px-4 py-3 text-right">Human Mean F1</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB] font-mono text-[12px] tabular-nums">
+                <tbody className="divide-y divide-sand-line font-mono text-[12px] tabular-nums">
                   {BENCHMARK_ROWS.map((row) => (
                     <tr
                       key={row.name}
-                      className={row.selected ? "bg-[#EEF3FE]/60 font-semibold text-[#111827]" : "text-[#4B5563]"}
+                      className={row.selected ? "bg-mist-soft font-semibold text-ink-primary" : "text-ink-secondary"}
                     >
-                      <td className="px-4 py-3 font-sans text-[13px] text-[#111827]">{row.name}</td>
+                      <td className="px-4 py-3 font-sans text-[13px] text-ink-primary">{row.name}</td>
                       <td className="px-3 py-3">{row.smsa}</td>
                       <td className="px-3 py-3">{row.hoasa}</td>
                       <td className="px-3 py-3">{row.prdect}</td>
                       <td className="px-3 py-3">{row.igar}</td>
-                      <td className="px-4 py-3 text-right font-bold text-[#2F5BEA]">{row.mean}</td>
+                      <td className="px-4 py-3 text-right font-bold text-sky-ink">{row.mean}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -346,16 +355,16 @@ export function DocsPage() {
           </section>
 
           <section id="api-faq" className="space-y-4">
-            <h2 className="text-[22px] font-bold text-[#111827]">5. Referensi API &amp; FAQ Teknis</h2>
+            <h2 className="text-[22px] font-bold text-ink-primary">5. Referensi API &amp; FAQ Teknis</h2>
             <Card className="overflow-x-auto p-0">
               <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12px] font-bold text-[#5B6573]">
+                  <tr className="border-b border-sand-line bg-cream-soft text-[12px] font-bold text-ink-muted">
                     <th className="px-4 py-3">Method &amp; Path</th>
                     <th className="px-4 py-3">Fungsi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-sand-line">
                   {[
                     ["GET /api/v1/health", "Status server Go dan kesiapan ONNX ML Engine"],
                     ["GET /api/v1/test-datasets", "Daftar 6 dataset uji unseen siap unduh"],
@@ -367,8 +376,8 @@ export function DocsPage() {
                     ["GET /api/v1/sessions/{id}/export?format=csv|xlsx", "Unduh hasil lengkap CSV (UTF-8 BOM) atau XLSX 2 sheet"],
                   ].map(([ep, desc]) => (
                     <tr key={ep}>
-                      <td className="px-4 py-2.5 font-mono text-[12px] text-[#111827]">{ep}</td>
-                      <td className="px-4 py-2.5 text-[#4B5563]">{desc}</td>
+                      <td className="px-4 py-2.5 font-mono text-[12px] text-ink-primary">{ep}</td>
+                      <td className="px-4 py-2.5 text-ink-secondary">{desc}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -380,18 +389,18 @@ export function DocsPage() {
                 <Accordion.Item
                   key={item.id}
                   value={item.id}
-                  className="overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-white"
+                  className="overflow-hidden rounded-[16px] border border-sand-line bg-white shadow-soft transition-colors data-[state=open]:border-sky"
                 >
                   <Accordion.Header>
-                    <Accordion.Trigger className="group flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left text-[14px] font-bold text-[#111827] hover:bg-[#F9FAFB]">
+                    <Accordion.Trigger className="group flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left text-[14px] font-bold text-ink-primary hover:bg-cream-soft">
                       <span>{item.q}</span>
                       <ChevronDown
-                        className="h-4 w-4 shrink-0 text-[#5B6573] transition-transform duration-200 group-data-[state=open]:rotate-180"
+                        className="h-4 w-4 shrink-0 text-sky-ink transition-transform duration-200 group-data-[state=open]:rotate-180"
                         aria-hidden="true"
                       />
                     </Accordion.Trigger>
                   </Accordion.Header>
-                  <Accordion.Content className="border-t border-[#E5E7EB] px-5 py-4 text-[14px] leading-relaxed text-[#4B5563]">
+                  <Accordion.Content className="border-t border-sand-line px-5 py-4 text-[14px] leading-relaxed text-ink-secondary">
                     {item.a}
                   </Accordion.Content>
                 </Accordion.Item>

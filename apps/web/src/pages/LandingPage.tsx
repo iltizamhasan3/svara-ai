@@ -11,6 +11,7 @@ import {
   Layers,
   Sliders,
 } from "lucide-react";
+import { CircleBadge, Sparkle, StampFrame, Swoosh } from "../components/decor";
 import { APPLE_EASE, APPLE_SPRING, Reveal, StaggerItem, StaggerList } from "../lib/motion";
 
 const LIVE_SAMPLES = [
@@ -194,14 +195,16 @@ const BENCHMARK_BARS = [
   },
 ];
 
+// Nilai hex dari palet (navy, biru, hijau, biru gelap, pasir gelap, merah, pasir),
+// ditulis hex karena dipakai di style inline, bukan class Tailwind.
 const STAGE2_TOPICS = [
-  { name: "Menu & Bersih", pct: 24, color: "#14181F" },
-  { name: "Sambal & Kematangan", pct: 18, color: "#2F5BEA" },
-  { name: "Pelayanan & Pesanan", pct: 16, color: "#1F7A4D" },
-  { name: "Makanan & Harga", pct: 14, color: "#2347B8" },
-  { name: "Meja & Rapat", pct: 10, color: "#535B68" },
-  { name: "Parkir & Area", pct: 8, color: "#B3361F" },
-  { name: "AC & Lantai", pct: 7, color: "#636D7C" },
+  { name: "Menu & Bersih", pct: 24, color: "#1D2A57" },
+  { name: "Sambal & Kematangan", pct: 18, color: "#6792CC" },
+  { name: "Pelayanan & Pesanan", pct: 16, color: "#2E7A57" },
+  { name: "Makanan & Harga", pct: 14, color: "#365A92" },
+  { name: "Meja & Rapat", pct: 10, color: "#7A5F46" },
+  { name: "Parkir & Area", pct: 8, color: "#B24A3B" },
+  { name: "AC & Lantai", pct: 7, color: "#D7C0AA" },
 ];
 
 const UNSEEN_DOMAINS = [
@@ -216,19 +219,19 @@ const UNSEEN_DOMAINS = [
 function StageVisualPreview({ step }: { step: string }) {
   if (step === "01") {
     return (
-      <div className="mt-5 rounded-[12px] border border-[#E2E0D8] bg-[#F5F4F0] p-4">
-        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+      <div className="mt-5 rounded-[12px] border border-sand-line bg-cream p-4">
+        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           <span>Auto-Detected Schema</span>
           <span className="font-mono">UTF-8 · delimiter &quot;,&quot;</span>
         </div>
         <div className="grid grid-cols-3 gap-2 font-mono text-[12px]">
-          <div className="rounded-[8px] border border-[#E2E0D8] bg-white px-2.5 py-2 text-[#535B68]">
+          <div className="rounded-[8px] border border-sand-line bg-white px-2.5 py-2 text-ink-muted">
             id
           </div>
-          <div className="rounded-[8px] border border-[#E2E0D8] bg-white px-2.5 py-2 text-[#535B68]">
+          <div className="rounded-[8px] border border-sand-line bg-white px-2.5 py-2 text-ink-muted">
             tanggal (date)
           </div>
-          <div className="rounded-[8px] border border-[#2F5BEA] bg-[#EEF3FE] px-2.5 py-2 font-semibold text-[#2347B8]">
+          <div className="rounded-[8px] border border-sky bg-mist-soft px-2.5 py-2 font-semibold text-sky-deep">
             feedback (text)
           </div>
         </div>
@@ -237,12 +240,12 @@ function StageVisualPreview({ step }: { step: string }) {
   }
   if (step === "02") {
     return (
-      <div className="mt-5 rounded-[12px] border border-[#E2E0D8] bg-[#F5F4F0] p-4">
-        <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+      <div className="mt-5 rounded-[12px] border border-sand-line bg-cream p-4">
+        <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           <span>Discovered Topic Balance (demo_restoran.csv)</span>
           <span className="font-mono">{STAGE2_TOPICS.length} aspects · 97% mapped</span>
         </div>
-        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#DEDBD2]">
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-sand-soft">
           {STAGE2_TOPICS.map((topic) => (
             <div
               key={topic.name}
@@ -255,7 +258,7 @@ function StageVisualPreview({ step }: { step: string }) {
           {STAGE2_TOPICS.map((topic) => (
             <span
               key={topic.name}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E0D8] bg-white px-2.5 py-0.5 text-[#14181F]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sand-line bg-white px-2.5 py-0.5 text-ink-primary"
             >
               <span
                 aria-hidden="true"
@@ -271,20 +274,20 @@ function StageVisualPreview({ step }: { step: string }) {
   }
   if (step === "03") {
     return (
-      <div className="mt-5 rounded-[12px] border border-[#E2E0D8] bg-[#F5F4F0] p-4">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+      <div className="mt-5 rounded-[12px] border border-sand-line bg-cream p-4">
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           Human-in-the-Loop Controls
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[12px]">
-          <span className="rounded-[8px] border border-[#2F5BEA] bg-[#EEF3FE] px-2.5 py-1 font-semibold text-[#2347B8]">
+          <span className="rounded-[8px] border border-sky bg-mist-soft px-2.5 py-1 font-semibold text-sky-deep">
             Menu &amp; Promo
           </span>
-          <span className="font-mono text-[#535B68]">+</span>
-          <span className="rounded-[8px] border border-[#2F5BEA] bg-[#EEF3FE] px-2.5 py-1 font-semibold text-[#2347B8]">
+          <span className="font-mono text-ink-muted">+</span>
+          <span className="rounded-[8px] border border-sky bg-mist-soft px-2.5 py-1 font-semibold text-sky-deep">
             Makanan &amp; Rasa
           </span>
-          <ArrowRight className="h-3.5 w-3.5 text-[#535B68]" aria-hidden="true" />
-          <span className="rounded-[8px] bg-[#14181F] px-2.5 py-1 font-semibold text-white">
+          <ArrowRight className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+          <span className="rounded-[8px] bg-navy px-2.5 py-1 font-semibold text-white">
             Makanan &amp; Menu (Merged)
           </span>
         </div>
@@ -293,22 +296,22 @@ function StageVisualPreview({ step }: { step: string }) {
   }
   if (step === "04") {
     return (
-      <div className="mt-5 space-y-2 rounded-[12px] border border-[#E2E0D8] bg-[#F5F4F0] p-4">
-        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+      <div className="mt-5 space-y-2 rounded-[12px] border border-sand-line bg-cream p-4">
+        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
           <span>Calibrated Ensemble Probabilities</span>
-          <span className="font-mono text-[#9A2B16]">Neutral Gate Active</span>
+          <span className="font-mono text-sentiment-negText">Neutral Gate Active</span>
         </div>
         {[
-          { label: "Negative", pct: 86, color: "bg-[#B3361F]" },
-          { label: "Neutral", pct: 11, color: "bg-[#636D7C]" },
-          { label: "Positive", pct: 3, color: "bg-[#1F7A4D]" },
+          { label: "Negative", pct: 86, color: "bg-sentiment-neg" },
+          { label: "Neutral", pct: 11, color: "bg-sentiment-neu" },
+          { label: "Positive", pct: 3, color: "bg-sentiment-pos" },
         ].map((row) => (
           <div key={row.label} className="grid grid-cols-12 items-center gap-2 text-[12px]">
-            <span className="col-span-3 font-medium text-[#14181F]">{row.label}</span>
-            <div className="col-span-7 h-2 overflow-hidden rounded-full bg-[#E2E0D8]">
+            <span className="col-span-3 font-medium text-ink-primary">{row.label}</span>
+            <div className="col-span-7 h-2 overflow-hidden rounded-full bg-sand-soft">
               <div style={{ width: `${row.pct}%` }} className={`h-full ${row.color}`} />
             </div>
-            <span className="col-span-2 text-right font-mono font-semibold text-[#14181F] tabular-nums">
+            <span className="col-span-2 text-right font-mono font-semibold text-ink-primary tabular-nums">
               {row.pct}%
             </span>
           </div>
@@ -317,19 +320,19 @@ function StageVisualPreview({ step }: { step: string }) {
     );
   }
   return (
-    <div className="mt-5 rounded-[12px] border border-[#E2E0D8] bg-[#F5F4F0] p-4">
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+    <div className="mt-5 rounded-[12px] border border-sand-line bg-cream p-4">
+      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
         <span>Export-Ready Outputs</span>
         <span className="font-mono">100% Dashboard Parity</span>
       </div>
       <div className="flex flex-wrap gap-2 text-[12px] font-semibold">
-        <span className="rounded-[8px] border border-[#E2E0D8] bg-white px-3 py-1.5 text-[#14181F]">
+        <span className="rounded-[8px] border border-sand-line bg-white px-3 py-1.5 text-ink-primary">
           CSV (UTF-8 BOM)
         </span>
-        <span className="rounded-[8px] bg-[#2F5BEA] px-3 py-1.5 text-white">
+        <span className="rounded-[8px] bg-navy px-3 py-1.5 text-white">
           Excel XLSX (Summary + Units)
         </span>
-        <span className="rounded-[8px] border border-[#E2E0D8] bg-white px-3 py-1.5 text-[#14181F]">
+        <span className="rounded-[8px] border border-sand-line bg-white px-3 py-1.5 text-ink-primary">
           Executive Overview
         </span>
       </div>
@@ -349,7 +352,9 @@ export function LandingPage() {
   return (
     <div>
       {/* Section 1: Editorial Split Hero (Hick's Law + Fitts's Law + Von Restorff Effect) */}
-      <section className="mx-auto max-w-[1160px] px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
+      <section className="relative mx-auto max-w-[1160px] px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16">
+        <Sparkle className="pointer-events-none absolute left-[47%] top-12 hidden h-5 w-5 text-sand lg:block" delay={0.4} />
+        <Sparkle className="pointer-events-none absolute bottom-14 left-3 hidden h-3 w-3 text-sky sm:block" delay={1.2} />
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -357,11 +362,19 @@ export function LandingPage() {
             transition={{ duration: 0.5, ease: APPLE_EASE }}
             className="space-y-6 lg:col-span-6"
           >
-            <h1 className="text-[38px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[#14181F] sm:text-[52px]">
-              Ubah ribuan ulasan mentah menjadi keputusan per aspek.
+            <div className="inline-flex items-center gap-2 rounded-full border border-sand bg-white/70 px-3.5 py-1.5 text-[12px] font-semibold text-sand-ink">
+              <Sparkle className="h-3 w-3 text-sand" />
+              <span>Analitik ulasan berbahasa Indonesia</span>
+            </div>
+            <h1 className="text-[38px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink-primary sm:text-[52px]">
+              Ubah ribuan ulasan mentah menjadi keputusan{" "}
+              <span className="relative inline-block text-sky-ink">
+                per aspek.
+                <Swoosh className="absolute -bottom-3 left-0 h-4 w-full" />
+              </span>
             </h1>
 
-            <p className="max-w-[520px] text-[16px] leading-[1.65] text-[#454D59] sm:text-[17px]">
+            <p className="max-w-[520px] text-[16px] leading-[1.65] text-ink-secondary sm:text-[17px]">
               SVARA AI mengekstrak topik secara otomatis dari dataset CSV dan Excel berbahasa
               Indonesia lintas domain, memberi kendali Human-in-the-Loop Aspect Review, lalu menilai
               sentimen dengan ensemble IndoBERT berbasis ONNX Runtime.
@@ -370,26 +383,26 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/analyses/new"
-                className="inline-flex h-[50px] items-center justify-center gap-2 rounded-[12px] bg-[#2F5BEA] px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#2347B8] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+                className="inline-flex h-[50px] items-center justify-center gap-2 rounded-full bg-navy px-7 text-[15px] font-semibold text-white shadow-soft transition-[background-color,box-shadow,transform] duration-200 hover:bg-navy-deep hover:shadow-lift motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
               >
                 <span>Start New Analysis</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/workspace"
-                className="inline-flex h-[50px] items-center justify-center rounded-[12px] border border-[#D4D1C7] bg-white px-5 text-[15px] font-semibold text-[#14181F] transition-[background-color,border-color,transform] duration-150 hover:border-[#14181F] hover:bg-[#FAF9F6] active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5BEA]"
+                className="inline-flex h-[50px] items-center justify-center rounded-full border border-sky bg-white px-6 text-[15px] font-semibold text-ink-primary transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-sky-ink hover:bg-mist-soft hover:shadow-soft motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.985] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-ink"
               >
                 Open Workspace
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E2E0D8] pt-5 text-[13px] font-medium text-[#535B68]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-sand-line pt-5 text-[13px] font-medium text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-sentiment-pos" aria-hidden="true" />
                 Hybrid Aspect Discovery
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#1F7A4D]" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-sentiment-pos" aria-hidden="true" />
                 0.8994 Human Mean Macro-F1
               </span>
             </div>
@@ -400,21 +413,25 @@ export function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: APPLE_EASE }}
-            className="lg:col-span-6"
+            className="relative lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-[20px] border border-[#D4D1C7] bg-white shadow-[0_20px_50px_rgba(20,24,31,0.10)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#14181F] px-5 py-3.5 text-white">
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-[40px] bg-mist/40 blur-2xl" />
+            <CircleBadge text="Aspect · Sentiment · Insight · " size={92} className="absolute -right-3 -top-11 z-10 hidden rounded-full bg-cream-soft text-sky-deep shadow-soft sm:inline-flex">
+              <Sparkle className="h-5 w-5 text-sand" />
+            </CircleBadge>
+            <div className="relative overflow-hidden rounded-[22px] border border-sand-line bg-white shadow-lift">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-navy px-5 py-3.5 text-white">
                 <div className="text-[13px] font-bold tracking-tight">
                   Aspect &amp; Sentiment Inspector
                 </div>
-                <div className="font-mono text-[11px] text-[#D1D5DB]">{activeSample.source}</div>
+                <div className="font-mono text-[11px] text-mist">{activeSample.source}</div>
               </div>
 
               <div className="p-5 sm:p-6">
                 <Tabs.Root value={activeSampleId} onValueChange={setActiveSampleId}>
                   <Tabs.List
                     aria-label="Sample feedback domains"
-                    className="mb-4 grid grid-cols-2 gap-1 rounded-[12px] bg-[#F5F4F0] p-1 sm:grid-cols-4"
+                    className="mb-4 grid grid-cols-2 gap-1 rounded-[12px] bg-cream p-1 sm:grid-cols-4"
                   >
                     {LIVE_SAMPLES.map((sample) => {
                       const isSelected = sample.id === activeSampleId;
@@ -422,8 +439,8 @@ export function LandingPage() {
                         <Tabs.Trigger
                           key={sample.id}
                           value={sample.id}
-                          className={`relative min-h-[38px] rounded-[9px] px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] ${
-                            isSelected ? "text-[#14181F]" : "text-[#535B68] hover:text-[#14181F]"
+                          className={`relative min-h-[38px] rounded-[9px] px-2 text-[12px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink ${
+                            isSelected ? "text-ink-primary" : "text-ink-muted hover:text-ink-primary"
                           }`}
                         >
                           {isSelected ? (
@@ -431,7 +448,7 @@ export function LandingPage() {
                               layoutId="hero-sample-pill"
                               transition={APPLE_SPRING}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-[9px] bg-white shadow-[0_1px_3px_rgba(20,24,31,0.08)]"
+                              className="absolute inset-0 rounded-[9px] bg-white shadow-soft"
                             />
                           ) : null}
                           <span className="relative z-10 truncate">{sample.domain}</span>
@@ -449,11 +466,11 @@ export function LandingPage() {
                       transition={{ duration: 0.25, ease: APPLE_EASE }}
                       className="space-y-4"
                     >
-                      <div className="rounded-[12px] border border-[#E2E0D8] bg-[#FAF9F6] p-4">
-                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+                      <div className="rounded-[12px] border border-sand-line bg-cream-soft p-4">
+                        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                           Raw Feedback Row
                         </div>
-                        <p className="text-[14px] leading-relaxed text-[#14181F]">
+                        <p className="text-[14px] leading-relaxed text-ink-primary">
                           &ldquo;{activeSample.raw}&rdquo;
                         </p>
                       </div>
@@ -462,45 +479,45 @@ export function LandingPage() {
                         {activeSample.clauses.map((clause, idx) => (
                           <div
                             key={clause.aspect}
-                            className="rounded-[12px] border border-[#E2E0D8] bg-white p-3.5"
+                            className="rounded-[12px] border border-sand-line bg-white p-3.5"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-[12px] font-bold text-[#2F5BEA]">
+                              <span className="text-[12px] font-bold text-sky-ink">
                                 Clause {idx + 1} · {clause.aspect}
                               </span>
                               <span
                                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold tabular-nums ${
                                   clause.tone === "positive"
-                                    ? "bg-[#E3F4EA] text-[#14633B]"
-                                    : "bg-[#FBE7E3] text-[#9A2B16]"
+                                    ? "bg-sentiment-posBg text-sentiment-posText"
+                                    : "bg-sentiment-negBg text-sentiment-negText"
                                 }`}
                               >
                                 {clause.sentiment} · {clause.confidence}%
                               </span>
                             </div>
-                            <p className="mt-1.5 text-[13px] text-[#454D59]">
+                            <p className="mt-1.5 text-[13px] text-ink-secondary">
                               &ldquo;{clause.text}&rdquo;
                             </p>
                           </div>
                         ))}
                       </div>
 
-                      <div className="border-t border-[#E2E0D8] pt-3">
-                        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#535B68]">
+                      <div className="border-t border-sand-line pt-3">
+                        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                           <span>Clause Polarity Split</span>
                           <span className="font-mono tabular-nums">
                             {activeSample.polarity.positive}% Positive ·{" "}
                             {activeSample.polarity.negative}% Negative
                           </span>
                         </div>
-                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#ECEAE2]">
+                        <div className="flex h-2 w-full overflow-hidden rounded-full bg-sand-soft">
                           <div
                             style={{ width: `${activeSample.polarity.positive}%` }}
-                            className="bg-[#1F7A4D]"
+                            className="bg-sentiment-pos"
                           />
                           <div
                             style={{ width: `${activeSample.polarity.negative}%` }}
-                            className="bg-[#B3361F]"
+                            className="bg-sentiment-neg"
                           />
                         </div>
                       </div>
@@ -514,21 +531,21 @@ export function LandingPage() {
       </section>
 
       {/* Section 2: Interactive 5-Stage Pipeline with Unique Stage Visuals */}
-      <section className="border-y border-[#E2E0D8] bg-white py-16 sm:py-24">
+      <section className="border-y border-mist bg-mist-soft py-16 sm:py-24">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <h2 className="text-[28px] font-extrabold tracking-[-0.03em] text-[#14181F] sm:text-[36px]">
+              <h2 className="text-[28px] font-extrabold tracking-[-0.03em] text-ink-primary sm:text-[36px]">
                 Five transparent stages from spreadsheet to decision.
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#535B68]">
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
                 Klik setiap tahap untuk melihat bagaimana data mentah diolah hingga menjadi prioritas
                 perbaikan per aspek.
               </p>
             </div>
             <Link
               to="/docs"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-[#2F5BEA] hover:text-[#2347B8] hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-sky-ink hover:text-sky-deep hover:underline"
             >
               <span>Read Technical Docs</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -550,10 +567,10 @@ export function LandingPage() {
                     type="button"
                     aria-selected={isActive}
                     onClick={() => setActiveStageIdx(idx)}
-                    className={`relative flex min-h-[54px] shrink-0 items-center gap-3 rounded-[12px] px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA] lg:w-full ${
+                    className={`relative flex min-h-[54px] shrink-0 items-center gap-3 rounded-[12px] px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink lg:w-full ${
                       isActive
                         ? "text-white"
-                        : "text-[#535B68] hover:bg-[#F5F4F0] hover:text-[#14181F]"
+                        : "text-ink-muted hover:bg-white/80 hover:text-ink-primary"
                     }`}
                   >
                     {isActive ? (
@@ -561,12 +578,12 @@ export function LandingPage() {
                         layoutId="pipeline-stage-pill"
                         transition={APPLE_SPRING}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-[12px] bg-[#14181F]"
+                        className="absolute inset-0 rounded-[12px] bg-navy"
                       />
                     ) : null}
                     <span
                       className={`relative z-10 font-mono text-[12px] font-semibold ${
-                        isActive ? "text-[#93B4FF]" : "text-[#2F5BEA]"
+                        isActive ? "text-mist" : "text-sky-ink"
                       }`}
                     >
                       {stage.step}
@@ -585,33 +602,33 @@ export function LandingPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.28, ease: APPLE_EASE }}
-                  className="rounded-[18px] border border-[#E2E0D8] bg-[#FAF9F6] p-6 sm:p-8"
+                  className="rounded-[22px] border border-sand-line bg-white p-6 shadow-soft sm:p-8"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#14181F] text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-sand">
                       <StageIcon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-[13px] font-semibold text-[#535B68]">
+                    <span className="font-mono text-[13px] font-semibold text-ink-muted">
                       Stage {activeStage.step} / 05
                     </span>
                   </div>
-                  <h3 className="mt-4 text-[22px] font-bold text-[#14181F]">
+                  <h3 className="mt-4 text-[22px] font-bold text-ink-primary">
                     {activeStage.headline}
                   </h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#454D59]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-secondary">
                     {activeStage.summary}
                   </p>
 
                   <StageVisualPreview step={activeStage.step} />
 
-                  <ul className="mt-5 space-y-2 border-t border-[#E2E0D8] pt-5">
+                  <ul className="mt-5 space-y-2 border-t border-sand-line pt-5">
                     {activeStage.highlights.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2.5 text-[14px] text-[#14181F]"
+                        className="flex items-start gap-2.5 text-[14px] text-ink-primary"
                       >
                         <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#1F7A4D]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-sentiment-pos"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -626,25 +643,29 @@ export function LandingPage() {
       </section>
 
       {/* Section 3: Full-Bleed Obsidian Ink Benchmark Band (Asymmetric Editorial Contrast) */}
-      <section className="bg-[#14181F] py-16 text-white sm:py-24">
-        <div className="mx-auto max-w-[1160px] px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-navy py-16 text-white sm:py-24">
+        <Sparkle twinkle={false} className="pointer-events-none absolute -left-12 top-8 h-44 w-44 text-white/[0.03]" />
+        <Sparkle className="pointer-events-none absolute right-10 top-12 h-4 w-4 text-sand" delay={0.8} />
+        <div className="relative mx-auto max-w-[1160px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <Reveal className="space-y-4 lg:col-span-5">
-              <div className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[#93B4FF]">
+              <div className="font-mono text-[12px] font-semibold uppercase tracking-wider text-mist">
                 Verified Cross-Domain Benchmarks
               </div>
-              <div className="font-mono text-[56px] font-extrabold leading-none tracking-tight text-white tabular-nums sm:text-[64px]">
-                0.8994
-              </div>
-              <div className="text-[18px] font-bold text-white">Human Mean Macro-F1</div>
-              <p className="text-[14px] leading-relaxed text-[#D1D5DB]">
+              <StampFrame tone="cream" className="inline-block" innerClassName="px-6 py-5">
+                <div className="font-mono text-[56px] font-extrabold leading-none tracking-tight text-navy tabular-nums sm:text-[64px]">
+                  0.8994
+                </div>
+                <div className="mt-2 text-[18px] font-bold text-sand-ink">Human Mean Macro-F1</div>
+              </StampFrame>
+              <p className="text-[14px] leading-relaxed text-mist">
                 Rata-rata skor evaluasi ensemble INT8 terkalibrasi (0.55 IndoBERT-Large + 0.45 IndoBERT)
                 dengan High-Precision Neutral Gate pada tiga benchmark berlabel manusia.
               </p>
               <div className="pt-2">
                 <Link
                   to="/docs#evaluasi"
-                  className="inline-flex h-[44px] items-center gap-2 rounded-[10px] border border-white/20 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
+                  className="inline-flex h-[44px] items-center gap-2 rounded-full border border-white/30 px-5 text-[14px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
                 >
                   <span>Inspect Full Methodology</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -658,17 +679,17 @@ export function LandingPage() {
                   <div key={bar.name} className="space-y-2">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="text-[15px] font-bold text-white">{bar.name}</span>
-                      <span className="font-mono text-[16px] font-bold text-[#93B4FF] tabular-nums">
+                      <span className="font-mono text-[16px] font-bold text-mist tabular-nums">
                         {bar.score.toFixed(2)}%
                       </span>
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
                         style={{ width: `${bar.score}%` }}
-                        className="h-full rounded-full bg-[#2F5BEA]"
+                        className="h-full rounded-full bg-gradient-to-r from-sky to-mist"
                       />
                     </div>
-                    <p className="text-[12px] text-[#D1D5DB]">{bar.note}</p>
+                    <p className="text-[12px] text-mist">{bar.note}</p>
                   </div>
                 ))}
               </div>
@@ -678,19 +699,19 @@ export function LandingPage() {
                   <div className="font-mono text-[20px] font-bold text-white tabular-nums">
                     35.5 MB
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#D1D5DB]">API + Web Image</div>
+                  <div className="mt-0.5 text-[12px] text-mist">API + Web Image</div>
                 </div>
                 <div className="px-3 py-4">
                   <div className="font-mono text-[20px] font-bold text-white tabular-nums">
                     0 PyTorch
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#D1D5DB]">ONNX Runtime CPU</div>
+                  <div className="mt-0.5 text-[12px] text-mist">ONNX Runtime CPU</div>
                 </div>
                 <div className="px-3 py-4">
                   <div className="font-mono text-[20px] font-bold text-white tabular-nums">
                     2 Containers
                   </div>
-                  <div className="mt-0.5 text-[12px] text-[#D1D5DB]">Go + Python FastAPI</div>
+                  <div className="mt-0.5 text-[12px] text-mist">Go + Python FastAPI</div>
                 </div>
               </div>
             </Reveal>
@@ -702,10 +723,10 @@ export function LandingPage() {
       <section className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6 sm:py-24">
         <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-[26px] font-extrabold tracking-[-0.025em] text-[#14181F] sm:text-[32px]">
+            <h2 className="text-[26px] font-extrabold tracking-[-0.025em] text-ink-primary sm:text-[32px]">
               Try 6 unseen Indonesian datasets immediately.
             </h2>
-            <p className="mt-1.5 text-[15px] text-[#535B68]">
+            <p className="mt-1.5 text-[15px] text-ink-muted">
               Tidak pernah dipakai untuk training model. Unduh lalu drag-and-drop ke halaman New
               Analysis untuk menguji ekstraksi aspek lintas domain.
             </p>
@@ -717,17 +738,17 @@ export function LandingPage() {
             <StaggerItem key={item.name}>
               <Link
                 to="/analyses/new"
-                className="group flex h-full flex-col justify-between rounded-[14px] border border-[#E2E0D8] bg-white p-4 transition-colors hover:border-[#14181F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F5BEA]"
+                className="group flex h-full flex-col justify-between rounded-[18px] border border-sand-line bg-white p-4 shadow-soft transition-[border-color,box-shadow,transform] duration-300 hover:border-sky hover:shadow-lift motion-safe:hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-ink"
               >
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-[#535B68]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                     {item.domain}
                   </div>
-                  <div className="mt-1 text-[14px] font-bold text-[#14181F] group-hover:text-[#2F5BEA]">
+                  <div className="mt-1 text-[14px] font-bold text-ink-primary group-hover:text-sky-ink">
                     {item.name}
                   </div>
                 </div>
-                <div className="mt-3 font-mono text-[12px] font-medium text-[#535B68] tabular-nums">
+                <div className="mt-3 font-mono text-[12px] font-medium text-ink-muted tabular-nums">
                   {item.rows}
                 </div>
               </Link>
@@ -736,13 +757,16 @@ export function LandingPage() {
         </StaggerList>
 
         {/* Peak-End Rule: High-contrast decisive closing CTA */}
-        <Reveal className="mt-12 overflow-hidden rounded-[20px] bg-[#14181F] p-7 text-white sm:p-10">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <Reveal className="relative mt-12 overflow-hidden rounded-[28px] bg-navy p-7 text-white sm:p-10">
+          <Swoosh className="pointer-events-none absolute -right-10 bottom-0 h-24 w-[420px] text-sky/40" />
+          <Sparkle className="pointer-events-none absolute right-8 top-8 h-5 w-5 text-sand" delay={0.3} />
+          <Sparkle className="pointer-events-none absolute right-24 top-16 h-3 w-3 text-mist" delay={1.4} />
+          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
               <h2 className="text-[24px] font-extrabold tracking-[-0.025em] text-white sm:text-[30px]">
                 Siap memetakan suara pengguna secara objektif?
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-[#D1D5DB]">
+              <p className="mt-2 text-[15px] leading-relaxed text-mist">
                 Unggah CSV atau Excel pertama Anda, tinjau aspek yang ditemukan, lalu ekspor
                 dashboard sentimen lengkap dalam hitungan detik.
               </p>
@@ -750,14 +774,14 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/analyses/new"
-                className="inline-flex h-[48px] items-center justify-center gap-2 rounded-[12px] bg-[#2F5BEA] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#2347B8]"
+                className="inline-flex h-[48px] items-center justify-center gap-2 rounded-full bg-sand px-7 text-[15px] font-semibold text-navy transition-[background-color,transform] duration-200 hover:bg-cream motion-safe:hover:-translate-y-0.5"
               >
                 <span>Start New Analysis</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/workspace"
-                className="inline-flex h-[48px] items-center justify-center rounded-[12px] border border-white/20 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/10"
+                className="inline-flex h-[48px] items-center justify-center rounded-full border border-white/30 px-6 text-[15px] font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/10"
               >
                 Open Workspace
               </Link>

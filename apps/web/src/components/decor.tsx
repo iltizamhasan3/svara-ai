@@ -121,7 +121,10 @@ export function CircleBadge({
           fill="currentColor"
           style={{ fontSize: 9.5, letterSpacing: "0.28em", fontWeight: 600, textTransform: "uppercase" }}
         >
-          <textPath href={`#${pathId}`}>{text}</textPath>
+          {/* textLength = keliling lingkaran (2π × 38) agar teks pas satu putaran */}
+          <textPath href={`#${pathId}`} textLength={238} lengthAdjust="spacing">
+            {text}
+          </textPath>
         </text>
       </svg>
       <div className="relative">{children}</div>

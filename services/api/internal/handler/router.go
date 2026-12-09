@@ -51,7 +51,6 @@ func NewRouterWithAuth(
 	r.Use(middleware.Recoverer)
 	r.Use(securityHeadersMiddleware)
 	r.Use(corsMiddleware)
-	r.Use(s.authContextMiddleware)
 
 	sensitiveLimiter := newIPRateLimiter(20, 8)
 
@@ -60,16 +59,17 @@ func NewRouterWithAuth(
 		api.Get("/demo-presets", s.handleDemoPresets)
 		api.Get("/test-datasets", s.handleListTestDatasets)
 		api.Get("/test-datasets/{filename}", s.handleDownloadTestDataset)
-		api.With(s.requireAuth).Get("/executive", s.handleExecutive)
+		api.With(s.authContextMiddleware, s.requireAuth).Get("/executive", s.handleExecutive)
 
 		api.Route("/auth", func(ar chi.Router) {
-			ar.Get("/me", s.handleAuthMe)
+			ar.With(s.authContextMiddleware).Get("/me", s.handleAuthMe)
 			ar.With(sensitiveLimiter.middleware).Get("/{provider}", s.handleOAuthStart)
 			ar.With(sensitiveLimiter.middleware).Get("/callback/{provider}", s.handleOAuthCallback)
 			ar.Post("/logout", s.handleAuthLogout)
 		})
 
 		api.Route("/sessions", func(sr chi.Router) {
+			sr.Use(s.authContextMiddleware)
 			sr.Use(s.requireAuth)
 			sr.Get("/", s.handleListSessions)
 			sr.With(sensitiveLimiter.middleware).Post("/", s.handleCreateSession)

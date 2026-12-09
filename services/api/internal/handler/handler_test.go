@@ -384,6 +384,47 @@ func TestCORSAllowedOrigins(t *testing.T) {
 	}
 }
 
+func TestClientIPUsesProxyAppendedAddress(t *testing.T) {
+	tests := []struct {
+		name       string
+		remoteAddr string
+		xff        string
+		xri        string
+		want       string
+	}{
+		{
+			name:       "uses last forwarded address",
+			remoteAddr: "192.0.2.1:8080",
+			xff:        "198.51.100.10, 203.0.113.8",
+			want:       "203.0.113.8",
+		},
+		{
+			name:       "ignores invalid forwarded address",
+			remoteAddr: "192.0.2.1:8080",
+			xff:        "198.51.100.10, invalid",
+			want:       "192.0.2.1",
+		},
+		{
+			name:       "does not trust x real ip",
+			remoteAddr: "192.0.2.1:8080",
+			xri:        "198.51.100.10",
+			want:       "192.0.2.1",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.RemoteAddr = tt.remoteAddr
+			r.Header.Set("X-Forwarded-For", tt.xff)
+			r.Header.Set("X-Real-IP", tt.xri)
+			if got := clientIP(r); got != tt.want {
+				t.Fatalf("clientIP() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestSecuritySanitizers(t *testing.T) {
 	for _, bad := range []string{"", "//evil.com", `/\evil.com`, "/workspace/../admin", "/ok\r\nX-Injected: 1"} {
 		if got := sanitizeNextPath(bad); got != "/workspace" {

@@ -59,17 +59,21 @@ func newIPRateLimiter(reqPerMin float64, burst int) *ipRateLimiter {
 
 func clientIP(r *http.Request) string {
 	if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
-		first := strings.TrimSpace(strings.Split(xff, ",")[0])
-		if first != "" {
-			return first
+		forwarded := strings.Split(xff, ",")
+		// Caddy appends the connecting peer to X-Forwarded-For.
+		candidate := strings.TrimSpace(forwarded[len(forwarded)-1])
+		if ip := net.ParseIP(candidate); ip != nil {
+			return ip.String()
 		}
 	}
-	if xri := strings.TrimSpace(r.Header.Get("X-Real-IP")); xri != "" {
-		return xri
-	}
 	host, _, err := net.SplitHostPort(strings.TrimSpace(r.RemoteAddr))
-	if err == nil && host != "" {
-		return host
+	if err == nil {
+		if ip := net.ParseIP(host); ip != nil {
+			return ip.String()
+		}
+	}
+	if ip := net.ParseIP(strings.TrimSpace(r.RemoteAddr)); ip != nil {
+		return ip.String()
 	}
 	return strings.TrimSpace(r.RemoteAddr)
 }

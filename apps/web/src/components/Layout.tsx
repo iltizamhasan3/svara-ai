@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { LogIn, LogOut, Menu, Plus, X } from "lucide-react";
+import { LogIn, LogOut, Menu, Moon, Plus, Sun, X } from "lucide-react";
 import { APPLE_EASE, APPLE_SPRING } from "../lib/motion";
 import { useAuth } from "./AuthContext";
 import { BrandMark } from "./BrandMark";
 import { useCookieConsent } from "./CookieConsent";
+import { useTheme } from "./ThemeContext";
 import { Sparkle, WaveDivider } from "./decor";
 import { DangerButton, Modal, SecondaryButton } from "./ui";
 
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { openPreferences } = useCookieConsent();
+  const { theme, toggleTheme } = useTheme();
   const { user, authenticated, authRequired, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
@@ -106,6 +108,19 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mist"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
             {authenticated && user ? (
               <div className="hidden items-center gap-2 md:flex">
                 <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/5 py-1.5 pl-1.5 pr-3">
@@ -184,6 +199,18 @@ export function Layout({ children }: { children: ReactNode }) {
               className="border-t border-white/10 bg-navy px-4 pb-4 pt-3 md:hidden"
             >
               <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="mb-2 flex min-h-[44px] w-full items-center gap-2 rounded-full border border-white/20 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>Switch to {theme === "dark" ? "light" : "dark"} mode</span>
+                </button>
                 {NAV_ITEMS.map((item) => {
                   const isActive = item.match(location.pathname);
                   return (

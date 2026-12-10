@@ -5,6 +5,7 @@ import type { Config } from "tailwindcss";
 // untuk teks kecil; warna dasar #6792cc, #c4dbf2, #d7c0aa hanya untuk
 // aksen, latar, garis, dan ornamen.
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

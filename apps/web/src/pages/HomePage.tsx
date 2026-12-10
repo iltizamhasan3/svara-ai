@@ -1,6 +1,7 @@
-import { useDeferredValue, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
+import { driver, type Driver } from "driver.js";
 import { motion } from "motion/react";
 import {
   Activity,
@@ -48,6 +49,8 @@ import { formatDateShort, formatNumber, getSessionActionRoute } from "../lib/for
 import { CountUp, CountUpNumber, Sparkle, WaveDivider } from "../components/decor";
 import { APPLE_EASE, APPLE_SPRING, PageTransition } from "../lib/motion";
 import type { ExecutiveSummary, Session, SessionsListResponse } from "../lib/types";
+
+const WORKSPACE_TOUR_KEY = "svara_workspace_tour_complete";
 
 // Kartu statistik Workspace/Executive: ikon dalam lingkaran, aksen lembut, tinggi seragam.
 const STAT_ACCENTS = {
@@ -98,6 +101,8 @@ export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { consent } = useCookieConsent();
   const { user, authenticated, authRequired, providers, loading: authLoading } = useAuth();
+  const tourRef = useRef<Driver | null>(null);
+  const autoTourStarted = useRef(false);
   const isGuestLocked = !authLoading && authRequired && !authenticated;
   const activeTab = searchParams.get("tab") === "executive" ? "executive" : "sessions";
 
@@ -137,6 +142,74 @@ export function HomePage() {
   const [renameValue, setRenameValue] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const startWorkspaceTour = useCallback(() => {
+    tourRef.current?.destroy();
+    tourRef.current = driver({
+      showProgress: true,
+      nextBtnText: "Next",
+      prevBtnText: "Back",
+      doneBtnText: "Got it",
+      onDestroyed: () => {
+        try {
+          window.localStorage.setItem(WORKSPACE_TOUR_KEY, "true");
+        } catch {
+          // The introduction remains available from the workspace button.
+        }
+      },
+      steps: [
+        {
+          element: '[data-tour="workspace-intro"]',
+          popover: {
+            title: "Welcome to your Workspace",
+            description: "This is your home for managing analysis sessions and reviewing results.",
+            side: "bottom",
+            align: "start",
+          },
+        },
+        {
+          element: '[data-tour="workspace-new-analysis"]',
+          popover: {
+            title: "Start an analysis",
+            description: "Create a new analysis here, then upload a dataset or choose a sample.",
+            side: "left",
+            align: "center",
+          },
+        },
+        {
+          element: '[data-tour="workspace-views"]',
+          popover: {
+            title: "Switch workspace views",
+            description: "Use Sessions for your individual analyses, or Executive Overview to compare them.",
+            side: "bottom",
+            align: "start",
+          },
+        },
+        {
+          element: '[data-tour="workspace-history"]',
+          popover: {
+            title: "Your analysis history",
+            description: "Search and filter sessions here, then open a session to explore its results.",
+            side: "top",
+            align: "start",
+          },
+        },
+      ],
+    });
+    tourRef.current.drive();
+  }, []);
+
+  useEffect(() => {
+    if (authLoading || loading || isGuestLocked || autoTourStarted.current) return;
+    autoTourStarted.current = true;
+    try {
+      if (window.localStorage.getItem(WORKSPACE_TOUR_KEY) === "true") return;
+    } catch {
+      // Still offer the introduction when local storage is unavailable.
+    }
+    const timer = window.setTimeout(startWorkspaceTour, 500);
+    return () => window.clearTimeout(timer);
+  }, [authLoading, isGuestLocked, loading, startWorkspaceTour]);
 
   async function refresh() {
     try {
@@ -269,7 +342,7 @@ export function HomePage() {
         <Sparkle className="pointer-events-none absolute right-8 top-6 h-5 w-5 text-sand" />
         <Sparkle className="pointer-events-none absolute right-24 top-16 hidden h-3 w-3 text-sky sm:block" delay={1.2} />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
+          <div className="min-w-0" data-tour="workspace-intro">
             <p className="text-[13px] font-semibold text-sky-deep">
               Halo, {user?.name || "Analis"}
             </p>
@@ -281,10 +354,18 @@ export function HomePage() {
               dataset di Executive Overview.
             </p>
           </div>
-          <PrimaryButton onClick={() => navigate("/analyses/new")}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>New Analysis</span>
-          </PrimaryButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <SecondaryButton onClick={startWorkspaceTour} aria-label="Restart workspace introduction">
+              Introduction
+            </SecondaryButton>
+            <PrimaryButton
+              data-tour="workspace-new-analysis"
+              onClick={() => navigate("/analyses/new")}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>New Analysis</span>
+            </PrimaryButton>
+          </div>
         </div>
         <WaveDivider className="relative mt-6 text-sky/70" />
       </div>
@@ -309,10 +390,15 @@ export function HomePage() {
         </div>
       ) : null}
 
-      <Tabs.Root value={activeTab} onValueChange={handleTabChange} className="space-y-6">
+      <Tabs.Root
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="space-y-6"
+      >
         <Tabs.List
           aria-label="Workspace views"
           className="inline-flex rounded-full bg-white p-1 shadow-soft"
+          data-tour="workspace-views"
         >
           {[
             { id: "sessions", label: `Sessions (${sessions.length})` },
@@ -385,7 +471,7 @@ export function HomePage() {
             </Card>
           ) : null}
 
-          <section className="space-y-3">
+          <section className="space-y-3" data-tour="workspace-history">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[17px] font-bold text-ink-primary">Analysis History</h2>
               <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">

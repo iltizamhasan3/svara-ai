@@ -59,6 +59,126 @@
   }
 }
 
+/* Dark theme counterparts for the existing SVARA palette and utility classes. */
+html.dark,
+html.dark body {
+  background-color: #101827;
+  color: #e5eaf3;
+  color-scheme: dark;
+}
+
+html.dark .bg-cream,
+html.dark [class~="bg-cream"] {
+  background-color: #101827 !important;
+}
+
+html.dark [class~="bg-white"],
+html.dark [class~="bg-cream-soft"] {
+  background-color: #1b2638 !important;
+}
+
+html.dark [class~="bg-mist-soft"] {
+  background-color: #25354b !important;
+}
+
+html.dark [class~="bg-mist"],
+html.dark [class~="bg-sand-soft"],
+html.dark [class*="bg-[#FAF6F1]"] {
+  background-color: #34445a !important;
+}
+
+html.dark [class*="bg-[#F3ECE5]"],
+html.dark [class*="bg-[#ECE0D3]"],
+html.dark [class*="bg-[#E6F0FA]"],
+html.dark [class*="bg-[#C4DBF2]"] {
+  background-color: #34445a !important;
+}
+
+html.dark [class*="bg-[#1D2A57]"] {
+  background-color: #344b70 !important;
+}
+
+html.dark [class~="text-ink-primary"],
+html.dark [class~="text-navy"],
+html.dark [class~="text-sky-deep"],
+html.dark [class~="text-sky-ink"],
+html.dark [class*="text-[#1D2A57]"],
+html.dark [class*="text-[#14181F]"],
+html.dark [class*="text-[#4A5478]"],
+html.dark [class*="text-[#55607F]"] {
+  color: #e5eaf3 !important;
+}
+
+html.dark [class~="text-ink-secondary"],
+html.dark [class~="text-ink-muted"],
+html.dark [class*="text-[#276B4C]"],
+html.dark [class*="text-[#4F5F7F]"],
+html.dark [class*="text-[#A23F31]"],
+html.dark [class*="text-[#6792CC]"] {
+  color: #b4bfd0 !important;
+}
+
+html.dark [class~="border-sand-line"],
+html.dark [class~="border-sand"],
+html.dark [class*="border-[#E6DCCF]"],
+html.dark [class*="border-[#D7C0AA]"] {
+  border-color: #3b4a60 !important;
+}
+
+html.dark [class*="border-[#9C8A74]"],
+html.dark [class*="border-[#6792CC]"] {
+  border-color: #52627a !important;
+}
+
+html.dark [class*="text-[#1D2A57]"] {
+  color: #e5eaf3 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+html.dark [class~="group"] [class~="bg-white"] {
+  background-color: #1b2638 !important;
+}
+
+html.dark [class~="group"]:hover [class~="group-hover:bg-mist-soft"] {
+  background-color: #25354b !important;
+}
+
+html.dark .driver-popover {
+  color: #e5eaf3;
+  background-color: #1b2638;
+  border: 1px solid #3b4a60;
+  border-radius: 14px;
+  box-shadow: 0 16px 48px #0008;
+}
+
+html.dark .driver-popover-title,
+html.dark .driver-popover-close-btn:hover,
+html.dark .driver-popover-close-btn:focus-visible {
+  color: #f3f6fb;
+}
+
+html.dark .driver-popover-description,
+html.dark .driver-popover-progress-text {
+  color: #b4bfd0;
+}
+
+html.dark .driver-popover-footer-btn {
+  color: #e5eaf3;
+  background-color: #25354b;
+  border-color: #52627a;
+  border-radius: 999px;
+}
+
+html.dark .driver-popover-footer-btn:hover,
+html.dark .driver-popover-footer-btn:focus-visible {
+  background-color: #34445a;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

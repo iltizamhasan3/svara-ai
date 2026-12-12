@@ -111,11 +111,47 @@ html.dark [class*="text-[#55607F]"] {
 
 html.dark [class~="text-ink-secondary"],
 html.dark [class~="text-ink-muted"],
-html.dark [class*="text-[#276B4C]"],
 html.dark [class*="text-[#4F5F7F]"],
-html.dark [class*="text-[#A23F31]"],
 html.dark [class*="text-[#6792CC]"] {
   color: #b4bfd0 !important;
+}
+
+html.dark [class*="text-[#276B4C]"],
+html.dark [class~="text-sentiment-posText"] {
+  color: #7ee2b8 !important;
+}
+
+html.dark [class*="bg-[#E2F0E6]"],
+html.dark [class~="bg-sentiment-posBg"] {
+  background-color: #163529 !important;
+}
+
+html.dark [class*="border-[#C5DFCD]"] {
+  border-color: #2a5c46 !important;
+}
+
+html.dark [class*="text-[#A23F31]"],
+html.dark [class~="text-sentiment-negText"] {
+  color: #fca5a5 !important;
+}
+
+html.dark [class*="bg-[#F7E3DD]"],
+html.dark [class~="bg-sentiment-negBg"] {
+  background-color: #3d1f22 !important;
+}
+
+html.dark [class*="border-[#EBC3B8]"] {
+  border-color: #6b3439 !important;
+}
+
+html.dark [class*="text-[#4F5F7F]"],
+html.dark [class~="text-sentiment-neuText"] {
+  color: #9cc2f0 !important;
+}
+
+html.dark [class*="bg-[#E6EBF3]"],
+html.dark [class~="bg-sentiment-neuBg"] {
+  background-color: #1e2e45 !important;
 }
 
 html.dark [class~="border-sand-line"],
@@ -128,10 +164,6 @@ html.dark [class*="border-[#D7C0AA]"] {
 html.dark [class*="border-[#9C8A74]"],
 html.dark [class*="border-[#6792CC]"] {
   border-color: #52627a !important;
-}
-
-html.dark [class*="text-[#1D2A57]"] {
-  color: #e5eaf3 !important;
 }
 
 html.dark input,

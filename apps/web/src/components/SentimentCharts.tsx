@@ -9,6 +9,7 @@ import {
 } from "recharts";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { useTheme } from "./ThemeContext";
 import type { AspectBreakdown, ExecutiveSessionRow, TrendPoint } from "../lib/types";
 
 // Satu segmen bar sentimen: membulat, terisi pelan saat terlihat, tooltip saat di-hover.
@@ -150,30 +151,38 @@ export function AspectSentimentChart({
 
 export function TrendChart({ data }: { data: TrendPoint[] }) {
   const reduceMotion = useReducedMotion();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   if (data.length === 0) return null;
   return (
     <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="28%">
-          <CartesianGrid strokeDasharray="4 4" stroke="#E6DCCF" vertical={false} />
+          <CartesianGrid strokeDasharray="4 4" stroke={isDark ? "#3b4a60" : "#E6DCCF"} vertical={false} />
           <XAxis
             dataKey="period"
-            tick={{ fontSize: 12, fill: "#4A5478" }}
-            axisLine={{ stroke: "#E6DCCF" }}
+            tick={{ fontSize: 12, fill: isDark ? "#b4bfd0" : "#4A5478" }}
+            axisLine={{ stroke: isDark ? "#3b4a60" : "#E6DCCF" }}
             tickLine={false}
           />
-          <YAxis tick={{ fontSize: 12, fill: "#4A5478" }} allowDecimals={false} axisLine={false} tickLine={false} />
+          <YAxis
+            tick={{ fontSize: 12, fill: isDark ? "#b4bfd0" : "#4A5478" }}
+            allowDecimals={false}
+            axisLine={false}
+            tickLine={false}
+          />
           <Tooltip
-            cursor={{ fill: "#E6F0FA", radius: 10 }}
+            cursor={{ fill: isDark ? "#25354b" : "#E6F0FA", radius: 10 }}
             contentStyle={{
+              backgroundColor: isDark ? "#1b2638" : "#ffffff",
               borderRadius: 16,
-              border: "none",
+              border: isDark ? "1px solid #3b4a60" : "none",
               boxShadow: "0 18px 36px -16px rgba(29,42,87,0.35)",
               fontSize: 13,
-              color: "#1D2A57",
+              color: isDark ? "#e5eaf3" : "#1D2A57",
               padding: "10px 14px",
             }}
-            labelStyle={{ fontWeight: 700, color: "#1D2A57", marginBottom: 4 }}
+            labelStyle={{ fontWeight: 700, color: isDark ? "#e5eaf3" : "#1D2A57", marginBottom: 4 }}
           />
           <Bar dataKey="positive" name="Positive" stackId="a" fill="#2E7A57" animationDuration={900} isAnimationActive={!reduceMotion} />
           <Bar dataKey="neutral" name="Neutral" stackId="a" fill="#6792CC" animationDuration={900} isAnimationActive={!reduceMotion} />

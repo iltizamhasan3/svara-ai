@@ -145,58 +145,67 @@ export function HomePage() {
 
   const startWorkspaceTour = useCallback(() => {
     tourRef.current?.destroy();
+    const steps: NonNullable<Parameters<typeof driver>[0]>["steps"] = [
+      {
+        element: '[data-tour="workspace-intro"]',
+        popover: {
+          title: "Selamat datang di Workspace",
+          description: "Halaman utama untuk mengelola seluruh sesi analisis dan meninjau hasilnya.",
+          side: "bottom",
+          align: "start",
+        },
+      },
+      {
+        element: '[data-tour="workspace-new-analysis"]',
+        popover: {
+          title: "Mulai analisis baru",
+          description: "Buat sesi analisis baru di sini, lalu unggah dataset atau pilih sampel bawaan.",
+          side: "left",
+          align: "center",
+        },
+      },
+      {
+        element: '[data-tour="workspace-views"]',
+        popover: {
+          title: "Pindah tampilan workspace",
+          description: "Gunakan Sessions untuk tiap sesi analisis, atau Executive Overview untuk membandingkan hasilnya.",
+          side: "bottom",
+          align: "start",
+        },
+      },
+    ];
+    if (document.querySelector('[data-tour="workspace-history"]')) {
+      steps.push({
+        element: '[data-tour="workspace-history"]',
+        popover: {
+          title: "Riwayat analisis",
+          description: "Cari dan filter sesi di sini, lalu buka sesi untuk menelusuri detail aspek dan sentimennya.",
+          side: "top",
+          align: "start",
+        },
+      });
+    }
     tourRef.current = driver({
       showProgress: true,
-      nextBtnText: "Next",
-      prevBtnText: "Back",
-      doneBtnText: "Got it",
+      nextBtnText: "Lanjut",
+      prevBtnText: "Kembali",
+      doneBtnText: "Selesai",
       onDestroyed: () => {
         try {
           window.localStorage.setItem(WORKSPACE_TOUR_KEY, "true");
         } catch {
-          // The introduction remains available from the workspace button.
+          // Panduan tetap bisa dibuka ulang dari tombol Workspace.
         }
       },
-      steps: [
-        {
-          element: '[data-tour="workspace-intro"]',
-          popover: {
-            title: "Welcome to your Workspace",
-            description: "This is your home for managing analysis sessions and reviewing results.",
-            side: "bottom",
-            align: "start",
-          },
-        },
-        {
-          element: '[data-tour="workspace-new-analysis"]',
-          popover: {
-            title: "Start an analysis",
-            description: "Create a new analysis here, then upload a dataset or choose a sample.",
-            side: "left",
-            align: "center",
-          },
-        },
-        {
-          element: '[data-tour="workspace-views"]',
-          popover: {
-            title: "Switch workspace views",
-            description: "Use Sessions for your individual analyses, or Executive Overview to compare them.",
-            side: "bottom",
-            align: "start",
-          },
-        },
-        {
-          element: '[data-tour="workspace-history"]',
-          popover: {
-            title: "Your analysis history",
-            description: "Search and filter sessions here, then open a session to explore its results.",
-            side: "top",
-            align: "start",
-          },
-        },
-      ],
+      steps,
     });
     tourRef.current.drive();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      tourRef.current?.destroy();
+    };
   }, []);
 
   useEffect(() => {
@@ -355,8 +364,8 @@ export function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <SecondaryButton onClick={startWorkspaceTour} aria-label="Restart workspace introduction">
-              Introduction
+            <SecondaryButton onClick={startWorkspaceTour} aria-label="Ulangi panduan workspace">
+              Panduan
             </SecondaryButton>
             <PrimaryButton
               data-tour="workspace-new-analysis"
